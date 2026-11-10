@@ -1,0 +1,36 @@
+# CODEOWNERS — spec 31 §31.1, P-L §L.3. Owners are humans only; agent accounts are never owners
+# and have no bypass rights (ASM-033).
+#
+# PLACEHOLDERS: @hangmu/po, @hangmu/tech-lead, @hangmu/safety-lead must be replaced by the PO with
+# real GitHub users/teams (DEC-030, DEC-031) before branch protection is turned on.
+# Note: GitHub requires ONE matching code owner per file. Paths that need BOTH Tech Lead and
+# Safety Lead (spec 31 §31.1) must additionally be enforced with a repository ruleset that
+# requires a review from each team.
+# Later lines win over earlier ones.
+
+*                                   @hangmu/tech-lead
+
+# Product Owner
+/docs/spec/                         @hangmu/po
+/docs/decisions/                    @hangmu/po
+/docs/requirements/                 @hangmu/po
+/AGENTS.md                          @hangmu/po
+/CLAUDE.md                          @hangmu/po
+
+# Tech Lead
+/contracts/                         @hangmu/tech-lead
+/backend/migrations/                @hangmu/tech-lead
+/infra/                             @hangmu/tech-lead
+/.github/                           @hangmu/tech-lead
+/docs/adr/                          @hangmu/tech-lead
+/docs/config/                       @hangmu/tech-lead
+
+# Tech Lead + Safety Lead: auth, moderation, privacy, prediction (scoring, ledger), ai (gateway,
+# prompt), authorization and audit code. Whole modules are listed until their internal layout exists.
+/backend/app/modules/auth/          @hangmu/tech-lead @hangmu/safety-lead
+/backend/app/modules/moderation/    @hangmu/tech-lead @hangmu/safety-lead
+/backend/app/modules/privacy/       @hangmu/tech-lead @hangmu/safety-lead
+/backend/app/modules/prediction/    @hangmu/tech-lead @hangmu/safety-lead
+/backend/app/modules/ai/            @hangmu/tech-lead @hangmu/safety-lead
+/backend/app/core/authz/            @hangmu/tech-lead @hangmu/safety-lead
+/backend/app/core/audit/            @hangmu/tech-lead @hangmu/safety-lead
