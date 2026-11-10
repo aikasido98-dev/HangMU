@@ -1,0 +1,29 @@
+# Source files are normalised to LF.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Documents delivered by the PO are stored byte-for-byte as delivered (no EOL
+# conversion even with core.autocrlf=true). CI checks that docs/spec/** never
+# changes (spec 03 §3.9, AGENTS.md).
+docs/spec/** -text
+AGENTS.md -text
+docs/config/registry.yaml -text
+
+# Generated artefacts: never edited by hand, excluded from the PR line limit (spec 31 §31.1).
+packages/** linguist-generated=true
+docs/requirements/register.yaml linguist-generated=true
+docs/requirements/coverage.md linguist-generated=true
+docs/traceability/** linguist-generated=true
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.pdf binary
