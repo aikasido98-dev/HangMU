@@ -7,9 +7,11 @@ import sys
 from pathlib import Path
 
 from .build import build_links, build_register, render_register
+from .coverage import render_coverage
 from .decisions import render_decision_log
 from .register import (
     CHAPTER_02,
+    COVERAGE_PATH,
     DECISION_LOG_PATH,
     REGISTER_PATH,
     SPEC_DIR,
@@ -30,6 +32,7 @@ def generate(root: Path) -> dict[Path, str]:
     register = build_register(model, links)
     return {
         REGISTER_PATH: render_register(register),
+        COVERAGE_PATH: render_coverage(model, links, register),
         DECISION_LOG_PATH: render_decision_log(
             model.decisions,
             model.confirmations,
@@ -63,7 +66,7 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(prog="hangmu-trace")
     sub = parser.add_subparsers(dest="command", required=True)
-    reg = sub.add_parser("register", help="generate register.yaml and decision-log.md")
+    reg = sub.add_parser("register", help="generate register.yaml, coverage.md and decision-log.md")
     reg.add_argument("--check", action="store_true", help="exit 1 when generated files are stale")
     reg.add_argument("--root", type=Path, default=None)
     args = parser.parse_args(argv)
