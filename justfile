@@ -25,6 +25,13 @@ typecheck:
 test-unit:
     uv run pytest
 
+# Regenerate Requirement Register, coverage report and decision log from docs/spec/v3
+register:
+    uv run hangmu-trace register
+
+# Traceability gate (spec 30 §30.8): generated Register must match the spec
+trace:
+    uv run hangmu-trace register --check
 
 # Every PR gate implemented so far (spec 03 §3.9)
-check: lint typecheck test-unit
+check: lint typecheck test-unit trace
