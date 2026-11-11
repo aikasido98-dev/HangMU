@@ -1,0 +1,74 @@
+"""JSON logs with request id and PII scrubbing (spec 03 §3.10, §3.11).
+
+Never log tokens, OTPs or raw phone numbers: values under sensitive keys are masked and free text
+is scrubbed for Vietnamese mobile numbers, e-mail addresses and bearer/JWT tokens.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import re
+import sys
+from datetime import UTC, datetime
+from typing import Any
+
+from .request_context import client_request_id_var, request_id_var
+
+_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"\beyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]{8,}"), "[TOKEN]"),
+    (re.compile(r"(?i)\bbearer\s+[\w.~+/=-]{8,}"), "Bearer [TOKEN]"),
+    (re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), "[EMAIL]"),
+    (re.compile(r"(?<!\d)(?:\+84|84|0)[35789]\d{8}(?!\d)"), "[PHONE]"),
+)
+_SENSITIVE_KEY = re.compile(
+    r"(?i)(pass(word)?|secret|token|otp|authorization|cookie|phone|api[_-]?key|signature|dsn)"
+)
+_STANDARD_ATTRS = frozenset(logging.makeLogRecord({}).__dict__) | {"message", "asctime"}
+
+
+def scrub(text: str) -> str:
+    for pattern, replacement in _PATTERNS:
+        text = pattern.sub(replacement, text)
+    return text
+
+
+def scrub_value(key: str, value: Any) -> Any:
+    if _SENSITIVE_KEY.search(key):
+        return "[REDACTED]"
+    if isinstance(value, str):
+        return scrub(value)
+    if isinstance(value, dict):
+        return {str(k): scrub_value(str(k), v) for k, v in value.items()}
+    if isinstance(value, list | tuple):
+        return [scrub_value(key, v) for v in value]
+    return value
+
+
+class JsonFormatter(logging.Formatter):
+    def format(self, record: logging.LogRecord) -> str:
+        payload: dict[str, Any] = {
+            "ts": datetime.fromtimestamp(record.created, UTC)
+            .isoformat(timespec="milliseconds")
+            .replace("+00:00", "Z"),
+            "level": record.levelname,
+            "logger": record.name,
+            "msg": scrub(record.getMessage()),
+            "request_id": request_id_var.get(),
+        }
+        if client_id := client_request_id_var.get():
+            payload["client_request_id"] = client_id
+        for key, value in record.__dict__.items():
+            if key not in _STANDARD_ATTRS and not key.startswith("_"):
+                payload[key] = scrub_value(key, value)
+        if record.exc_info:
+            payload["exc"] = scrub(self.formatException(record.exc_info))
+        return json.dumps(payload, ensure_ascii=False, default=str)
+
+
+def configure_logging(level: str) -> None:
+    handler = logging.StreamHandler(sys.stderr)
+    handler.setFormatter(JsonFormatter())
+    root = logging.getLogger()
+    root.handlers[:] = [handler]
+    root.setLevel(level)
