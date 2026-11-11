@@ -1,0 +1,16 @@
+[project]
+name = "hangmu-trace"
+version = "0.1.0"
+description = "Requirement Register, decision log and traceability tooling generated from spec v3.1 (spec 31 §31.7 P-00)"
+requires-python = ">=3.14,<3.15"
+dependencies = ["pyyaml>=6.0.2"]
+
+[project.scripts]
+hangmu-trace = "hangmu_trace.__main__:main"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/hangmu_trace"]
