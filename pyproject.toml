@@ -1,10 +1,11 @@
 # Virtual uv workspace (no package at the root). One lockfile (uv.lock) and one .venv for
 # backend and Python tools (P-L ADR-001, ADR-002). Members are added as they are created.
 [tool.uv.workspace]
-members = ["tools/trace"]
+members = ["backend", "tools/trace"]
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.16",
     "mypy>=1.18",
     "pytest>=8.4",
     "pytest-cov>=7.0",
@@ -21,6 +22,9 @@ extend-exclude = ["docs/spec", "packages"]
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "N", "S", "PTH", "C4", "PL", "TID"]
 ignore = ["PLR2004", "S101", "RUF001", "RUF002", "RUF003"]
 
+[tool.ruff.lint.isort]
+known-first-party = ["app", "hangmu_trace"]
+
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S", "PLR0913", "PLC0415"]
 # Report generators: one function per generated document is easier to review than many fragments.
@@ -31,10 +35,12 @@ ignore = ["PLR2004", "S101", "RUF001", "RUF002", "RUF003"]
 strict = true
 python_version = "3.14"
 warn_unreachable = true
-mypy_path = "tools/trace/src"
-packages = ["hangmu_trace"]
+mypy_path = ["tools/trace/src", "backend"]
+packages = ["hangmu_trace", "app"]
+plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
-addopts = "-ra --strict-markers"
-testpaths = ["tools/trace/tests"]
+addopts = "-ra --strict-markers --import-mode=importlib"
+testpaths = ["tools/trace/tests", "backend/tests"]
+pythonpath = ["backend"]
 xfail_strict = true
