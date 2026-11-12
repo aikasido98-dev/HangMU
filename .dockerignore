@@ -1,0 +1,12 @@
+# Build context is the repository root; images only need backend sources and docs/config.
+**
+!pyproject.toml
+!uv.lock
+!backend/pyproject.toml
+!backend/alembic.ini
+!backend/app/**
+!backend/migrations/**
+!tools/trace/pyproject.toml
+!docs/config/**
+**/__pycache__
+**/*.pyc

@@ -29,9 +29,39 @@ test-unit:
 test-int:
     uv run pytest -m integration
 
-# Apply database migrations (needs DATABASE_URL)
+# Start PostgreSQL and Redis (docker compose); the app then runs natively
+up:
+    docker compose up --detach --wait postgres redis
+
+# As `up`, plus Grafana with an OTel Collector on http://localhost:3000 (OTLP on :4318)
+up-obs:
+    docker compose --profile obs up --detach --wait postgres redis otel
+
+# Stop every local service; data stays in the postgres-data volume
+down:
+    docker compose --profile app --profile obs down
+
+# Stop every local service and delete its data
+reset:
+    docker compose --profile app --profile obs down --volumes
+
+# Native runs below read .env (copy .env.example); tests never do, so they stay hermetic.
+
+# API with reload on http://localhost:8000 (needs `just up` and `just migrate`)
+api:
+    uv run --env-file .env uvicorn app.main:create_app --factory --reload --port 8000
+
+# Outbox worker
+worker:
+    uv run --env-file .env python -m app.workers worker
+
+# Scheduler (one leader at a time)
+scheduler:
+    uv run --env-file .env python -m app.workers scheduler
+
+# Apply database migrations to the database of .env
 migrate:
-    uv run alembic -c backend/alembic.ini upgrade head
+    uv run --env-file .env alembic -c backend/alembic.ini upgrade head
 
 # Regenerate Requirement Register, coverage report and decision log from docs/spec/v3
 register:

@@ -48,6 +48,21 @@ jobs:
       - run: uv sync --all-packages --locked
       - run: just check
 
+  image:
+    name: backend image builds and starts, compose file is valid
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose --profile app --profile obs config --quiet
+      - run: docker build --file backend/Dockerfile --tag hangmu-backend:ci .
+      - name: app, worker entrypoint and migrations load inside the image
+        run: |
+          docker run --rm -e APP_ENV=ci hangmu-backend:ci \
+            python -c "from app.main import create_app; create_app()"
+          docker run --rm -e APP_ENV=ci hangmu-backend:ci python -c "import app.workers.__main__"
+          docker run --rm -e APP_ENV=ci hangmu-backend:ci alembic -c backend/alembic.ini heads
+
   spec-and-commits:
     name: spec unchanged, commit messages
     if: github.event_name == 'pull_request'
