@@ -30,7 +30,10 @@ metadata = MetaData(
 
 class Database:
     def __init__(self, url: str) -> None:
-        self.engine: AsyncEngine = create_async_engine(url, pool_pre_ping=True)
+        # Sessions run in UTC whatever the server default is (spec 03 §3.6).
+        self.engine: AsyncEngine = create_async_engine(
+            url, pool_pre_ping=True, connect_args={"options": "-c timezone=UTC"}
+        )
         self.sessions = async_sessionmaker(self.engine, expire_on_commit=False)
 
     @asynccontextmanager
