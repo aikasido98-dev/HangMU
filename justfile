@@ -21,9 +21,17 @@ lint:
 typecheck:
     uv run mypy
 
-# Unit tests
+# Unit tests (no external services)
 test-unit:
-    uv run pytest
+    uv run pytest -m "not integration"
+
+# Integration tests on PostgreSQL (CI sets TEST_DATABASE_URL and REQUIRE_INTEGRATION=1)
+test-int:
+    uv run pytest -m integration
+
+# Apply database migrations (needs DATABASE_URL)
+migrate:
+    uv run alembic -c backend/alembic.ini upgrade head
 
 # Regenerate Requirement Register, coverage report and decision log from docs/spec/v3
 register:
@@ -34,4 +42,4 @@ trace:
     uv run hangmu-trace register --check
 
 # Every PR gate implemented so far (spec 03 §3.9)
-check: lint typecheck test-unit trace
+check: lint typecheck test-unit test-int trace

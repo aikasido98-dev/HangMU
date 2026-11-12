@@ -10,6 +10,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 AppEnv = Literal["local", "ci", "staging", "production"]
@@ -23,6 +24,8 @@ class Settings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     # docs/config in the repo; the container image copies it and sets CONFIG_DIR
     config_dir: Path = _REPO_ROOT / "docs" / "config"
+    # postgresql+psycopg://user:password@host:port/db — secret, from the environment only
+    database_url: SecretStr | None = None
 
     @property
     def is_production(self) -> bool:

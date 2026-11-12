@@ -44,3 +44,4 @@ addopts = "-ra --strict-markers --import-mode=importlib"
 testpaths = ["tools/trace/tests", "backend/tests"]
 pythonpath = ["backend"]
 xfail_strict = true
+markers = ["integration: needs PostgreSQL (TEST_DATABASE_URL or local binaries)"]
