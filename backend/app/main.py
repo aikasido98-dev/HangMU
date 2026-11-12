@@ -8,6 +8,8 @@ schema FastAPI could generate is not served.
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import timedelta
@@ -15,7 +17,8 @@ from datetime import timedelta
 from fastapi import FastAPI, Request
 
 from .core.clock import SystemClock
-from .core.config import Registry
+from .core.config import ConfigService, DbConfigSource, MemoryConfigSource, Registry
+from .core.config.api import router as config_router
 from .core.db import Database
 from .core.errors import AppError, CoreError
 from .core.http_errors import install_error_handlers
@@ -30,10 +33,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     configure_logging(settings.log_level)
     registry = Registry.load(settings.config_dir, settings.app_env)
     database = Database(settings.database_url.get_secret_value()) if settings.database_url else None
+    source = DbConfigSource(database) if database is not None else MemoryConfigSource()
+    config = ConfigService(registry, source, SystemClock())
+
+    async def refresh_forever() -> None:
+        while True:
+            await asyncio.sleep(config.refresh_interval.total_seconds())
+            await config.refresh()
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        await config.start()
+        refresher = asyncio.create_task(refresh_forever())
         yield
+        refresher.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await refresher
         if database is not None:
             await database.dispose()
 
@@ -42,6 +57,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = settings
     app.state.registry = registry
+    app.state.config = config
     app.state.database = database
     if database is not None:
         app.state.idempotency = IdempotencyStore(
@@ -53,6 +69,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             ),
         )
     install_error_handlers(app)
+    app.include_router(config_router)
     app.add_middleware(RequestContextMiddleware)
 
     @app.get("/healthz", include_in_schema=False)

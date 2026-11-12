@@ -66,8 +66,8 @@ class Entry:
 
     @property
     def fail_safe(self) -> Any:
-        """Gates fail closed; other keys keep their last known value (P-L §L.6, ASM-386)."""
-        return False if self.flag == "gate" else None
+        """Gate and release flags fail closed (AC-OPS-11); other keys keep their last value."""
+        return False if self.flag in ("gate", "release") else None
 
 
 def _base_value(key: str, raw: str, meta: dict[str, Any], given: dict[str, Any]) -> Any:

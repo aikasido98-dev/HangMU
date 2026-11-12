@@ -26,6 +26,7 @@ def test_flags_fail_safe_and_v1_flags_are_not_readable() -> None:
     kinds = {e.key: (e.flag, e.fail_safe) for e in registry.flags()}
     assert kinds["feature.ai.enabled"] == ("gate", False)
     assert kinds["ops.noti.push.enabled"] == ("kill_switch", None)
+    assert kinds["feature.srch.enabled"] == ("release", False)
     with pytest.raises(KeyError, match=r"registry\.meta\.yaml"):
         registry.value("feature.chat.typing.enabled")
 
