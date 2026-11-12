@@ -10,12 +10,16 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from datetime import timedelta
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 
+from .core.clock import SystemClock
+from .core.config import Registry
 from .core.db import Database
 from .core.errors import AppError, CoreError
 from .core.http_errors import install_error_handlers
+from .core.idempotency import IdempotencyStore
 from .core.logging import configure_logging
 from .core.request_context import RequestContextMiddleware
 from .core.settings import Settings, get_settings
@@ -24,6 +28,7 @@ from .core.settings import Settings, get_settings
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level)
+    registry = Registry.load(settings.config_dir, settings.app_env)
     database = Database(settings.database_url.get_secret_value()) if settings.database_url else None
 
     @asynccontextmanager
@@ -36,7 +41,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         title="Hang MU API", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan
     )
     app.state.settings = settings
+    app.state.registry = registry
     app.state.database = database
+    if database is not None:
+        app.state.idempotency = IdempotencyStore(
+            database,
+            SystemClock(),
+            ttl=timedelta(hours=registry.value("api.idempotency.ttl_hours")),
+            in_progress_timeout=timedelta(
+                seconds=registry.value("api.idempotency.in_progress_timeout_seconds")
+            ),
+        )
     install_error_handlers(app)
     app.add_middleware(RequestContextMiddleware)
 
@@ -53,3 +68,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {"status": "ready"}
 
     return app
+
+
+def idempotency_store(request: Request) -> IdempotencyStore:
+    """Dependency for command handlers (spec 03 §3.2.2)."""
+    store: IdempotencyStore = request.app.state.idempotency
+    return store
