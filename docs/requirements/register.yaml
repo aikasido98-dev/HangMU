@@ -6,8 +6,8 @@ meta:
   spec_sha256: cc3a7e5bbab63842a485ee9baf6825106f35daa75562c961378208ac288dd915
   status_overlay: docs/requirements/status.yaml
   counts:
-    requirements: 469
-    acceptance_criteria: 378
+    requirements: 489
+    acceptance_criteria: 381
     test_cases: 400
     screens: 95
     decisions: 57
@@ -128,7 +128,7 @@ chapters:
 - chapter: '22'
   file: docs/spec/v3/chuong/22_MINR_Tre_em_Phu_huynh_Thoi_gian_choi.md
   title: 22. Người chưa thành niên, phụ huynh và thời gian chơi (MINR)
-  requirements: 14
+  requirements: 27
   acceptance_criteria: 14
   test_cases: 8
   screens: 7
@@ -175,6 +175,9 @@ requirements:
   acceptance: []
   tests: []
   decisions: []
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-G_G_Database.md:354
+    overridden: true
 - id: HM-ADM-501
   module: ADM
   chapter: '19'
@@ -706,6 +709,9 @@ requirements:
   acceptance: []
   tests: []
   decisions: []
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-D2_D2_State_machine_phan2.md:124
+    overridden: true
 - id: HM-AI-701
   module: AI
   chapter: '16'
@@ -722,6 +728,9 @@ requirements:
   decisions:
   - DEC-024
   - DEC-027
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-I_I_AI_Manucian.md:50
+    overridden: true
 - id: HM-AI-702
   module: AI
   chapter: '16'
@@ -740,6 +749,9 @@ requirements:
   - TC-QA-010
   decisions:
   - DEC-037
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-I_I_AI_Manucian.md:51
+    overridden: true
 - id: HM-AI-703
   module: AI
   chapter: '16'
@@ -754,6 +766,9 @@ requirements:
   acceptance: []
   tests: []
   decisions: []
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-I_I_AI_Manucian.md:52
+    overridden: true
 - id: HM-AI-704
   module: AI
   chapter: '16'
@@ -768,6 +783,9 @@ requirements:
   acceptance: []
   tests: []
   decisions: []
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-I_I_AI_Manucian.md:126
+    overridden: false
 - id: HM-AI-705
   module: AI
   chapter: '16'
@@ -782,6 +800,9 @@ requirements:
   acceptance: []
   tests: []
   decisions: []
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-I_I_AI_Manucian.md:127
+    overridden: false
 - id: HM-AI-706
   module: AI
   chapter: '16'
@@ -796,6 +817,9 @@ requirements:
   acceptance: []
   tests: []
   decisions: []
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-I_I_AI_Manucian.md:128
+    overridden: false
 - id: HM-AI-707
   module: AI
   chapter: '16'
@@ -1021,6 +1045,9 @@ requirements:
   acceptance: []
   tests: []
   decisions: []
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-N2_N2_Analytics.md:22
+    overridden: false
 - id: HM-ANL-502
   module: ANL
   chapter: '21'
@@ -1035,6 +1062,9 @@ requirements:
   acceptance: []
   tests: []
   decisions: []
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-N2_N2_Analytics.md:23
+    overridden: false
 - id: HM-ANL-503
   module: ANL
   chapter: '21'
@@ -1271,6 +1301,76 @@ requirements:
   source: docs/spec/v3/phu_luc/P-F_F_API_WebSocket.md:75
   section: F.2 Định danh, thứ tự, cursor
   summary: 'Keyset: feed `(published_at, id)` giảm dần; comment `(created_at, id)`; tin nhắn `seq`; hội thoại `(last_message_at, id)`; thông báo `(updated_at, id)`; leaderboard `(rank, user_id)` trên snapshot. Feed xếp hạng (khi rule được duyệt) phân trang trên snapshot giữ `feed.hot.snapshot_ttl_minutes` = 10, cursor mang `snaps…'
+  trace: ''
+  label: ''
+  phase: mvp
+  status: Draft
+  rev: 1
+  acceptance: []
+  tests: []
+  decisions: []
+- id: HM-API-211
+  module: API
+  chapter: P-F
+  source: docs/spec/v3/phu_luc/P-F_F_API_WebSocket.md:96
+  section: F.3 Error envelope và mã lỗi
+  summary: nội dung bị xóa/ẩn trả 404 với mọi người trừ tác giả (thấy `hidden`, `removed`, `rejected` kèm `moderation_notice_id`) và staff; `deleted` trả 404 cả với tác giả; không dùng 410 cho nội dung vì làm lộ "đã từng tồn tại". Comment còn reply hiển thị trả tombstone trong danh sách (HM-COMM-203).
+  trace: ''
+  label: ''
+  phase: mvp
+  status: Draft
+  rev: 1
+  acceptance: []
+  tests: []
+  decisions: []
+- id: HM-API-212
+  module: API
+  chapter: P-F
+  source: docs/spec/v3/phu_luc/P-F_F_API_WebSocket.md:100
+  section: F.4 Idempotency, concurrency, rate limit
+  summary: Quy tắc Idempotency-Key
+  trace: ''
+  label: ''
+  phase: mvp
+  status: Draft
+  rev: 1
+  acceptance: []
+  tests: []
+  decisions: []
+- id: HM-API-213
+  module: API
+  chapter: P-F
+  source: docs/spec/v3/phu_luc/P-F_F_API_WebSocket.md:109
+  section: F.4 Idempotency, concurrency, rate limit
+  summary: post, comment, nhóm, config admin trả `version` và `ETag`; PATCH bắt buộc `If-Match` (thiếu 428, lệch 412). `/me`, notification preferences, prediction không bắt buộc (một chủ sở hữu, ghi sau thắng) nhưng có thì kiểm. GET fixture, config hỗ trợ `If-None-Match` → 304.
+  trace: ''
+  label: ''
+  phase: mvp
+  status: Draft
+  rev: 1
+  acceptance: []
+  tests: []
+  decisions: []
+- id: HM-API-214
+  module: API
+  chapter: P-F
+  source: docs/spec/v3/phu_luc/P-F_F_API_WebSocket.md:110
+  section: F.4 Idempotency, concurrency, rate limit
+  summary: header `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` (giây); 429 kèm `Retry-After` và `details {limit_class, retry_after_seconds}`. Đếm ở Redis theo user; chưa đăng nhập theo IP + `installation_id`, không chỉ IP (§20); REST và WS dùng chung bucket. Giá trị lớp auth, otp có thể bị phụ lục bảo mật (Phụ lục…
+  trace: ''
+  label: ''
+  phase: mvp
+  status: Draft
+  rev: 1
+  acceptance: []
+  tests: []
+  decisions: []
+- id: HM-API-215
+  module: API
+  chapter: P-F
+  source: docs/spec/v3/phu_luc/P-F_F_API_WebSocket.md:136
+  section: F.5 Phạm vi token và upload
+  summary: API · Quy tắc (khớp D.5)
   trace: ''
   label: ''
   phase: mvp
@@ -1883,6 +1983,9 @@ requirements:
   acceptance: []
   tests: []
   decisions: []
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-D2_D2_State_machine_phan2.md:38
+    overridden: true
 - id: HM-CHAT-203
   module: CHAT
   chapter: '13'
@@ -1897,6 +2000,9 @@ requirements:
   acceptance: []
   tests: []
   decisions: []
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-D2_D2_State_machine_phan2.md:39
+    overridden: false
 - id: HM-CHAT-204
   module: CHAT
   chapter: '13'
@@ -1908,9 +2014,23 @@ requirements:
   phase: mvp
   status: Draft
   rev: 1
-  acceptance: []
-  tests: []
+  acceptance:
+  - AC-CHAT-05
+  - AC-COMM-02
+  tests:
+  - TC-CHAT-008
+  - TC-COMM-012
+  - TC-MODR-101
+  - TC-MODR-102
+  - TC-MODR-103
+  - TC-MODR-105
+  - TC-MODR-106
+  - TC-MODR-107
+  - TC-MODR-108
   decisions: []
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-D2_D2_State_machine_phan2.md:40
+    overridden: false
 - id: HM-CHAT-205
   module: CHAT
   chapter: '13'
@@ -1957,10 +2077,16 @@ requirements:
   phase: mvp
   status: Draft
   rev: 1
-  acceptance: []
+  acceptance:
+  - AC-CHAT-02
   tests:
+  - TC-CHAT-001
+  - TC-CHAT-002
   - TC-CHAT-003
   decisions: []
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-F_F_API_WebSocket.md:147
+    overridden: false
 - id: HM-CHAT-208
   module: CHAT
   chapter: '13'
@@ -1975,6 +2101,9 @@ requirements:
   acceptance: []
   tests: []
   decisions: []
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-F_F_API_WebSocket.md:148
+    overridden: false
 - id: HM-CHAT-209
   module: CHAT
   chapter: '13'
@@ -3578,6 +3707,9 @@ requirements:
   tests:
   - TC-MATCH-031
   decisions: []
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-H_H_Bong_da_Prediction_Leaderboard.md:81
+    overridden: false
 - id: HM-MATCH-702
   module: MATCH
   chapter: '14'
@@ -3589,9 +3721,15 @@ requirements:
   phase: mvp
   status: Draft
   rev: 1
-  acceptance: []
-  tests: []
+  acceptance:
+  - AC-MATCH-01
+  tests:
+  - TC-MATCH-001
+  - TC-QA-008
   decisions: []
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-H_H_Bong_da_Prediction_Leaderboard.md:82
+    overridden: false
 - id: HM-MATCH-703
   module: MATCH
   chapter: '14'
@@ -3603,10 +3741,16 @@ requirements:
   phase: mvp
   status: Draft
   rev: 1
-  acceptance: []
+  acceptance:
+  - AC-MATCH-04
   tests:
+  - TC-MATCH-004
   - TC-MATCH-028
+  - TC-QA-008
   decisions: []
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-H_H_Bong_da_Prediction_Leaderboard.md:83
+    overridden: false
 - id: HM-MATCH-704
   module: MATCH
   chapter: '14'
@@ -4049,6 +4193,64 @@ requirements:
   tests: []
   decisions:
   - DEC-018
+- id: HM-MINR-001
+  module: MINR
+  chapter: '22'
+  source: docs/spec/v3/chuong/22_MINR_Tre_em_Phu_huynh_Thoi_gian_choi.md:29
+  section: 22.2. Nhóm tuổi
+  summary: Ngày sinh bắt buộc ở AUTH-08 (10_AUTH), trước mọi bước khác. Server tính `age_band`. Người sinh ngày 29/02 có sinh nhật vào 01/03 ở năm không nhuận. Ngưỡng tuổi là `minr.age.teen_min_years = 13`, `minr.age.self_registration_min_years = 16`, `minr.age.adult_years = 18`.
+  trace: ''
+  label: ''
+  phase: mvp
+  status: Draft
+  rev: 1
+  acceptance: []
+  tests: []
+  decisions: []
+- id: HM-MINR-002
+  module: MINR
+  chapter: '22'
+  source: docs/spec/v3/chuong/22_MINR_Tre_em_Phu_huynh_Thoi_gian_choi.md:30
+  section: 22.2. Nhóm tuổi
+  summary: Job `minr.age_band_rollover` chạy hằng ngày lúc 00:05 để chuyển nhóm vào ngày sinh nhật.
+  trace: ''
+  label: ''
+  phase: mvp
+  status: Draft
+  rev: 1
+  acceptance: []
+  tests: []
+  decisions: []
+- id: HM-MINR-003
+  module: MINR
+  chapter: '22'
+  source: docs/spec/v3/chuong/22_MINR_Tre_em_Phu_huynh_Thoi_gian_choi.md:34
+  section: 22.2. Nhóm tuổi
+  summary: 'Người dùng không tự sửa ngày sinh. Sửa qua hỗ trợ (19_ADM):'
+  trace: ''
+  label: ''
+  phase: mvp
+  status: Draft
+  rev: 1
+  acceptance:
+  - AC-ADM-31
+  tests:
+  - TC-ADM-025
+  decisions: []
+- id: HM-MINR-004
+  module: MINR
+  chapter: '22'
+  source: docs/spec/v3/chuong/22_MINR_Tre_em_Phu_huynh_Thoi_gian_choi.md:37
+  section: 22.2. Nhóm tuổi
+  summary: Không xác minh tuổi bằng ảnh giấy tờ. Nghi khai sai tuổi thì xử lý theo 22.9.
+  trace: ''
+  label: ''
+  phase: mvp
+  status: Draft
+  rev: 1
+  acceptance: []
+  tests: []
+  decisions: []
 - id: HM-MINR-101
   module: MINR
   chapter: '22'
@@ -4245,6 +4447,132 @@ requirements:
   acceptance: []
   tests: []
   decisions: []
+- id: HM-MINR-401
+  module: MINR
+  chapter: '22'
+  source: docs/spec/v3/chuong/22_MINR_Tre_em_Phu_huynh_Thoi_gian_choi.md:126
+  section: 22.7. Nội dung không phù hợp với trẻ em
+  summary: 'Bài, bình luận và tin Match Room có thể mang nhãn `audience_restriction = adults_only`. Nhãn được gắn:'
+  trace: ''
+  label: ''
+  phase: mvp
+  status: Draft
+  rev: 1
+  acceptance: []
+  tests: []
+  decisions: []
+- id: HM-MINR-402
+  module: MINR
+  chapter: '22'
+  source: docs/spec/v3/chuong/22_MINR_Tre_em_Phu_huynh_Thoi_gian_choi.md:129
+  section: 22.7. Nội dung không phù hợp với trẻ em
+  summary: 'Người dưới 18 tuổi không thấy nội dung `adults_only`: feed, tìm kiếm và thông báo đều lọc bỏ; luồng bình luận hiện "Nội dung đã ẩn". Người lớn thấy kèm nhãn "Nội dung không phù hợp với trẻ em" (NĐ 147 Đ28 k2g).'
+  trace: ''
+  label: ''
+  phase: mvp
+  status: Draft
+  rev: 1
+  acceptance: []
+  tests: []
+  decisions: []
+- id: HM-MINR-403
+  module: MINR
+  chapter: '22'
+  source: docs/spec/v3/chuong/22_MINR_Tre_em_Phu_huynh_Thoi_gian_choi.md:130
+  section: 22.7. Nội dung không phù hợp với trẻ em
+  summary: Trong Match Room, tin khớp từ khóa "người lớn" bị che ký tự với người dưới 18 tuổi.
+  trace: ''
+  label: ''
+  phase: mvp
+  status: Draft
+  rev: 1
+  acceptance: []
+  tests: []
+  decisions: []
+- id: HM-MINR-501
+  module: MINR
+  chapter: '22'
+  source: docs/spec/v3/chuong/22_MINR_Tre_em_Phu_huynh_Thoi_gian_choi.md:134
+  section: 22.8. AI cho người dưới 18 tuổi
+  summary: 'Dưới 16 tuổi: cần đồng ý `ai_third_party_minor` của phụ huynh ở MINR-01 (gửi câu hỏi tới Anthropic tại Hoa Kỳ). Từ 16 tới 17 tuổi: tự đồng ý ở AI-06.'
+  trace: ''
+  label: ''
+  phase: mvp
+  status: Draft
+  rev: 1
+  acceptance: []
+  tests: []
+  decisions: []
+- id: HM-MINR-502
+  module: MINR
+  chapter: '22'
+  source: docs/spec/v3/chuong/22_MINR_Tre_em_Phu_huynh_Thoi_gian_choi.md:135
+  section: 22.8. AI cho người dưới 18 tuổi
+  summary: 'Chế độ trẻ em cho mọi người dưới 18 tuổi:'
+  trace: ''
+  label: ''
+  phase: mvp
+  status: Draft
+  rev: 1
+  acceptance: []
+  tests: []
+  decisions: []
+- id: HM-MINR-503
+  module: MINR
+  chapter: '22'
+  source: docs/spec/v3/chuong/22_MINR_Tre_em_Phu_huynh_Thoi_gian_choi.md:139
+  section: 22.8. AI cho người dưới 18 tuổi
+  summary: 'Tới khi có X-17 (điều kiện của Anthropic cho người dùng dưới 18 tuổi), `minr.ai.enabled_for_minors = false`. Trong thời gian này API AI trả `403 MINR_AGE_RESTRICTED` với `details.reason = ai_minor_mode_pending`, app hiện chuỗi `ai.minor.waiting`: "AI Manucian đang chuẩn bị chế độ dành cho bạn".'
+  trace: ''
+  label: ''
+  phase: mvp
+  status: Draft
+  rev: 1
+  acceptance: []
+  tests: []
+  decisions: []
+- id: HM-MINR-601
+  module: MINR
+  chapter: '22'
+  source: docs/spec/v3/chuong/22_MINR_Tre_em_Phu_huynh_Thoi_gian_choi.md:143
+  section: 22.9. Nghi khai sai tuổi
+  summary: Báo cáo lý do `suspected_age_misrepresentation` (18_MODR) tạo case mức S1. Moderator xem xét dựa trên nội dung hồ sơ và hành vi, không đòi ảnh giấy tờ.
+  trace: ''
+  label: ''
+  phase: mvp
+  status: Draft
+  rev: 1
+  acceptance: []
+  tests: []
+  decisions: []
+- id: HM-MINR-602
+  module: MINR
+  chapter: '22'
+  source: docs/spec/v3/chuong/22_MINR_Tre_em_Phu_huynh_Thoi_gian_choi.md:144
+  section: 22.9. Nghi khai sai tuổi
+  summary: 'Moderator kết luận người dùng có vẻ nhỏ hơn tuổi khai, nên đang thuộc nhóm nhỏ hơn:'
+  trace: ''
+  label: ''
+  phase: mvp
+  status: Draft
+  rev: 1
+  acceptance: []
+  tests: []
+  decisions: []
+- id: HM-MINR-603
+  module: MINR
+  chapter: '22'
+  source: docs/spec/v3/chuong/22_MINR_Tre_em_Phu_huynh_Thoi_gian_choi.md:149
+  section: 22.9. Nghi khai sai tuổi
+  summary: 'Người lớn có hành vi tìm cách tiếp cận trẻ em (grooming): xử lý theo 18_MODR mức S0, khóa ngay, giữ bằng chứng.'
+  trace: ''
+  label: ''
+  phase: mvp
+  status: Draft
+  rev: 1
+  acceptance: []
+  tests: []
+  decisions: []
 - id: HM-MODR-201
   module: MODR
   chapter: '18'
@@ -4260,6 +4588,9 @@ requirements:
   tests:
   - TC-MODR-003
   decisions: []
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-D2_D2_State_machine_phan2.md:54
+    overridden: false
 - id: HM-MODR-202
   module: MODR
   chapter: '18'
@@ -4274,6 +4605,9 @@ requirements:
   acceptance: []
   tests: []
   decisions: []
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-D2_D2_State_machine_phan2.md:64
+    overridden: false
 - id: HM-MODR-203
   module: MODR
   chapter: '18'
@@ -4290,6 +4624,9 @@ requirements:
   tests:
   - TC-MODR-012
   decisions: []
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-D2_D2_State_machine_phan2.md:74
+    overridden: true
 - id: HM-MODR-204
   module: MODR
   chapter: '18'
@@ -4304,6 +4641,9 @@ requirements:
   acceptance: []
   tests: []
   decisions: []
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-D2_D2_State_machine_phan2.md:84
+    overridden: false
 - id: HM-MODR-501
   module: MODR
   chapter: '18'
@@ -4348,6 +4688,9 @@ requirements:
   tests:
   - TC-MODR-109
   decisions: []
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-C_C_Tuoi_Chan_Tin_nhan.md:110
+    overridden: false
 - id: HM-MODR-504
   module: MODR
   chapter: '18'
@@ -4410,6 +4753,9 @@ requirements:
   - TC-MODR-021
   - TC-MODR-022
   decisions: []
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-J_J_Kiem_duyet_Bao_mat_Rieng_tu.md:75
+    overridden: true
 - id: HM-MODR-508
   module: MODR
   chapter: '18'
@@ -4483,6 +4829,9 @@ requirements:
   acceptance: []
   tests: []
   decisions: []
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-J_J_Kiem_duyet_Bao_mat_Rieng_tu.md:114
+    overridden: true
 - id: HM-MODR-513
   module: MODR
   chapter: '18'
@@ -4997,6 +5346,9 @@ requirements:
   acceptance: []
   tests: []
   decisions: []
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-D2_D2_State_machine_phan2.md:112
+    overridden: false
 - id: HM-NOTI-202
   module: NOTI
   chapter: '17'
@@ -5553,6 +5905,9 @@ requirements:
   tests:
   - TC-PRED-015
   decisions: []
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-D2_D2_State_machine_phan2.md:99
+    overridden: false
 - id: HM-PRED-202
   module: PRED
   chapter: '15'
@@ -5567,6 +5922,9 @@ requirements:
   acceptance: []
   tests: []
   decisions: []
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-D2_D2_State_machine_phan2.md:100
+    overridden: true
 - id: HM-PRED-701
   module: PRED
   chapter: '15'
@@ -6009,6 +6367,21 @@ requirements:
   tests:
   - TC-PRED-050
   decisions: []
+- id: HM-PRIV-201
+  module: PRIV
+  chapter: P-G
+  source: docs/spec/v3/phu_luc/P-G_G_Database.md:392
+  section: 'G.5 Xóa tài khoản: soft delete và pseudonymize [ĐÃ CHỐT theo 02, DEC-012]'
+  summary: mỗi lần xóa ghi `erasure_log(user_id, erased_at)`; sau khi restore backup phải chạy lại erasure cho mọi bản ghi có `erased_at` sau thời điểm backup trước khi mở traffic; backup hết hạn theo retention của OPS và DEC-012 (§20 "backup cũng có retention").
+  trace: ''
+  label: ''
+  phase: mvp
+  status: Draft
+  rev: 1
+  acceptance: []
+  tests: []
+  decisions:
+  - DEC-012
 - id: HM-PRIV-501
   module: PRIV
   chapter: P-C
@@ -6595,6 +6968,9 @@ requirements:
   acceptance: []
   tests: []
   decisions: []
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-D2_D2_State_machine_phan2.md:41
+    overridden: true
 - id: HM-ROOM-202
   module: ROOM
   chapter: '13'
@@ -6975,6 +7351,20 @@ requirements:
   source: docs/spec/v3/phu_luc/P-F_F_API_WebSocket.md:221
   section: F.8 Giao thức WebSocket (mở rộng §7.4, PROMPT 08)
   summary: Rate limit · Chung bucket với REST; vi phạm → frame `error` mã `RATE_LIMITED` hoặc `SLOW_MODE_ACTIVE` kèm `retry_after_ms`; lạm dụng lặp lại → đóng 4429.
+  trace: ''
+  label: ''
+  phase: mvp
+  status: Draft
+  rev: 1
+  acceptance: []
+  tests: []
+  decisions: []
+- id: HM-SEC-201
+  module: SEC
+  chapter: P-F
+  source: docs/spec/v3/phu_luc/P-F_F_API_WebSocket.md:125
+  section: F.5 Phạm vi token và upload
+  summary: Cấp khi · Được gọi
   trace: ''
   label: ''
   phase: mvp
@@ -7636,7 +8026,8 @@ acceptance_criteria:
   source: docs/spec/v3/chuong/19_ADM_Admin.md:565
   text: 'Given: Người dùng 17 tuổi tự đăng ký, chưa từng sửa tuổi, không có phụ huynh liên kết · When: SL sửa ít tuổi hơn thành 15 tuổi; rồi đề xuất nhiều tuổi hơn hai lần · Then: Ít tuổi hơn có hiệu lực ngay: `age_band = 13_15`, ma trận 22 §22.5 áp ngay, tài khoản khóa chờ phụ huynh tới khi hoàn tất 22 §22.3 (HM-MINR-003), tài khoản không bị xóa; lần nhiều tuổi đầu cần CO duyệt; lần hai → 409 `ADM_DOB_CORRECTION_LIMIT`'
   phase: mvp
-  requirements: []
+  requirements:
+  - HM-MINR-003
   tests:
   - TC-ADM-025
 - id: AC-ADM-32
@@ -8094,6 +8485,9 @@ acceptance_criteria:
   requirements: []
   tests:
   - TC-AI-010
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-I_I_AI_Manucian.md:122
+    overridden: false
 - id: AC-ANL-01
   module: ANL
   chapter: '21'
@@ -8384,10 +8778,13 @@ acceptance_criteria:
   phase: mvp
   requirements:
   - HM-CHAT-001
+  - HM-CHAT-207
   tests:
   - TC-CHAT-001
   - TC-CHAT-002
   also_defined_at:
+  - source: docs/spec/v3/chuong/30_QA_Kiem_thu_Phat_hanh.md:134
+    overridden: false
   - source: docs/spec/v3/phu_luc/P-M_M_Chien_luoc_Test.md:361
     overridden: false
 - id: AC-CHAT-03
@@ -8422,6 +8819,7 @@ acceptance_criteria:
   text: 'Given: A chặn B; hoặc moderator gỡ tin M của B; hoặc B bị suspend · When: B gửi qua WS; client tải lại qua REST · Then: REST và WS cùng từ chối B; M thành tombstone trên cả hai kênh ≤ 2 giây; B suspended bị đóng WS 4403'
   phase: mvp
   requirements:
+  - HM-CHAT-204
   - HM-RT-206
   tests:
   - TC-CHAT-008
@@ -8692,6 +9090,7 @@ acceptance_criteria:
   text: 'Given: A chặn B (định nghĩa và chủ sở hữu: 18_MODR) · When: A hoặc B tải feed, chi tiết, bình luận, danh sách Like, gợi ý mention, tìm kiếm · Then: Đúng ma trận chặn của 18_MODR trên các bề mặt này, từ request đầu tiên sau commit (TC-COMM-012)'
   phase: mvp
   requirements:
+  - HM-CHAT-204
   - HM-COMM-121
   tests:
   - TC-COMM-012
@@ -9036,7 +9435,8 @@ acceptance_criteria:
   source: docs/spec/v3/chuong/14_MATCH_Match_Center.md:693
   text: 'Given / When / Then: Given cùng (provider, external_id) được nhận 3 lần, trong đó 2 job chạy song song; When ingestion chạy; Then có đúng 1 fixture và 1 link, các lần sau là update'
   phase: mvp
-  requirements: []
+  requirements:
+  - HM-MATCH-702
   tests:
   - TC-MATCH-001
   - TC-QA-008
@@ -9076,7 +9476,8 @@ acceptance_criteria:
   source: docs/spec/v3/chuong/14_MATCH_Match_Center.md:696
   text: 'Given / When / Then: Given fixture live `live_coverage = live` và nguồn đang hiển thị lỗi 301 s (nguồn kia cũng lỗi); When mở MATCH-02; Then dữ liệu cuối + "Cập nhật lúc HH:mm" + nhãn "Tỷ số có thể trễ" + banner chậm; không có tỷ số mới; ở 299 s chưa có banner'
   phase: mvp
-  requirements: []
+  requirements:
+  - HM-MATCH-703
   tests:
   - TC-MATCH-004
   - TC-QA-008
@@ -9799,6 +10200,30 @@ acceptance_criteria:
   also_defined_at:
   - source: docs/spec/v3/phu_luc/P-J_J_Kiem_duyet_Bao_mat_Rieng_tu.md:261
     overridden: false
+- id: AC-NAV-01
+  module: NAV
+  chapter: P-E
+  source: docs/spec/v3/phu_luc/P-E_E_IA_Man_hinh_UX.md:300
+  text: 'Nội dung: Given fixture status = postponed, When mở NAV-02, Then widget không đếm ngược và hiện chip "Hoãn".'
+  phase: mvp
+  requirements: []
+  tests: []
+- id: AC-NAV-02
+  module: NAV
+  chapter: P-E
+  source: docs/spec/v3/phu_luc/P-E_E_IA_Man_hinh_UX.md:301
+  text: 'Nội dung: Given provider không trả trận tương lai, When mở NAV-02, Then widget ở H4 và không có tên đội hay giờ nào không đến từ API.'
+  phase: mvp
+  requirements: []
+  tests: []
+- id: AC-NAV-03
+  module: NAV
+  chapter: P-E
+  source: docs/spec/v3/phu_luc/P-E_E_IA_Man_hinh_UX.md:302
+  text: 'Nội dung: Given lần đồng bộ cuối vượt ngưỡng ST, When mở NAV-02 hoặc MATCH-02, Then hiện thời điểm cập nhật và status hiển thị không đổi so với dữ liệu cuối.'
+  phase: mvp
+  requirements: []
+  tests: []
 - id: AC-NFR-11
   module: NFR
   chapter: '03'
@@ -10055,6 +10480,8 @@ acceptance_criteria:
   - TC-PRED-101
   - TC-QA-009
   also_defined_at:
+  - source: docs/spec/v3/chuong/30_QA_Kiem_thu_Phat_hanh.md:133
+    overridden: false
   - source: docs/spec/v3/phu_luc/P-M_M_Chien_luoc_Test.md:380
     overridden: true
 - id: AC-PRED-02
@@ -10327,6 +10754,9 @@ acceptance_criteria:
   requirements: []
   tests:
   - TC-PRED-010
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-H_H_Bong_da_Prediction_Leaderboard.md:183
+    overridden: true
 - id: AC-PRED-72
   module: PRED
   chapter: '15'
@@ -10336,6 +10766,9 @@ acceptance_criteria:
   requirements: []
   tests:
   - TC-PRED-010
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-H_H_Bong_da_Prediction_Leaderboard.md:184
+    overridden: true
 - id: AC-PRED-73
   module: PRED
   chapter: '15'
@@ -10345,6 +10778,9 @@ acceptance_criteria:
   requirements: []
   tests:
   - TC-PRED-011
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-H_H_Bong_da_Prediction_Leaderboard.md:185
+    overridden: true
 - id: AC-PRED-74
   module: PRED
   chapter: '15'
@@ -10354,6 +10790,9 @@ acceptance_criteria:
   requirements: []
   tests:
   - TC-PRED-012
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-H_H_Bong_da_Prediction_Leaderboard.md:186
+    overridden: true
 - id: AC-PRED-75
   module: PRED
   chapter: '15'
@@ -10363,6 +10802,9 @@ acceptance_criteria:
   requirements: []
   tests:
   - TC-PRED-040
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-H_H_Bong_da_Prediction_Leaderboard.md:259
+    overridden: true
 - id: AC-PRED-76
   module: PRED
   chapter: '15'
@@ -10372,6 +10814,9 @@ acceptance_criteria:
   requirements: []
   tests:
   - TC-PRED-044
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-H_H_Bong_da_Prediction_Leaderboard.md:260
+    overridden: true
 - id: AC-PRIV-11
   module: PRIV
   chapter: '20'
@@ -10947,20 +11392,26 @@ acceptance_criteria:
   - TC-COMM-028
 - id: AC-UX-01
   module: UX
-  chapter: P-M
-  source: docs/spec/v3/phu_luc/P-M_M_Chien_luoc_Test.md:437
-  text: 'Vùng: vi-VN · Given: locale vi-VN · When: chạy locale suite · Then: 0 chuỗi hard-code, 0 key thiếu; ngày dd/MM/yyyy, giờ 24h, số dạng 49.000 · Ghi chú: §19'
+  chapter: P-E
+  source: docs/spec/v3/phu_luc/P-E_E_IA_Man_hinh_UX.md:322
+  text: 'Nội dung: Luồng email/SĐT từ AUTH-01 tới NAV-02 có tối đa 5 màn bắt buộc khi AUTH-08 không áp dụng (đo bằng E2E).'
   phase: mvp
   requirements: []
   tests: []
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-M_M_Chien_luoc_Test.md:437
+    overridden: false
 - id: AC-UX-02
   module: UX
-  chapter: P-M
-  source: docs/spec/v3/phu_luc/P-M_M_Chien_luoc_Test.md:438
-  text: 'Vùng: Co giãn chuỗi · Given: pseudo-locale dài thêm `ux.pseudo_locale.expansion_pct` · When: render mọi màn MVP ở màn nhỏ nhất M.6 · Then: không cắt chữ, không tràn · Ghi chú: —'
+  chapter: P-E
+  source: docs/spec/v3/phu_luc/P-E_E_IA_Man_hinh_UX.md:323
+  text: 'Nội dung: Given chưa tick đồng ý ở AUTH-09, When nhấn tiếp tục, Then không qua được bước và tài khoản không chuyển sang active.'
   phase: mvp
   requirements: []
   tests: []
+  also_defined_at:
+  - source: docs/spec/v3/phu_luc/P-M_M_Chien_luoc_Test.md:438
+    overridden: false
 - id: AC-UX-03
   module: UX
   chapter: P-M

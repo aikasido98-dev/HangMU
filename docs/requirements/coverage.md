@@ -7,8 +7,8 @@ Nguồn `docs/spec/v3` (sha256 `cc3a7e5bbab63842`). Tài liệu này để PO du
 
 | Loại | Tổng | MVP | V1 | V2 |
 | --- | --- | --- | --- | --- |
-| Requirement (HM) | 469 | 464 | 5 | 0 |
-| Acceptance criterion (AC) | 378 | 378 | 0 | 0 |
+| Requirement (HM) | 489 | 484 | 5 | 0 |
+| Acceptance criterion (AC) | 381 | 381 | 0 | 0 |
 | Test case (TC) | 400 | 400 | 0 | 0 |
 | Màn hình | 95 | 95 | 0 | 0 |
 | Quyết định (DEC) | 57 | | | |
@@ -34,7 +34,7 @@ Nguồn `docs/spec/v3` (sha256 `cc3a7e5bbab63842`). Tài liệu này để PO du
 | 19 | 19. Admin portal (ADM) | 22 | 41 | 45 | 14 |
 | 20 | 20. Quyền riêng tư và tuân thủ (PRIV, LEGAL) | 27 | 9 | 7 | 7 |
 | 21 | 21. Analytics và chỉ số sản phẩm (ANL) | 9 | 6 | 4 | 0 |
-| 22 | 22. Người chưa thành niên, phụ huynh và thời gian chơi (MINR) | 14 | 14 | 8 | 7 |
+| 22 | 22. Người chưa thành niên, phụ huynh và thời gian chơi (MINR) | 27 | 14 | 8 | 7 |
 | 30 | 30. Kiểm thử, chất lượng và phát hành (QA) | 0 | 0 | 0 | 0 |
 | 31 | 31. Quy trình giao việc cho AI (PROC) | 0 | 0 | 0 | 0 |
 | 40 | 40. Phụ lục cấu hình và feature flag | 0 | 0 | 0 | 0 |
@@ -47,11 +47,11 @@ ID chỉ được định nghĩa trong phụ lục (không có ở chương nào
 | P-A1 | 1 | 0 | 0 | 0 |
 | P-C | 9 | 3 | 0 | 0 |
 | P-D1 | 5 | 0 | 0 | 0 |
-| P-E | 21 | 0 | 0 | 9 |
-| P-F | 20 | 0 | 0 | 0 |
-| P-G | 7 | 0 | 0 | 0 |
+| P-E | 21 | 5 | 0 | 9 |
+| P-F | 26 | 0 | 0 | 0 |
+| P-G | 8 | 0 | 0 | 0 |
 | P-J | 13 | 5 | 0 | 0 |
-| P-M | 0 | 26 | 18 | 0 |
+| P-M | 0 | 24 | 18 | 0 |
 
 ## 3. Chương không định nghĩa HM nào
 
@@ -73,8 +73,8 @@ Liên kết lấy từ ID ghi trong cùng dòng bảng (HM↔AC) và suy ra qua 
 - **10** (23): HM-AUTH-001, HM-AUTH-002, HM-AUTH-003, HM-AUTH-005, HM-AUTH-006, HM-AUTH-007, HM-AUTH-008, HM-AUTH-009, HM-AUTH-010, HM-AUTH-011, HM-AUTH-014, HM-AUTH-015, HM-AUTH-016, HM-AUTH-201, HM-AUTH-202, HM-AUTH-203, HM-AUTH-501, HM-AUTH-502, HM-AUTH-503, HM-AUTH-505, HM-AUTH-506, HM-AUTH-507, HM-AUTH-508
 - **11** (18): HM-PROF-001, HM-PROF-002, HM-PROF-003, HM-PROF-101, HM-PROF-102, HM-PROF-103, HM-PROF-104, HM-PROF-105, HM-PROF-106, HM-PROF-107, HM-PROF-108, HM-PROF-109, HM-PROF-110, HM-PROF-201, HM-PROF-202, HM-PROF-203, HM-PROF-204, HM-PROF-205
 - **12** (27): HM-COMM-101, HM-COMM-103, HM-COMM-105, HM-COMM-106, HM-COMM-107, HM-COMM-108, HM-COMM-109, HM-COMM-110, HM-COMM-111, HM-COMM-112, HM-COMM-113, HM-COMM-114, HM-COMM-115, HM-COMM-116, HM-COMM-117, HM-COMM-118, HM-COMM-119, HM-COMM-120, HM-COMM-123, HM-COMM-124, HM-COMM-125, HM-COMM-126, HM-COMM-127, HM-COMM-128, HM-COMM-201, HM-SRCH-005, HM-SRCH-006
-- **13** (54): HM-CHAT-101, HM-CHAT-102, HM-CHAT-103, HM-CHAT-104, HM-CHAT-105, HM-CHAT-106, HM-CHAT-107, HM-CHAT-201, HM-CHAT-202, HM-CHAT-203, HM-CHAT-204, HM-CHAT-205, HM-CHAT-206, HM-CHAT-207, HM-CHAT-208, HM-CHAT-209, HM-CHAT-501, HM-CHAT-503, HM-CHAT-504, HM-CHAT-505, HM-CHAT-506, HM-CHAT-507, HM-CHAT-508, HM-CHAT-509, HM-CHAT-510, HM-CHAT-511, HM-CHAT-512, HM-CHAT-513, HM-CHAT-514, HM-CHAT-515, HM-CHAT-516, HM-CHAT-517, HM-CHAT-518, HM-CHAT-519, HM-CHAT-520, HM-CHAT-521, HM-CHAT-524, HM-CHAT-525, HM-ROOM-201, HM-ROOM-202, HM-ROOM-203, HM-ROOM-204, HM-ROOM-205, HM-ROOM-206, HM-ROOM-208, HM-ROOM-209, HM-ROOM-210, HM-ROOM-211, HM-ROOM-212, HM-ROOM-213, HM-ROOM-214, HM-ROOM-215, HM-ROOM-216, HM-ROOM-217
-- **14** (28): HM-MATCH-101, HM-MATCH-102, HM-MATCH-103, HM-MATCH-104, HM-MATCH-701, HM-MATCH-702, HM-MATCH-703, HM-MATCH-704, HM-MATCH-705, HM-MATCH-708, HM-MATCH-710, HM-MATCH-711, HM-MATCH-712, HM-MATCH-713, HM-MATCH-714, HM-MATCH-717, HM-MATCH-719, HM-MATCH-720, HM-MATCH-721, HM-MATCH-722, HM-MATCH-723, HM-MATCH-724, HM-MATCH-725, HM-MATCH-726, HM-MATCH-727, HM-MATCH-728, HM-MATCH-729, HM-MATCH-730
+- **13** (52): HM-CHAT-101, HM-CHAT-102, HM-CHAT-103, HM-CHAT-104, HM-CHAT-105, HM-CHAT-106, HM-CHAT-107, HM-CHAT-201, HM-CHAT-202, HM-CHAT-203, HM-CHAT-205, HM-CHAT-206, HM-CHAT-208, HM-CHAT-209, HM-CHAT-501, HM-CHAT-503, HM-CHAT-504, HM-CHAT-505, HM-CHAT-506, HM-CHAT-507, HM-CHAT-508, HM-CHAT-509, HM-CHAT-510, HM-CHAT-511, HM-CHAT-512, HM-CHAT-513, HM-CHAT-514, HM-CHAT-515, HM-CHAT-516, HM-CHAT-517, HM-CHAT-518, HM-CHAT-519, HM-CHAT-520, HM-CHAT-521, HM-CHAT-524, HM-CHAT-525, HM-ROOM-201, HM-ROOM-202, HM-ROOM-203, HM-ROOM-204, HM-ROOM-205, HM-ROOM-206, HM-ROOM-208, HM-ROOM-209, HM-ROOM-210, HM-ROOM-211, HM-ROOM-212, HM-ROOM-213, HM-ROOM-214, HM-ROOM-215, HM-ROOM-216, HM-ROOM-217
+- **14** (26): HM-MATCH-101, HM-MATCH-102, HM-MATCH-103, HM-MATCH-104, HM-MATCH-701, HM-MATCH-704, HM-MATCH-705, HM-MATCH-708, HM-MATCH-710, HM-MATCH-711, HM-MATCH-712, HM-MATCH-713, HM-MATCH-714, HM-MATCH-717, HM-MATCH-719, HM-MATCH-720, HM-MATCH-721, HM-MATCH-722, HM-MATCH-723, HM-MATCH-724, HM-MATCH-725, HM-MATCH-726, HM-MATCH-727, HM-MATCH-728, HM-MATCH-729, HM-MATCH-730
 - **15** (43): HM-PRED-001, HM-PRED-002, HM-PRED-003, HM-PRED-004, HM-PRED-005, HM-PRED-006, HM-PRED-007, HM-PRED-008, HM-PRED-009, HM-PRED-101, HM-PRED-102, HM-PRED-103, HM-PRED-105, HM-PRED-106, HM-PRED-107, HM-PRED-202, HM-PRED-701, HM-PRED-702, HM-PRED-703, HM-PRED-704, HM-PRED-705, HM-PRED-706, HM-PRED-707, HM-PRED-708, HM-PRED-709, HM-PRED-710, HM-PRED-711, HM-PRED-712, HM-PRED-713, HM-PRED-714, HM-PRED-715, HM-PRED-716, HM-PRED-717, HM-PRED-718, HM-PRED-719, HM-PRED-720, HM-PRED-721, HM-PRED-722, HM-PRED-723, HM-PRED-724, HM-PRED-725, HM-PRED-726, HM-PRED-727
 - **16** (29): HM-AI-002, HM-AI-003, HM-AI-004, HM-AI-005, HM-AI-006, HM-AI-007, HM-AI-101, HM-AI-102, HM-AI-103, HM-AI-104, HM-AI-105, HM-AI-201, HM-AI-701, HM-AI-703, HM-AI-704, HM-AI-705, HM-AI-706, HM-AI-707, HM-AI-708, HM-AI-709, HM-AI-710, HM-AI-711, HM-AI-712, HM-AI-713, HM-AI-714, HM-AI-715, HM-AI-716, HM-AI-717, HM-AI-720
 - **17** (18): HM-NOTI-101, HM-NOTI-102, HM-NOTI-201, HM-NOTI-202, HM-NOTI-204, HM-NOTI-205, HM-NOTI-206, HM-NOTI-207, HM-NOTI-208, HM-NOTI-209, HM-NOTI-210, HM-NOTI-212, HM-NOTI-213, HM-NOTI-214, HM-NOTI-215, HM-NOTI-216, HM-NOTI-218, HM-NOTI-219
@@ -82,12 +82,12 @@ Liên kết lấy từ ID ghi trong cùng dòng bảng (HM↔AC) và suy ra qua 
 - **19** (19): HM-ADM-201, HM-ADM-501, HM-ADM-502, HM-ADM-504, HM-ADM-505, HM-ADM-506, HM-ADM-508, HM-ADM-510, HM-ADM-511, HM-ADM-512, HM-ADM-513, HM-ADM-514, HM-ADM-515, HM-ADM-516, HM-ADM-517, HM-ADM-518, HM-ADM-519, HM-ADM-520, HM-ADM-521
 - **20** (25): HM-LEGAL-001, HM-LEGAL-002, HM-LEGAL-003, HM-LEGAL-006, HM-LEGAL-007, HM-LEGAL-008, HM-LEGAL-009, HM-LEGAL-010, HM-LEGAL-011, HM-LEGAL-012, HM-LEGAL-013, HM-LEGAL-014, HM-LEGAL-015, HM-LEGAL-016, HM-LEGAL-017, HM-LEGAL-018, HM-PRIV-509, HM-PRIV-511, HM-PRIV-513, HM-PRIV-514, HM-PRIV-515, HM-PRIV-516, HM-PRIV-517, HM-PRIV-518, HM-PRIV-519
 - **21** (9): HM-ANL-501, HM-ANL-502, HM-ANL-503, HM-ANL-504, HM-ANL-505, HM-ANL-506, HM-ANL-507, HM-ANL-508, HM-ANL-509
-- **22** (14): HM-MINR-101, HM-MINR-102, HM-MINR-103, HM-MINR-104, HM-MINR-105, HM-MINR-106, HM-MINR-301, HM-MINR-302, HM-MINR-303, HM-MINR-304, HM-MINR-305, HM-MINR-306, HM-MINR-307, HM-MINR-308
+- **22** (26): HM-MINR-001, HM-MINR-002, HM-MINR-004, HM-MINR-101, HM-MINR-102, HM-MINR-103, HM-MINR-104, HM-MINR-105, HM-MINR-106, HM-MINR-301, HM-MINR-302, HM-MINR-303, HM-MINR-304, HM-MINR-305, HM-MINR-306, HM-MINR-307, HM-MINR-308, HM-MINR-401, HM-MINR-402, HM-MINR-403, HM-MINR-501, HM-MINR-502, HM-MINR-503, HM-MINR-601, HM-MINR-602, HM-MINR-603
 - **P-C** (9): HM-AUTH-504, HM-PRIV-501, HM-PRIV-502, HM-PRIV-503, HM-PRIV-504, HM-PRIV-505, HM-PRIV-506, HM-PRIV-507, HM-PRIV-508
 - **P-D1** (5): HM-DATA-201, HM-DATA-202, HM-DATA-203, HM-DATA-204, HM-DATA-205
 - **P-E** (21): HM-COMM-102, HM-COMM-104, HM-NAV-001, HM-NAV-002, HM-NAV-003, HM-NAV-004, HM-NAV-005, HM-NAV-006, HM-NAV-007, HM-NAV-008, HM-NAV-009, HM-NAV-010, HM-NAV-011, HM-UX-001, HM-UX-002, HM-UX-003, HM-UX-004, HM-UX-005, HM-UX-006, HM-UX-007, HM-UX-008
-- **P-F** (18): HM-API-201, HM-API-202, HM-API-204, HM-API-205, HM-API-206, HM-API-207, HM-API-208, HM-API-209, HM-API-210, HM-RT-201, HM-RT-202, HM-RT-203, HM-RT-204, HM-RT-205, HM-RT-207, HM-RT-208, HM-RT-209, HM-RT-210
-- **P-G** (7): HM-DATA-206, HM-DATA-207, HM-DATA-208, HM-DATA-209, HM-DATA-210, HM-DATA-211, HM-DATA-212
+- **P-F** (24): HM-API-201, HM-API-202, HM-API-204, HM-API-205, HM-API-206, HM-API-207, HM-API-208, HM-API-209, HM-API-210, HM-API-211, HM-API-212, HM-API-213, HM-API-214, HM-API-215, HM-RT-201, HM-RT-202, HM-RT-203, HM-RT-204, HM-RT-205, HM-RT-207, HM-RT-208, HM-RT-209, HM-RT-210, HM-SEC-201
+- **P-G** (8): HM-DATA-206, HM-DATA-207, HM-DATA-208, HM-DATA-209, HM-DATA-210, HM-DATA-211, HM-DATA-212, HM-PRIV-201
 - **P-J** (12): HM-SEC-502, HM-SEC-503, HM-SEC-505, HM-SEC-506, HM-SEC-507, HM-SEC-508, HM-SEC-509, HM-SEC-510, HM-SEC-511, HM-SEC-512, HM-SEC-513, HM-SEC-514
 
 ## 5. HM thuộc MVP chưa có TC nào (trực tiếp hoặc qua AC)
@@ -96,8 +96,8 @@ Liên kết lấy từ ID ghi trong cùng dòng bảng (HM↔AC) và suy ra qua 
 - **10** (17): HM-AUTH-001, HM-AUTH-005, HM-AUTH-008, HM-AUTH-010, HM-AUTH-011, HM-AUTH-012, HM-AUTH-014, HM-AUTH-016, HM-AUTH-201, HM-AUTH-202, HM-AUTH-203, HM-AUTH-501, HM-AUTH-503, HM-AUTH-505, HM-AUTH-506, HM-AUTH-507, HM-AUTH-508
 - **11** (11): HM-PROF-001, HM-PROF-002, HM-PROF-003, HM-PROF-102, HM-PROF-103, HM-PROF-106, HM-PROF-107, HM-PROF-110, HM-PROF-201, HM-PROF-202, HM-PROF-203
 - **12** (27): HM-COMM-101, HM-COMM-103, HM-COMM-105, HM-COMM-106, HM-COMM-107, HM-COMM-108, HM-COMM-109, HM-COMM-110, HM-COMM-111, HM-COMM-112, HM-COMM-113, HM-COMM-114, HM-COMM-115, HM-COMM-116, HM-COMM-117, HM-COMM-118, HM-COMM-119, HM-COMM-120, HM-COMM-124, HM-COMM-125, HM-COMM-126, HM-COMM-127, HM-COMM-128, HM-COMM-201, HM-SRCH-004, HM-SRCH-005, HM-SRCH-006
-- **13** (49): HM-CHAT-101, HM-CHAT-102, HM-CHAT-104, HM-CHAT-105, HM-CHAT-106, HM-CHAT-107, HM-CHAT-201, HM-CHAT-202, HM-CHAT-203, HM-CHAT-204, HM-CHAT-206, HM-CHAT-208, HM-CHAT-209, HM-CHAT-501, HM-CHAT-503, HM-CHAT-504, HM-CHAT-505, HM-CHAT-506, HM-CHAT-507, HM-CHAT-508, HM-CHAT-509, HM-CHAT-510, HM-CHAT-511, HM-CHAT-512, HM-CHAT-513, HM-CHAT-514, HM-CHAT-515, HM-CHAT-516, HM-CHAT-517, HM-CHAT-519, HM-CHAT-520, HM-CHAT-521, HM-CHAT-524, HM-CHAT-525, HM-ROOM-201, HM-ROOM-202, HM-ROOM-204, HM-ROOM-205, HM-ROOM-206, HM-ROOM-208, HM-ROOM-209, HM-ROOM-210, HM-ROOM-211, HM-ROOM-212, HM-ROOM-213, HM-ROOM-214, HM-ROOM-215, HM-ROOM-216, HM-ROOM-217
-- **14** (20): HM-MATCH-101, HM-MATCH-102, HM-MATCH-103, HM-MATCH-104, HM-MATCH-702, HM-MATCH-704, HM-MATCH-705, HM-MATCH-708, HM-MATCH-710, HM-MATCH-711, HM-MATCH-713, HM-MATCH-714, HM-MATCH-717, HM-MATCH-722, HM-MATCH-723, HM-MATCH-724, HM-MATCH-725, HM-MATCH-728, HM-MATCH-729, HM-MATCH-730
+- **13** (48): HM-CHAT-101, HM-CHAT-102, HM-CHAT-104, HM-CHAT-105, HM-CHAT-106, HM-CHAT-107, HM-CHAT-201, HM-CHAT-202, HM-CHAT-203, HM-CHAT-206, HM-CHAT-208, HM-CHAT-209, HM-CHAT-501, HM-CHAT-503, HM-CHAT-504, HM-CHAT-505, HM-CHAT-506, HM-CHAT-507, HM-CHAT-508, HM-CHAT-509, HM-CHAT-510, HM-CHAT-511, HM-CHAT-512, HM-CHAT-513, HM-CHAT-514, HM-CHAT-515, HM-CHAT-516, HM-CHAT-517, HM-CHAT-519, HM-CHAT-520, HM-CHAT-521, HM-CHAT-524, HM-CHAT-525, HM-ROOM-201, HM-ROOM-202, HM-ROOM-204, HM-ROOM-205, HM-ROOM-206, HM-ROOM-208, HM-ROOM-209, HM-ROOM-210, HM-ROOM-211, HM-ROOM-212, HM-ROOM-213, HM-ROOM-214, HM-ROOM-215, HM-ROOM-216, HM-ROOM-217
+- **14** (19): HM-MATCH-101, HM-MATCH-102, HM-MATCH-103, HM-MATCH-104, HM-MATCH-704, HM-MATCH-705, HM-MATCH-708, HM-MATCH-710, HM-MATCH-711, HM-MATCH-713, HM-MATCH-714, HM-MATCH-717, HM-MATCH-722, HM-MATCH-723, HM-MATCH-724, HM-MATCH-725, HM-MATCH-728, HM-MATCH-729, HM-MATCH-730
 - **15** (40): HM-PRED-001, HM-PRED-002, HM-PRED-003, HM-PRED-004, HM-PRED-005, HM-PRED-006, HM-PRED-007, HM-PRED-008, HM-PRED-009, HM-PRED-101, HM-PRED-102, HM-PRED-103, HM-PRED-105, HM-PRED-106, HM-PRED-107, HM-PRED-202, HM-PRED-701, HM-PRED-702, HM-PRED-703, HM-PRED-704, HM-PRED-705, HM-PRED-706, HM-PRED-707, HM-PRED-708, HM-PRED-709, HM-PRED-710, HM-PRED-712, HM-PRED-714, HM-PRED-715, HM-PRED-716, HM-PRED-717, HM-PRED-718, HM-PRED-719, HM-PRED-720, HM-PRED-721, HM-PRED-722, HM-PRED-723, HM-PRED-724, HM-PRED-725, HM-PRED-726
 - **16** (28): HM-AI-002, HM-AI-004, HM-AI-005, HM-AI-007, HM-AI-101, HM-AI-102, HM-AI-103, HM-AI-104, HM-AI-105, HM-AI-201, HM-AI-701, HM-AI-703, HM-AI-704, HM-AI-705, HM-AI-706, HM-AI-707, HM-AI-708, HM-AI-709, HM-AI-710, HM-AI-711, HM-AI-712, HM-AI-713, HM-AI-714, HM-AI-715, HM-AI-716, HM-AI-717, HM-AI-718, HM-AI-720
 - **17** (15): HM-NOTI-101, HM-NOTI-102, HM-NOTI-201, HM-NOTI-202, HM-NOTI-204, HM-NOTI-205, HM-NOTI-206, HM-NOTI-207, HM-NOTI-208, HM-NOTI-212, HM-NOTI-213, HM-NOTI-214, HM-NOTI-215, HM-NOTI-216, HM-NOTI-219
@@ -105,12 +105,12 @@ Liên kết lấy từ ID ghi trong cùng dòng bảng (HM↔AC) và suy ra qua 
 - **19** (17): HM-ADM-201, HM-ADM-501, HM-ADM-502, HM-ADM-504, HM-ADM-505, HM-ADM-506, HM-ADM-508, HM-ADM-510, HM-ADM-511, HM-ADM-512, HM-ADM-515, HM-ADM-516, HM-ADM-517, HM-ADM-518, HM-ADM-519, HM-ADM-520, HM-ADM-521
 - **20** (22): HM-LEGAL-002, HM-LEGAL-003, HM-LEGAL-006, HM-LEGAL-007, HM-LEGAL-008, HM-LEGAL-009, HM-LEGAL-010, HM-LEGAL-011, HM-LEGAL-013, HM-LEGAL-015, HM-LEGAL-016, HM-LEGAL-017, HM-LEGAL-018, HM-PRIV-509, HM-PRIV-511, HM-PRIV-512, HM-PRIV-513, HM-PRIV-515, HM-PRIV-516, HM-PRIV-517, HM-PRIV-518, HM-PRIV-519
 - **21** (9): HM-ANL-501, HM-ANL-502, HM-ANL-503, HM-ANL-504, HM-ANL-505, HM-ANL-506, HM-ANL-507, HM-ANL-508, HM-ANL-509
-- **22** (14): HM-MINR-101, HM-MINR-102, HM-MINR-103, HM-MINR-104, HM-MINR-105, HM-MINR-106, HM-MINR-301, HM-MINR-302, HM-MINR-303, HM-MINR-304, HM-MINR-305, HM-MINR-306, HM-MINR-307, HM-MINR-308
+- **22** (26): HM-MINR-001, HM-MINR-002, HM-MINR-004, HM-MINR-101, HM-MINR-102, HM-MINR-103, HM-MINR-104, HM-MINR-105, HM-MINR-106, HM-MINR-301, HM-MINR-302, HM-MINR-303, HM-MINR-304, HM-MINR-305, HM-MINR-306, HM-MINR-307, HM-MINR-308, HM-MINR-401, HM-MINR-402, HM-MINR-403, HM-MINR-501, HM-MINR-502, HM-MINR-503, HM-MINR-601, HM-MINR-602, HM-MINR-603
 - **P-C** (9): HM-AUTH-504, HM-PRIV-501, HM-PRIV-502, HM-PRIV-503, HM-PRIV-504, HM-PRIV-505, HM-PRIV-506, HM-PRIV-507, HM-PRIV-508
 - **P-D1** (5): HM-DATA-201, HM-DATA-202, HM-DATA-203, HM-DATA-204, HM-DATA-205
 - **P-E** (21): HM-COMM-102, HM-COMM-104, HM-NAV-001, HM-NAV-002, HM-NAV-003, HM-NAV-004, HM-NAV-005, HM-NAV-006, HM-NAV-007, HM-NAV-008, HM-NAV-009, HM-NAV-010, HM-NAV-011, HM-UX-001, HM-UX-002, HM-UX-003, HM-UX-004, HM-UX-005, HM-UX-006, HM-UX-007, HM-UX-008
-- **P-F** (18): HM-API-201, HM-API-202, HM-API-204, HM-API-205, HM-API-206, HM-API-207, HM-API-208, HM-API-209, HM-API-210, HM-RT-201, HM-RT-202, HM-RT-203, HM-RT-204, HM-RT-205, HM-RT-207, HM-RT-208, HM-RT-209, HM-RT-210
-- **P-G** (7): HM-DATA-206, HM-DATA-207, HM-DATA-208, HM-DATA-209, HM-DATA-210, HM-DATA-211, HM-DATA-212
+- **P-F** (24): HM-API-201, HM-API-202, HM-API-204, HM-API-205, HM-API-206, HM-API-207, HM-API-208, HM-API-209, HM-API-210, HM-API-211, HM-API-212, HM-API-213, HM-API-214, HM-API-215, HM-RT-201, HM-RT-202, HM-RT-203, HM-RT-204, HM-RT-205, HM-RT-207, HM-RT-208, HM-RT-209, HM-RT-210, HM-SEC-201
+- **P-G** (8): HM-DATA-206, HM-DATA-207, HM-DATA-208, HM-DATA-209, HM-DATA-210, HM-DATA-211, HM-DATA-212, HM-PRIV-201
 - **P-J** (13): HM-SEC-502, HM-SEC-503, HM-SEC-504, HM-SEC-505, HM-SEC-506, HM-SEC-507, HM-SEC-508, HM-SEC-509, HM-SEC-510, HM-SEC-511, HM-SEC-512, HM-SEC-513, HM-SEC-514
 
 ## 6. AC thuộc MVP chưa có TC
@@ -128,8 +128,9 @@ Liên kết lấy từ ID ghi trong cùng dòng bảng (HM↔AC) và suy ra qua 
 - **21** (6): AC-ANL-01, AC-ANL-51, AC-ANL-52, AC-ANL-53, AC-ANL-54, AC-ANL-55
 - **22** (13): AC-MINR-01, AC-MINR-02, AC-MINR-03, AC-MINR-04, AC-MINR-05, AC-MINR-06, AC-MINR-07, AC-MINR-08, AC-MINR-09, AC-MINR-10, AC-MINR-11, AC-MINR-13, AC-MINR-14
 - **P-C** (3): AC-AUTH-51, AC-AUTH-52, AC-PROF-51
+- **P-E** (5): AC-NAV-01, AC-NAV-02, AC-NAV-03, AC-UX-01, AC-UX-02
 - **P-J** (5): AC-PRIV-51, AC-SEC-51, AC-SEC-52, AC-SEC-53, AC-SEC-54
-- **P-M** (12): AC-AUTH-10, AC-COMM-05, AC-PROF-01, AC-PROF-03, AC-PROF-04, AC-UX-01, AC-UX-02, AC-UX-03, AC-UX-04, AC-UX-05, AC-UX-06, AC-UX-08
+- **P-M** (10): AC-AUTH-10, AC-COMM-05, AC-PROF-01, AC-PROF-03, AC-PROF-04, AC-UX-03, AC-UX-04, AC-UX-05, AC-UX-06, AC-UX-08
 
 ## 7. AC thuộc MVP chưa trỏ tới HM nào
 
@@ -138,18 +139,19 @@ Liên kết lấy từ ID ghi trong cùng dòng bảng (HM↔AC) và suy ra qua 
 - **11** (6): AC-PROF-11, AC-PROF-12, AC-PROF-13, AC-PROF-14, AC-PROF-15, AC-PROF-16
 - **12** (36): AC-COMM-03, AC-COMM-04, AC-COMM-06, AC-COMM-07, AC-COMM-08, AC-COMM-11, AC-COMM-12, AC-COMM-14, AC-COMM-15, AC-COMM-16, AC-COMM-17, AC-COMM-18, AC-COMM-19, AC-COMM-20, AC-COMM-21, AC-COMM-22, AC-COMM-23, AC-COMM-24, AC-COMM-25, AC-COMM-27, AC-COMM-28, AC-COMM-29, AC-COMM-30, AC-COMM-31, AC-COMM-32, AC-COMM-33, AC-COMM-34, AC-COMM-35, AC-COMM-36, AC-COMM-37, AC-COMM-38, AC-COMM-39, AC-SRCH-12, AC-SRCH-13, AC-SRCH-14, AC-SRCH-16
 - **13** (42): AC-CHAT-04, AC-CHAT-06, AC-CHAT-07, AC-CHAT-08, AC-CHAT-09, AC-CHAT-11, AC-CHAT-12, AC-CHAT-13, AC-CHAT-14, AC-CHAT-15, AC-CHAT-16, AC-CHAT-17, AC-CHAT-18, AC-CHAT-19, AC-CHAT-20, AC-CHAT-21, AC-CHAT-22, AC-CHAT-24, AC-CHAT-25, AC-CHAT-26, AC-CHAT-27, AC-CHAT-29, AC-CHAT-30, AC-ROOM-01, AC-ROOM-02, AC-ROOM-03, AC-ROOM-04, AC-ROOM-11, AC-ROOM-12, AC-ROOM-13, AC-ROOM-14, AC-ROOM-15, AC-ROOM-16, AC-ROOM-17, AC-ROOM-18, AC-ROOM-19, AC-ROOM-20, AC-ROOM-21, AC-ROOM-22, AC-ROOM-23, AC-ROOM-24, AC-ROOM-25
-- **14** (30): AC-MATCH-01, AC-MATCH-02, AC-MATCH-04, AC-MATCH-05, AC-MATCH-11, AC-MATCH-12, AC-MATCH-13, AC-MATCH-14, AC-MATCH-15, AC-MATCH-16, AC-MATCH-17, AC-MATCH-18, AC-MATCH-19, AC-MATCH-20, AC-MATCH-21, AC-MATCH-22, AC-MATCH-23, AC-MATCH-24, AC-MATCH-25, AC-MATCH-26, AC-MATCH-27, AC-MATCH-29, AC-MATCH-30, AC-MATCH-31, AC-MATCH-32, AC-MATCH-33, AC-MATCH-35, AC-MATCH-36, AC-MATCH-37, AC-MATCH-38
+- **14** (28): AC-MATCH-02, AC-MATCH-05, AC-MATCH-11, AC-MATCH-12, AC-MATCH-13, AC-MATCH-14, AC-MATCH-15, AC-MATCH-16, AC-MATCH-17, AC-MATCH-18, AC-MATCH-19, AC-MATCH-20, AC-MATCH-21, AC-MATCH-22, AC-MATCH-23, AC-MATCH-24, AC-MATCH-25, AC-MATCH-26, AC-MATCH-27, AC-MATCH-29, AC-MATCH-30, AC-MATCH-31, AC-MATCH-32, AC-MATCH-33, AC-MATCH-35, AC-MATCH-36, AC-MATCH-37, AC-MATCH-38
 - **15** (31): AC-PRED-02, AC-PRED-03, AC-PRED-04, AC-PRED-05, AC-PRED-06, AC-PRED-07, AC-PRED-11, AC-PRED-12, AC-PRED-13, AC-PRED-14, AC-PRED-15, AC-PRED-16, AC-PRED-17, AC-PRED-18, AC-PRED-20, AC-PRED-21, AC-PRED-22, AC-PRED-23, AC-PRED-24, AC-PRED-25, AC-PRED-26, AC-PRED-27, AC-PRED-28, AC-PRED-29, AC-PRED-30, AC-PRED-71, AC-PRED-72, AC-PRED-73, AC-PRED-74, AC-PRED-75, AC-PRED-76
 - **16** (29): AC-AI-01, AC-AI-04, AC-AI-05, AC-AI-11, AC-AI-12, AC-AI-13, AC-AI-14, AC-AI-15, AC-AI-16, AC-AI-17, AC-AI-18, AC-AI-19, AC-AI-20, AC-AI-21, AC-AI-22, AC-AI-23, AC-AI-24, AC-AI-25, AC-AI-26, AC-AI-27, AC-AI-28, AC-AI-29, AC-AI-30, AC-AI-31, AC-AI-32, AC-AI-34, AC-AI-35, AC-AI-36, AC-AI-71
 - **17** (18): AC-NOTI-02, AC-NOTI-11, AC-NOTI-12, AC-NOTI-13, AC-NOTI-14, AC-NOTI-15, AC-NOTI-16, AC-NOTI-17, AC-NOTI-18, AC-NOTI-19, AC-NOTI-20, AC-NOTI-21, AC-NOTI-22, AC-NOTI-23, AC-NOTI-24, AC-NOTI-25, AC-NOTI-26, AC-NOTI-27
 - **18** (25): AC-MODR-11, AC-MODR-12, AC-MODR-13, AC-MODR-14, AC-MODR-15, AC-MODR-16, AC-MODR-17, AC-MODR-19, AC-MODR-20, AC-MODR-21, AC-MODR-22, AC-MODR-23, AC-MODR-24, AC-MODR-25, AC-MODR-26, AC-MODR-28, AC-MODR-29, AC-MODR-35, AC-MODR-36, AC-MODR-51, AC-MODR-52, AC-MODR-53, AC-MODR-54, AC-MODR-55, AC-MODR-56
-- **19** (38): AC-ADM-01, AC-ADM-03, AC-ADM-04, AC-ADM-11, AC-ADM-12, AC-ADM-13, AC-ADM-14, AC-ADM-15, AC-ADM-16, AC-ADM-17, AC-ADM-18, AC-ADM-19, AC-ADM-20, AC-ADM-21, AC-ADM-22, AC-ADM-23, AC-ADM-24, AC-ADM-25, AC-ADM-26, AC-ADM-27, AC-ADM-28, AC-ADM-29, AC-ADM-30, AC-ADM-31, AC-ADM-33, AC-ADM-34, AC-ADM-35, AC-ADM-36, AC-ADM-37, AC-ADM-38, AC-ADM-39, AC-ADM-40, AC-ADM-41, AC-ADM-42, AC-ADM-43, AC-ADM-44, AC-ADM-45, AC-ADM-46
+- **19** (37): AC-ADM-01, AC-ADM-03, AC-ADM-04, AC-ADM-11, AC-ADM-12, AC-ADM-13, AC-ADM-14, AC-ADM-15, AC-ADM-16, AC-ADM-17, AC-ADM-18, AC-ADM-19, AC-ADM-20, AC-ADM-21, AC-ADM-22, AC-ADM-23, AC-ADM-24, AC-ADM-25, AC-ADM-26, AC-ADM-27, AC-ADM-28, AC-ADM-29, AC-ADM-30, AC-ADM-33, AC-ADM-34, AC-ADM-35, AC-ADM-36, AC-ADM-37, AC-ADM-38, AC-ADM-39, AC-ADM-40, AC-ADM-41, AC-ADM-42, AC-ADM-43, AC-ADM-44, AC-ADM-45, AC-ADM-46
 - **20** (9): AC-PRIV-11, AC-PRIV-12, AC-PRIV-13, AC-PRIV-14, AC-PRIV-15, AC-PRIV-16, AC-PRIV-17, AC-PRIV-18, AC-PRIV-19
 - **21** (5): AC-ANL-01, AC-ANL-51, AC-ANL-52, AC-ANL-54, AC-ANL-55
 - **22** (13): AC-MINR-01, AC-MINR-02, AC-MINR-03, AC-MINR-04, AC-MINR-05, AC-MINR-06, AC-MINR-07, AC-MINR-08, AC-MINR-09, AC-MINR-10, AC-MINR-12, AC-MINR-13, AC-MINR-14
 - **P-C** (3): AC-AUTH-51, AC-AUTH-52, AC-PROF-51
+- **P-E** (5): AC-NAV-01, AC-NAV-02, AC-NAV-03, AC-UX-01, AC-UX-02
 - **P-J** (5): AC-PRIV-51, AC-SEC-51, AC-SEC-52, AC-SEC-53, AC-SEC-54
-- **P-M** (24): AC-AUTH-06, AC-AUTH-07, AC-AUTH-08, AC-AUTH-09, AC-COMM-05, AC-PROF-01, AC-PROF-02, AC-PROF-03, AC-PROF-04, AC-QUIZ-01, AC-QUIZ-02, AC-QUIZ-03, AC-RDM-02, AC-RDM-03, AC-RDM-04, AC-RDM-05, AC-UX-01, AC-UX-02, AC-UX-03, AC-UX-04, AC-UX-05, AC-UX-06, AC-UX-07, AC-UX-08
+- **P-M** (22): AC-AUTH-06, AC-AUTH-07, AC-AUTH-08, AC-AUTH-09, AC-COMM-05, AC-PROF-01, AC-PROF-02, AC-PROF-03, AC-PROF-04, AC-QUIZ-01, AC-QUIZ-02, AC-QUIZ-03, AC-RDM-02, AC-RDM-03, AC-RDM-04, AC-RDM-05, AC-UX-03, AC-UX-04, AC-UX-05, AC-UX-06, AC-UX-07, AC-UX-08
 
 ## 8. TC không trỏ tới AC hoặc HM nào
 
@@ -170,14 +172,6 @@ Liên kết lấy từ ID ghi trong cùng dòng bảng (HM↔AC) và suy ra qua 
 
 ## 9. ID được nhắc tới nhưng không được định nghĩa trong bảng nào
 
-- AC-NAV-01: docs/spec/v3/phu_luc/P-E_E_IA_Man_hinh_UX.md:300
-- AC-NAV-02: docs/spec/v3/phu_luc/P-E_E_IA_Man_hinh_UX.md:301
-- AC-NAV-03: docs/spec/v3/phu_luc/P-E_E_IA_Man_hinh_UX.md:302
-- HM-API-211: docs/spec/v3/chuong/12_COMM_Cong_dong_Media_Tim_kiem.md:427, docs/spec/v3/phu_luc/P-F_F_API_WebSocket.md:96
-- HM-API-212: docs/spec/v3/phu_luc/P-F_F_API_WebSocket.md:100
-- HM-API-213: docs/spec/v3/phu_luc/P-F_F_API_WebSocket.md:109
-- HM-API-214: docs/spec/v3/phu_luc/P-F_F_API_WebSocket.md:110
-- HM-API-215: docs/spec/v3/chuong/12_COMM_Cong_dong_Media_Tim_kiem.md:615, docs/spec/v3/phu_luc/P-F_F_API_WebSocket.md:15, docs/spec/v3/phu_luc/P-F_F_API_WebSocket.md:136
 - HM-COMM-202: docs/spec/v3/chuong/12_COMM_Cong_dong_Media_Tim_kiem.md:49, docs/spec/v3/phu_luc/P-D1_D1_State_machine_phan1.md:78
 - HM-COMM-203: docs/spec/v3/chuong/12_COMM_Cong_dong_Media_Tim_kiem.md:49, docs/spec/v3/phu_luc/P-D1_D1_State_machine_phan1.md:89, docs/spec/v3/phu_luc/P-F_F_API_WebSocket.md:96 (+1)
 - HM-COMM-204: docs/spec/v3/chuong/12_COMM_Cong_dong_Media_Tim_kiem.md:39, docs/spec/v3/chuong/12_COMM_Cong_dong_Media_Tim_kiem.md:49, docs/spec/v3/chuong/12_COMM_Cong_dong_Media_Tim_kiem.md:170 (+1)
@@ -185,25 +179,11 @@ Liên kết lấy từ ID ghi trong cùng dòng bảng (HM↔AC) và suy ra qua 
 - HM-DATA-213: docs/spec/v3/phu_luc/P-G_G_Database.md:454
 - HM-DATA-214: docs/spec/v3/phu_luc/P-G_G_Database.md:456
 - HM-ECON-201: docs/spec/v3/phu_luc/P-D2_D2_State_machine_phan2.md:133
-- HM-MINR-001: docs/spec/v3/chuong/22_MINR_Tre_em_Phu_huynh_Thoi_gian_choi.md:29
-- HM-MINR-002: docs/spec/v3/chuong/10_AUTH_Tai_khoan.md:36, docs/spec/v3/chuong/12_COMM_Cong_dong_Media_Tim_kiem.md:143, docs/spec/v3/chuong/13_CHAT_Tin_nhan_Match_Room.md:190 (+4)
-- HM-MINR-003: docs/spec/v3/chuong/10_AUTH_Tai_khoan.md:38, docs/spec/v3/chuong/12_COMM_Cong_dong_Media_Tim_kiem.md:143, docs/spec/v3/chuong/13_CHAT_Tin_nhan_Match_Room.md:558 (+8)
-- HM-MINR-004: docs/spec/v3/chuong/18_MODR_An_toan_Kiem_duyet.md:401, docs/spec/v3/chuong/19_ADM_Admin.md:214, docs/spec/v3/chuong/22_MINR_Tre_em_Phu_huynh_Thoi_gian_choi.md:37
-- HM-MINR-401: docs/spec/v3/chuong/13_CHAT_Tin_nhan_Match_Room.md:84, docs/spec/v3/chuong/13_CHAT_Tin_nhan_Match_Room.md:208, docs/spec/v3/chuong/18_MODR_An_toan_Kiem_duyet.md:60 (+2)
-- HM-MINR-402: docs/spec/v3/chuong/13_CHAT_Tin_nhan_Match_Room.md:84, docs/spec/v3/chuong/13_CHAT_Tin_nhan_Match_Room.md:208, docs/spec/v3/chuong/22_MINR_Tre_em_Phu_huynh_Thoi_gian_choi.md:129
-- HM-MINR-403: docs/spec/v3/chuong/13_CHAT_Tin_nhan_Match_Room.md:84, docs/spec/v3/chuong/13_CHAT_Tin_nhan_Match_Room.md:208, docs/spec/v3/chuong/18_MODR_An_toan_Kiem_duyet.md:197 (+2)
-- HM-MINR-501: docs/spec/v3/chuong/16_AI_Manucian.md:57, docs/spec/v3/chuong/22_MINR_Tre_em_Phu_huynh_Thoi_gian_choi.md:134
-- HM-MINR-502: docs/spec/v3/chuong/16_AI_Manucian.md:56, docs/spec/v3/chuong/18_MODR_An_toan_Kiem_duyet.md:326, docs/spec/v3/chuong/22_MINR_Tre_em_Phu_huynh_Thoi_gian_choi.md:135
-- HM-MINR-503: docs/spec/v3/chuong/16_AI_Manucian.md:58, docs/spec/v3/chuong/22_MINR_Tre_em_Phu_huynh_Thoi_gian_choi.md:139
-- HM-MINR-601: docs/spec/v3/chuong/18_MODR_An_toan_Kiem_duyet.md:699, docs/spec/v3/chuong/19_ADM_Admin.md:49, docs/spec/v3/chuong/22_MINR_Tre_em_Phu_huynh_Thoi_gian_choi.md:143 (+1)
-- HM-MINR-602: docs/spec/v3/chuong/13_CHAT_Tin_nhan_Match_Room.md:428, docs/spec/v3/chuong/18_MODR_An_toan_Kiem_duyet.md:54, docs/spec/v3/chuong/18_MODR_An_toan_Kiem_duyet.md:155 (+5)
-- HM-MINR-603: docs/spec/v3/chuong/13_CHAT_Tin_nhan_Match_Room.md:148, docs/spec/v3/chuong/13_CHAT_Tin_nhan_Match_Room.md:615, docs/spec/v3/chuong/18_MODR_An_toan_Kiem_duyet.md:61 (+6)
 - HM-NFR-001: docs/spec/v3/phu_luc/P-A1_A1_ID_Mapping_Pham_vi_Glossary.md:115, docs/spec/v3/phu_luc/P-L_L_Ky_thuat_Dev_CICD_Flag.md:47, docs/spec/v3/phu_luc/P-L_L_Ky_thuat_Dev_CICD_Flag.md:53
 - HM-NFR-002: docs/spec/v3/phu_luc/P-A1_A1_ID_Mapping_Pham_vi_Glossary.md:115
 - HM-NFR-003: docs/spec/v3/phu_luc/P-A1_A1_ID_Mapping_Pham_vi_Glossary.md:115, docs/spec/v3/phu_luc/P-L_L_Ky_thuat_Dev_CICD_Flag.md:47, docs/spec/v3/phu_luc/P-L_L_Ky_thuat_Dev_CICD_Flag.md:49
 - HM-NFR-004: docs/spec/v3/phu_luc/P-A1_A1_ID_Mapping_Pham_vi_Glossary.md:115
 - HM-NFR-005: docs/spec/v3/phu_luc/P-A1_A1_ID_Mapping_Pham_vi_Glossary.md:115, docs/spec/v3/phu_luc/P-N1_N1_NFR.md:17
-- HM-PRIV-201: docs/spec/v3/phu_luc/P-G_G_Database.md:392
 - HM-PROC-001: docs/spec/v3/phu_luc/P-A1_A1_ID_Mapping_Pham_vi_Glossary.md:55, docs/spec/v3/phu_luc/P-A1_A1_ID_Mapping_Pham_vi_Glossary.md:117
 - HM-PROC-002: docs/spec/v3/phu_luc/P-A1_A1_ID_Mapping_Pham_vi_Glossary.md:117
 - HM-PROC-003: docs/spec/v3/phu_luc/P-A1_A1_ID_Mapping_Pham_vi_Glossary.md:117
@@ -230,7 +210,6 @@ Liên kết lấy từ ID ghi trong cùng dòng bảng (HM↔AC) và suy ra qua 
 - HM-RDM-007: docs/spec/v3/phu_luc/P-A1_A1_ID_Mapping_Pham_vi_Glossary.md:113, docs/spec/v3/phu_luc/P-D2_D2_State_machine_phan2.md:132
 - HM-RDM-008: docs/spec/v3/phu_luc/P-A1_A1_ID_Mapping_Pham_vi_Glossary.md:113
 - HM-RDM-201: docs/spec/v3/phu_luc/P-D2_D2_State_machine_phan2.md:131
-- HM-SEC-201: docs/spec/v3/phu_luc/P-F_F_API_WebSocket.md:125
 - HM-SEC-501: docs/spec/v3/chuong/12_COMM_Cong_dong_Media_Tim_kiem.md:596, docs/spec/v3/chuong/13_CHAT_Tin_nhan_Match_Room.md:583, docs/spec/v3/phu_luc/P-C_C_Tuoi_Chan_Tin_nhan.md:12 (+3)
 - TC-API-101: docs/spec/v3/phu_luc/P-M_M_Chien_luoc_Test.md:295
 - TC-PRED-102: docs/spec/v3/chuong/15_PRED_Du_doan_Leaderboard.md:724
@@ -250,7 +229,9 @@ Liên kết lấy từ ID ghi trong cùng dòng bảng (HM↔AC) và suy ra qua 
 ### 10.1. Nhiều dòng trong các chương (cần PO xác nhận dòng nào là định nghĩa)
 
 - AC-AUTH-05: docs/spec/v3/chuong/10_AUTH_Tai_khoan.md:212, docs/spec/v3/chuong/11_PROF_Ho_so_Theo_doi.md:116
+- AC-CHAT-02: docs/spec/v3/chuong/13_CHAT_Tin_nhan_Match_Room.md:436, docs/spec/v3/chuong/30_QA_Kiem_thu_Phat_hanh.md:134
 - AC-COMM-02: docs/spec/v3/chuong/12_COMM_Cong_dong_Media_Tim_kiem.md:446, docs/spec/v3/chuong/18_MODR_An_toan_Kiem_duyet.md:609
+- AC-PRED-01: docs/spec/v3/chuong/15_PRED_Du_doan_Leaderboard.md:647, docs/spec/v3/chuong/30_QA_Kiem_thu_Phat_hanh.md:133
 - ADM-11: docs/spec/v3/chuong/14_MATCH_Match_Center.md:399, docs/spec/v3/chuong/19_ADM_Admin.md:313
 - ADM-12: docs/spec/v3/chuong/15_PRED_Du_doan_Leaderboard.md:383, docs/spec/v3/chuong/19_ADM_Admin.md:314
 - AI-06: docs/spec/v3/chuong/16_AI_Manucian.md:324, docs/spec/v3/chuong/20_PRIV_Quyen_rieng_tu_Tuan_thu.md:173
@@ -270,6 +251,7 @@ Chương thắng (spec 00 §0.5); nếu nội dung khác nhau thì phải báo t
 - AC-AI-03: chương docs/spec/v3/chuong/16_AI_Manucian.md:560; phụ lục docs/spec/v3/phu_luc/P-M_M_Chien_luoc_Test.md:392
 - AC-AI-04: chương docs/spec/v3/chuong/16_AI_Manucian.md:561; phụ lục docs/spec/v3/phu_luc/P-M_M_Chien_luoc_Test.md:393
 - AC-AI-05: chương docs/spec/v3/chuong/16_AI_Manucian.md:562; phụ lục docs/spec/v3/phu_luc/P-M_M_Chien_luoc_Test.md:394
+- AC-AI-71: chương docs/spec/v3/chuong/16_AI_Manucian.md:563; phụ lục docs/spec/v3/phu_luc/P-I_I_AI_Manucian.md:122
 - AC-ANL-01: chương docs/spec/v3/chuong/21_ANL_Analytics.md:93; phụ lục docs/spec/v3/phu_luc/P-M_M_Chien_luoc_Test.md:436
 - AC-ANL-51: chương docs/spec/v3/chuong/21_ANL_Analytics.md:94; phụ lục docs/spec/v3/phu_luc/P-N2_N2_Analytics.md:68
 - AC-ANL-52: chương docs/spec/v3/chuong/21_ANL_Analytics.md:95; phụ lục docs/spec/v3/phu_luc/P-N2_N2_Analytics.md:69
@@ -348,6 +330,11 @@ Chương thắng (spec 00 §0.5); nếu nội dung khác nhau thì phải báo t
 - HM-AI-103: chương docs/spec/v3/chuong/16_AI_Manucian.md:37; phụ lục docs/spec/v3/phu_luc/P-E_E_IA_Man_hinh_UX.md:452
 - HM-AI-104: chương docs/spec/v3/chuong/16_AI_Manucian.md:38; phụ lục docs/spec/v3/phu_luc/P-E_E_IA_Man_hinh_UX.md:453
 - HM-AI-105: chương docs/spec/v3/chuong/16_AI_Manucian.md:39; phụ lục docs/spec/v3/phu_luc/P-E_E_IA_Man_hinh_UX.md:454
+- HM-AI-704: chương docs/spec/v3/chuong/16_AI_Manucian.md:44; phụ lục docs/spec/v3/phu_luc/P-I_I_AI_Manucian.md:126
+- HM-AI-705: chương docs/spec/v3/chuong/16_AI_Manucian.md:45; phụ lục docs/spec/v3/phu_luc/P-I_I_AI_Manucian.md:127
+- HM-AI-706: chương docs/spec/v3/chuong/16_AI_Manucian.md:46; phụ lục docs/spec/v3/phu_luc/P-I_I_AI_Manucian.md:128
+- HM-ANL-501: chương docs/spec/v3/chuong/21_ANL_Analytics.md:15; phụ lục docs/spec/v3/phu_luc/P-N2_N2_Analytics.md:22
+- HM-ANL-502: chương docs/spec/v3/chuong/21_ANL_Analytics.md:16; phụ lục docs/spec/v3/phu_luc/P-N2_N2_Analytics.md:23
 - HM-AUTH-501: chương docs/spec/v3/chuong/10_AUTH_Tai_khoan.md:35; phụ lục docs/spec/v3/phu_luc/P-C_C_Tuoi_Chan_Tin_nhan.md:68
 - HM-AUTH-503: chương docs/spec/v3/chuong/10_AUTH_Tai_khoan.md:37; phụ lục docs/spec/v3/phu_luc/P-C_C_Tuoi_Chan_Tin_nhan.md:70
 - HM-AUTH-505: chương docs/spec/v3/chuong/10_AUTH_Tai_khoan.md:38; phụ lục docs/spec/v3/phu_luc/P-C_C_Tuoi_Chan_Tin_nhan.md:72
@@ -358,8 +345,12 @@ Chương thắng (spec 00 §0.5); nếu nội dung khác nhau thì phải báo t
 - HM-CHAT-105: chương docs/spec/v3/chuong/13_CHAT_Tin_nhan_Match_Room.md:32; phụ lục docs/spec/v3/phu_luc/P-E_E_IA_Man_hinh_UX.md:420
 - HM-CHAT-106: chương docs/spec/v3/chuong/13_CHAT_Tin_nhan_Match_Room.md:33; phụ lục docs/spec/v3/phu_luc/P-E_E_IA_Man_hinh_UX.md:421
 - HM-CHAT-107: chương docs/spec/v3/chuong/13_CHAT_Tin_nhan_Match_Room.md:34; phụ lục docs/spec/v3/phu_luc/P-E_E_IA_Man_hinh_UX.md:422
+- HM-CHAT-203: chương docs/spec/v3/chuong/13_CHAT_Tin_nhan_Match_Room.md:37; phụ lục docs/spec/v3/phu_luc/P-D2_D2_State_machine_phan2.md:39
+- HM-CHAT-204: chương docs/spec/v3/chuong/13_CHAT_Tin_nhan_Match_Room.md:38; phụ lục docs/spec/v3/phu_luc/P-D2_D2_State_machine_phan2.md:40
 - HM-CHAT-205: chương docs/spec/v3/chuong/13_CHAT_Tin_nhan_Match_Room.md:39; phụ lục docs/spec/v3/phu_luc/P-F_F_API_WebSocket.md:72
 - HM-CHAT-206: chương docs/spec/v3/chuong/13_CHAT_Tin_nhan_Match_Room.md:40; phụ lục docs/spec/v3/phu_luc/P-F_F_API_WebSocket.md:73
+- HM-CHAT-207: chương docs/spec/v3/chuong/13_CHAT_Tin_nhan_Match_Room.md:41; phụ lục docs/spec/v3/phu_luc/P-F_F_API_WebSocket.md:147
+- HM-CHAT-208: chương docs/spec/v3/chuong/13_CHAT_Tin_nhan_Match_Room.md:42; phụ lục docs/spec/v3/phu_luc/P-F_F_API_WebSocket.md:148
 - HM-CHAT-502: chương docs/spec/v3/chuong/13_CHAT_Tin_nhan_Match_Room.md:45; phụ lục docs/spec/v3/phu_luc/P-C_C_Tuoi_Chan_Tin_nhan.md:148
 - HM-COMM-001: chương docs/spec/v3/chuong/12_COMM_Cong_dong_Media_Tim_kiem.md:27; phụ lục docs/spec/v3/phu_luc/P-A1_A1_ID_Mapping_Pham_vi_Glossary.md:128
 - HM-COMM-103: chương docs/spec/v3/chuong/12_COMM_Cong_dong_Media_Tim_kiem.md:29; phụ lục docs/spec/v3/phu_luc/P-E_E_IA_Man_hinh_UX.md:404
@@ -380,16 +371,25 @@ Chương thắng (spec 00 §0.5); nếu nội dung khác nhau thì phải báo t
 - HM-LEGAL-016: chương docs/spec/v3/chuong/20_PRIV_Quyen_rieng_tu_Tuan_thu.md:29; phụ lục docs/spec/v3/phu_luc/P-K_K_Phap_ly_VN_App_Store.md:120
 - HM-MATCH-102: chương docs/spec/v3/chuong/14_MATCH_Match_Center.md:37; phụ lục docs/spec/v3/phu_luc/P-E_E_IA_Man_hinh_UX.md:429
 - HM-MATCH-104: chương docs/spec/v3/chuong/14_MATCH_Match_Center.md:39; phụ lục docs/spec/v3/phu_luc/P-E_E_IA_Man_hinh_UX.md:431
+- HM-MATCH-701: chương docs/spec/v3/chuong/14_MATCH_Match_Center.md:41; phụ lục docs/spec/v3/phu_luc/P-H_H_Bong_da_Prediction_Leaderboard.md:81
+- HM-MATCH-702: chương docs/spec/v3/chuong/14_MATCH_Match_Center.md:42; phụ lục docs/spec/v3/phu_luc/P-H_H_Bong_da_Prediction_Leaderboard.md:82
+- HM-MATCH-703: chương docs/spec/v3/chuong/14_MATCH_Match_Center.md:43; phụ lục docs/spec/v3/phu_luc/P-H_H_Bong_da_Prediction_Leaderboard.md:83
 - HM-MATCH-711: chương docs/spec/v3/chuong/14_MATCH_Match_Center.md:51; phụ lục docs/spec/v3/phu_luc/P-H_H_Bong_da_Prediction_Leaderboard.md:159
 - HM-MATCH-712: chương docs/spec/v3/chuong/14_MATCH_Match_Center.md:52; phụ lục docs/spec/v3/phu_luc/P-H_H_Bong_da_Prediction_Leaderboard.md:160
 - HM-MATCH-713: chương docs/spec/v3/chuong/14_MATCH_Match_Center.md:53; phụ lục docs/spec/v3/phu_luc/P-H_H_Bong_da_Prediction_Leaderboard.md:161
 - HM-MATCH-714: chương docs/spec/v3/chuong/14_MATCH_Match_Center.md:54; phụ lục docs/spec/v3/phu_luc/P-H_H_Bong_da_Prediction_Leaderboard.md:162
+- HM-MODR-201: chương docs/spec/v3/chuong/18_MODR_An_toan_Kiem_duyet.md:28; phụ lục docs/spec/v3/phu_luc/P-D2_D2_State_machine_phan2.md:54
+- HM-MODR-202: chương docs/spec/v3/chuong/18_MODR_An_toan_Kiem_duyet.md:29; phụ lục docs/spec/v3/phu_luc/P-D2_D2_State_machine_phan2.md:64
+- HM-MODR-204: chương docs/spec/v3/chuong/18_MODR_An_toan_Kiem_duyet.md:31; phụ lục docs/spec/v3/phu_luc/P-D2_D2_State_machine_phan2.md:84
+- HM-MODR-503: chương docs/spec/v3/chuong/18_MODR_An_toan_Kiem_duyet.md:34; phụ lục docs/spec/v3/phu_luc/P-C_C_Tuoi_Chan_Tin_nhan.md:110
 - HM-NOTI-101: chương docs/spec/v3/chuong/17_NOTI_Thong_bao.md:17; phụ lục docs/spec/v3/phu_luc/P-E_E_IA_Man_hinh_UX.md:469
+- HM-NOTI-201: chương docs/spec/v3/chuong/17_NOTI_Thong_bao.md:21; phụ lục docs/spec/v3/phu_luc/P-D2_D2_State_machine_phan2.md:112
 - HM-PRED-101: chương docs/spec/v3/chuong/15_PRED_Du_doan_Leaderboard.md:50; phụ lục docs/spec/v3/phu_luc/P-E_E_IA_Man_hinh_UX.md:438
 - HM-PRED-102: chương docs/spec/v3/chuong/15_PRED_Du_doan_Leaderboard.md:51; phụ lục docs/spec/v3/phu_luc/P-E_E_IA_Man_hinh_UX.md:439
 - HM-PRED-103: chương docs/spec/v3/chuong/15_PRED_Du_doan_Leaderboard.md:52; phụ lục docs/spec/v3/phu_luc/P-E_E_IA_Man_hinh_UX.md:440
 - HM-PRED-104: chương docs/spec/v3/chuong/15_PRED_Du_doan_Leaderboard.md:53; phụ lục docs/spec/v3/phu_luc/P-E_E_IA_Man_hinh_UX.md:441
 - HM-PRED-105: chương docs/spec/v3/chuong/15_PRED_Du_doan_Leaderboard.md:54; phụ lục docs/spec/v3/phu_luc/P-E_E_IA_Man_hinh_UX.md:442
+- HM-PRED-201: chương docs/spec/v3/chuong/15_PRED_Du_doan_Leaderboard.md:57; phụ lục docs/spec/v3/phu_luc/P-D2_D2_State_machine_phan2.md:99
 - HM-PRED-708: chương docs/spec/v3/chuong/15_PRED_Du_doan_Leaderboard.md:66; phụ lục docs/spec/v3/phu_luc/P-H_H_Bong_da_Prediction_Leaderboard.md:175
 - HM-PRED-709: chương docs/spec/v3/chuong/15_PRED_Du_doan_Leaderboard.md:67; phụ lục docs/spec/v3/phu_luc/P-H_H_Bong_da_Prediction_Leaderboard.md:176
 - HM-PRED-710: chương docs/spec/v3/chuong/15_PRED_Du_doan_Leaderboard.md:68; phụ lục docs/spec/v3/phu_luc/P-H_H_Bong_da_Prediction_Leaderboard.md:177

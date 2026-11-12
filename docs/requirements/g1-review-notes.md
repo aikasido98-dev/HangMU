@@ -6,8 +6,8 @@ Người duyệt: PO (spec 31 §31.5). Agent soạn, không phê duyệt. Số l
 
 | Loại | Số lượng | Ghi chú |
 | --- | --- | --- |
-| Requirement (HM) | 469 | 464 MVP, 5 [V1] |
-| Acceptance criterion (AC) | 378 | |
+| Requirement (HM) | 489 | 484 MVP, 5 [V1]; gồm cả ID định nghĩa bằng gạch đầu dòng hoặc dòng tiêu đề bảng |
+| Acceptance criterion (AC) | 381 | |
 | Test case (TC) | 400 | |
 | Màn hình | 95 | |
 | Quyết định (DEC) | 57 | DEC-001…057, đủ dãy |
@@ -20,9 +20,9 @@ Mọi requirement đang ở trạng thái **Draft**. Khi PO duyệt, trạng th�
 | # | Câu hỏi | Bằng chứng | Đề xuất của agent |
 | --- | --- | --- | --- |
 | G1-1 | 7 chương không định nghĩa HM nào: 01, 02, 03, 30, 31, 40, 41. Chương 03 có 10 AC và 8 TC nền tảng nhưng không có HM; HM nền tảng chỉ nằm ở P-F, P-G. Spec 31 §31.7 yêu cầu không chương nào thiếu yêu cầu | `coverage.md` §3 | Chấp nhận 02, 31, 40, 41 là chương quyết định/quy trình/tra cứu; cấp HM cho 01, 03, 30 qua CR hoặc chấp nhận HM của P-E, P-F, P-G, P-M là HM của các chương đó |
-| G1-2 | 74 ID được nhắc nhưng không được định nghĩa ở bảng nào, gồm HM-MINR (13), HM-PROC-001…010, HM-QA-001…007, HM-NFR (5), HM-API (5) | `coverage.md` §9 | Định nghĩa HM-MINR còn thiếu ở chương 22; với HM-PROC, HM-QA, HM-NFR (ID v2.0 theo P-A1 §A.3): định nghĩa lại hoặc đánh dấu Superseded |
-| G1-3 | 11 ID được định nghĩa ở hai chương với nội dung khác nhau. Ví dụ: HM-NOTI-211 và HM-NOTI-212 dùng hai lần trong chương 17 với nghĩa khác nhau; HM-LEGAL-004 ở 18 và 20 | `coverage.md` §10.1 | Chương sở hữu (spec 00 §0.7) giữ ID; dòng còn lại cấp ID mới |
-| G1-4 | 167 ID có ở cả chương và phụ lục mà bảng ghi đè không nhắc tới. Đầu mỗi phụ lục ghi "đặc tả chính thắng khi có chỗ lệch", còn spec 00 §0.5 yêu cầu dừng và báo | `coverage.md` §10.2 | PO xác nhận một nguyên tắc chung: chương thắng toàn bộ dòng; agent chỉ dừng khi nội dung khác nhau về nghĩa |
+| G1-2 | 51 ID được nhắc nhưng không được định nghĩa ở đâu (bảng hay gạch đầu dòng), gồm HM-PROC-001…010, HM-RDM (9, [V2]), HM-QA-001…007, TC-PRED (7), HM-NFR (5), HM-COMM (4) | `coverage.md` §9 | Với ID v2.0 (P-A1 §A.3: HM-PROC, HM-QA, HM-NFR): định nghĩa lại hoặc đánh dấu Superseded; TC-PRED, HM-COMM: bổ sung dòng định nghĩa |
+| G1-3 | 13 ID được định nghĩa ở hai chỗ trong các chương. Ví dụ: HM-NOTI-211 và HM-NOTI-212 dùng hai lần trong chương 17 với nghĩa khác nhau; HM-LEGAL-004 ở 18 và 20; AC-CHAT-02, AC-PRED-01 lặp lại ở phần ví dụ 30 §30.7 | `coverage.md` §10.1 | Chương sở hữu (spec 00 §0.7) giữ ID; dòng còn lại cấp ID mới; phần ví dụ ở 30 §30.7 chỉ trích, không định nghĩa |
+| G1-4 | 186 ID có ở cả chương và phụ lục mà bảng ghi đè không nhắc tới. Đầu mỗi phụ lục ghi "đặc tả chính thắng khi có chỗ lệch", còn spec 00 §0.5 yêu cầu dừng và báo | `coverage.md` §10.2 | PO xác nhận một nguyên tắc chung: chương thắng toàn bộ dòng; agent chỉ dừng khi nội dung khác nhau về nghĩa |
 | G1-5 | Mã module MINR (49 ID) không có trong danh sách spec 00 §0.8 | `coverage.md` §11 | Thêm MINR vào §0.8 (errata) |
 | G1-6 | Spec 00 §0.8 ghi "ASM-001…036 và CR-001…024", nhưng spec dùng tới ASM-384 và CR-291 | đếm trên `docs/spec/v3` | Errata; mục mới tiếp từ ASM-385, CR-292 |
 | G1-7 | Phần lớn HM chưa có AC liên kết: bảng AC của nhiều chương không ghi HM-ID; chỉ suy ra được 26 cặp qua TC | `coverage.md` §4–§8 | Agent lập bảng truy vết HM → AC → TC khi mở từng slice (spec 00 §0.6); PO xác nhận cách làm này thay cho việc sửa spec |

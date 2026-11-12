@@ -8,6 +8,10 @@ from pathlib import Path
 
 _SEPARATOR = re.compile(r"^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?$")
 _HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*#*$")
+# "- HM-API-213: …" or "- **AC-PRED-01.** …": an ID defined in a bullet instead of a table row.
+_BULLET_ID = re.compile(
+    r"^\s*[-*]\s+\*{0,2}((?:HM|AC|TC)-[A-Z]+-\d{2,3})\*{0,2}\s*[:.]\*{0,2}\s*(.*)$"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -24,6 +28,7 @@ class Row:
     section: str
     header: tuple[str, ...]
     cells: tuple[str, ...]
+    source: str = "table"  # table | header | bullet
 
     def column(self, *keywords: str) -> str | None:
         """First cell whose header contains one of ``keywords`` (case-insensitive)."""
@@ -104,11 +109,17 @@ def parse_markdown(path: Path, rel: str) -> tuple[list[Heading], list[Row], list
             and _SEPARATOR.match(lines[i + 1].strip())
         ):
             header = tuple(strip_markup(c) for c in split_cells(stripped))
+            # a header row can itself define an ID (P-F: "| HM-API-212 | Quy tắc … |")
+            rows.append(Row(rel, i + 1, section, header, tuple(split_cells(stripped)), "header"))
             j = i + 2
             while j < len(lines) and lines[j].strip().startswith("|"):
                 rows.append(Row(rel, j + 1, section, header, tuple(split_cells(lines[j]))))
                 j += 1
             i = j
             continue
+        bullet = _BULLET_ID.match(line)
+        if bullet:
+            cells = (bullet.group(1), bullet.group(2).strip())
+            rows.append(Row(rel, i + 1, section, ("ID", "Nội dung"), cells, "bullet"))
         i += 1
     return headings, rows, lines
