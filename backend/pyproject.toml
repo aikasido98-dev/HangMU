@@ -6,11 +6,15 @@ requires-python = ">=3.14,<3.15"
 dependencies = [
     "alembic>=1.16",
     "fastapi>=0.115",
+    "opentelemetry-api>=1.45",
+    "opentelemetry-exporter-otlp-proto-http>=1.45",
+    "opentelemetry-sdk>=1.45",
     "pydantic>=2.11",
     "pydantic-settings>=2.9",
     "psycopg[binary,pool]>=3.2.9",
     "pyyaml>=6.0.2",
     "redis>=6.2",
+    "sentry-sdk>=2.70",
     "sqlalchemy[asyncio]>=2.0.40",
     "uvicorn>=0.34",
 ]

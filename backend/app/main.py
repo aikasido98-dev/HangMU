@@ -33,6 +33,7 @@ from .core.pagination import CursorCodec, parse_signing_keys
 from .core.ratelimit import RateLimiter, RateLimitHeadersMiddleware, enforce_rate_limit
 from .core.request_context import RequestContextMiddleware
 from .core.settings import Settings, get_settings
+from .core.telemetry import NATIVE_TELEMETRY_OFF, TelemetryMiddleware, configure_telemetry
 
 _log = logging.getLogger("hangmu.app")
 
@@ -66,6 +67,7 @@ def create_app(settings: Settings | None = None, *, redis: Redis | None = None) 
     """``redis`` replaces the client built from ``REDIS_URL`` (tests pass a fake)."""
     settings = settings or get_settings()
     configure_logging(settings.log_level)
+    configure_telemetry(settings, "api")
     registry = Registry.load(settings.config_dir, settings.app_env)
     database = Database(settings.database_url.get_secret_value()) if settings.database_url else None
     source = DbConfigSource(database) if database is not None else MemoryConfigSource()
@@ -97,6 +99,7 @@ def create_app(settings: Settings | None = None, *, redis: Redis | None = None) 
         openapi_url=None,
         lifespan=lifespan,
         dependencies=[Depends(enforce_rate_limit)],
+        telemetry=NATIVE_TELEMETRY_OFF,
     )
     app.state.settings = settings
     app.state.registry = registry
@@ -123,6 +126,7 @@ def create_app(settings: Settings | None = None, *, redis: Redis | None = None) 
     install_error_handlers(app)
     app.include_router(config_router)
     app.add_middleware(RateLimitHeadersMiddleware)
+    app.add_middleware(TelemetryMiddleware)
     app.add_middleware(RequestContextMiddleware)
 
     @app.get("/healthz", include_in_schema=False)

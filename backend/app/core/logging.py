@@ -1,4 +1,4 @@
-"""JSON logs with request id and PII scrubbing (spec 03 §3.10, §3.11).
+"""JSON logs with request id, trace id and PII scrubbing (spec 03 §3.10, §3.11).
 
 Never log tokens, OTPs or raw phone numbers: values under sensitive keys are masked and free text
 is scrubbed for Vietnamese mobile numbers, e-mail addresses and bearer/JWT tokens.
@@ -12,6 +12,8 @@ import re
 import sys
 from datetime import UTC, datetime
 from typing import Any
+
+from opentelemetry import trace
 
 from .request_context import client_request_id_var, request_id_var
 
@@ -58,6 +60,10 @@ class JsonFormatter(logging.Formatter):
         }
         if client_id := client_request_id_var.get():
             payload["client_request_id"] = client_id
+        span = trace.get_current_span().get_span_context()
+        if span.is_valid:
+            payload["trace_id"] = format(span.trace_id, "032x")
+            payload["span_id"] = format(span.span_id, "016x")
         for key, value in record.__dict__.items():
             if key not in _STANDARD_ATTRS and not key.startswith("_"):
                 payload[key] = scrub_value(key, value)

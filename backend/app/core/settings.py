@@ -32,6 +32,11 @@ class Settings(BaseSettings):
     redis_timeout_seconds: float = 0.25
     # "kid:base64secret,kid:base64secret": the first signs new cursors (P-F HM-API-209)
     cursor_keys: SecretStr | None = None
+    # OTel Collector base URL (OTLP/HTTP); unset: spans stay in the process (spec 03 §3.11)
+    otel_exporter_otlp_endpoint: str | None = None
+    otel_service_name: str | None = None
+    # Sentry SaaS is outside Viet Nam: leave unset on real data until the DPIA (20_PRIV, ASM-036)
+    sentry_dsn: SecretStr | None = None
 
     @property
     def is_production(self) -> bool:

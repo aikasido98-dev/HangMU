@@ -11,6 +11,7 @@ from app.core.config import Registry
 from app.core.db import Database
 from app.core.logging import configure_logging
 from app.core.settings import get_settings
+from app.core.telemetry import configure_telemetry
 
 from .runtime import relay_for, run_scheduler, run_worker
 
@@ -18,6 +19,7 @@ from .runtime import relay_for, run_scheduler, run_worker
 async def _main(role: str) -> None:
     settings = get_settings()
     configure_logging(settings.log_level)
+    configure_telemetry(settings, role)
     if settings.database_url is None:
         raise SystemExit("DATABASE_URL is required")
     db, clock = Database(settings.database_url.get_secret_value()), SystemClock()
