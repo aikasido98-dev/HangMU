@@ -7,11 +7,13 @@ Missing required keys stop the process at start-up.
 from __future__ import annotations
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 AppEnv = Literal["local", "ci", "staging", "production"]
+_REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 class Settings(BaseSettings):
@@ -19,6 +21,8 @@ class Settings(BaseSettings):
 
     app_env: AppEnv
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    # docs/config in the repo; the container image copies it and sets CONFIG_DIR
+    config_dir: Path = _REPO_ROOT / "docs" / "config"
 
     @property
     def is_production(self) -> bool:

@@ -1,0 +1,60 @@
+# Typed layer over docs/config/registry.yaml (DEC-058 option A, Proposed). Owner: Tech Lead.
+# Values come only from registry.yaml; this file says how to read them. Every key the code reads
+# must be listed here; the loader refuses other keys and checks each entry against the raw value.
+#
+# type:    int | float | bool | str | list[int] | list[str]   (int accepts 780.000 = 780000)
+# parse:   exact    whole value parses as `type` (default)
+#          leading  value starts with the `type` value, the rest is commentary ("10 → dead …")
+#          per_env  value is prose "production: X; staging: Y"; `values` must match that prose
+#          manual   raw value is unusable; `values` come from `source`; needs `review`
+# values:  per environment; local and ci inherit staging when absent (ASM-385)
+# flag:    release | gate | kill_switch (P-L §L.6). Gates fail closed; kill switches keep the last
+#          known value when the config source is lost (ASM-386)
+# review:  open question for the PO/Tech Lead (DEC-058, DEC-059)
+#
+# Deliberately absent: feature.chat.{read_receipts,typing,presence}.enabled ([V1], no flags) and
+# feature.pred.{entry,scoring,leaderboard}.enabled (merged into feature.pred.enabled), see DEC-059.
+
+api.cursor.ttl_hours: {type: int}
+api.idempotency.in_progress_timeout_seconds: {type: int, parse: leading}
+api.idempotency.ttl_hours: {type: int}
+api.page.default_limit: {type: int}
+api.page.max_size: {type: int}
+config.cache.max_stale_seconds: {type: int}
+config.refresh_interval_seconds: {type: int}
+feature.release_toggle.max_age_days: {type: int}
+migration.lock_timeout_seconds: {type: int, parse: leading}
+outbox.max_attempts: {type: int, parse: leading}
+outbox.retention_days: {type: int, parse: leading}
+qa.test_hooks.allowed_envs: {type: "list[str]"}
+
+# Feature flags and kill switches of spec 03 §3.7
+ai.tools.match_center.enabled:
+  {type: bool, flag: gate, parse: per_env, values: {production: false, staging: true}}
+feature.ai.enabled:
+  {type: bool, flag: gate, parse: per_env, values: {production: false, staging: true}}
+feature.comm.media_image.enabled:
+  {type: bool, flag: gate, parse: per_env, values: {production: false, staging: true}}
+feature.pred.enabled:
+  type: bool
+  flag: gate
+  parse: per_env
+  values: {production: false, staging: true}
+  review: "DEC-059 (2): spec 15:599 says true; 03 §3.7 keeps production OFF until X-07, X-03"
+feature.room.enabled:
+  {type: bool, flag: gate, parse: per_env, values: {production: false, staging: true}}
+feature.srch.enabled:
+  {type: bool, flag: release, parse: per_env, values: {production: true, staging: true}}
+ops.ai.llm_calls.enabled:
+  type: bool
+  flag: kill_switch
+  review: "DEC-059 (1): spec 03:209 and 16:487 say true; registry and 40:608 say false"
+ops.chat.send.enabled:
+  type: bool
+  flag: kill_switch
+  parse: manual
+  values: {default: true}
+  source: "spec 03 §3.7 flag table (true, running)"
+  review: "registry.yaml columns are swapped: value 'kill', unit 'true'"
+ops.media.upload.enabled: {type: bool, flag: kill_switch}
+ops.noti.push.enabled: {type: bool, flag: kill_switch}
