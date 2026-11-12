@@ -7,6 +7,7 @@ members = ["backend", "tools/trace"]
 dev = [
     "httpx2>=2.16",
     "mypy>=1.18",
+    "pre-commit>=4.3",
     "pytest>=8.4",
     "pytest-cov>=7.0",
     "ruff>=0.14",
@@ -22,6 +23,13 @@ extend-exclude = ["docs/spec", "packages"]
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "N", "S", "PTH", "C4", "PL", "TID"]
 ignore = ["PLR2004", "S101", "RUF001", "RUF002", "RUF003"]
 
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"datetime.datetime.now".msg = "read time through app.core.clock.Clock (spec 03 §3.5, 30 §30.3)"
+"datetime.datetime.utcnow".msg = "read time through app.core.clock.Clock (spec 03 §3.5, 30 §30.3)"
+"datetime.datetime.today".msg = "read time through app.core.clock.Clock (spec 03 §3.5, 30 §30.3)"
+"datetime.date.today".msg = "read time through app.core.clock.Clock (spec 03 §3.5, 30 §30.3)"
+"time.time".msg = "read time through app.core.clock.Clock (spec 03 §3.5, 30 §30.3)"
+
 [tool.ruff.lint.isort]
 known-first-party = ["app", "hangmu_trace"]
 
@@ -30,6 +38,10 @@ known-first-party = ["app", "hangmu_trace"]
 # Report generators: one function per generated document is easier to review than many fragments.
 "tools/trace/src/hangmu_trace/coverage.py" = ["PLR0915"]
 "tools/trace/src/hangmu_trace/build.py" = ["PLR0912"]
+# The one place allowed to read the system clock.
+"backend/app/core/clock.py" = ["TID251"]
+# Developer tool that runs `git log` with fixed arguments.
+"tools/trace/src/hangmu_trace/commits.py" = ["S603", "S607"]
 
 [tool.mypy]
 strict = true

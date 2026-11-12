@@ -1,0 +1,36 @@
+# Local gates before a commit (P-L §L.3). Install: uv run pre-commit install --hook-type pre-commit
+# --hook-type commit-msg. Never bypass with --no-verify (AGENTS.md).
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+      - id: check-merge-conflict
+      - id: check-yaml
+        exclude: ^docs/spec/
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.28.0
+    hooks:
+      - id: gitleaks
+  - repo: local
+    hooks:
+      - id: ruff
+        name: ruff check
+        entry: uv run ruff check --force-exclude
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format --check --force-exclude
+        language: system
+        types: [python]
+      - id: read-only-paths
+        name: docs/spec and generated packages are read-only
+        entry: read-only paths changed (docs/spec/**, packages/**); open a CR instead
+        language: fail
+        files: ^(docs/spec/|packages/)
+      - id: commit-message
+        name: Conventional Commits with Refs footer
+        entry: uv run hangmu-trace commits --message-file
+        language: system
+        stages: [commit-msg]

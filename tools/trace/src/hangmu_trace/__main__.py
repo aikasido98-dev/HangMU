@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from .build import build_links, build_register, render_register
+from .commits import messages_in_range, problems
 from .coverage import render_coverage
 from .decisions import render_decision_log
 from .register import (
@@ -69,11 +70,28 @@ def main(argv: list[str] | None = None) -> int:
     reg = sub.add_parser("register", help="generate register.yaml, coverage.md and decision-log.md")
     reg.add_argument("--check", action="store_true", help="exit 1 when generated files are stale")
     reg.add_argument("--root", type=Path, default=None)
+    com = sub.add_parser("commits", help="check commit messages (spec 31 §31.1)")
+    source = com.add_mutually_exclusive_group(required=True)
+    source.add_argument("--range", help="git revision range, e.g. origin/main..HEAD")
+    source.add_argument("--message-file", type=Path, help="commit-msg hook file")
     args = parser.parse_args(argv)
+    if args.command == "commits":
+        return cmd_commits(args.range, args.message_file)
     root = find_root(args.root or Path.cwd())
     if args.command == "register":
         return cmd_register(root, args.check)
     return 2
+
+
+def cmd_commits(revision_range: str | None, message_file: Path | None) -> int:
+    if message_file is not None:
+        messages = [message_file.read_text(encoding="utf-8")]
+    else:
+        messages = messages_in_range(str(revision_range))
+    found = [problem for message in messages for problem in problems(message)]
+    for problem in found:
+        print(f"COMMIT {problem}")
+    return 1 if found else 0
 
 
 if __name__ == "__main__":

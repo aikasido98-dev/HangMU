@@ -1,0 +1,72 @@
+# PR gates (spec 03 §3.9, P-L §L.5, spec 30 §30.6). Merge needs every job green and a human
+# CODEOWNER approval (DEC-030); agents cannot bypass.
+name: pr
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: just check (lint, types, unit, integration, trace)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s
+          --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/postgres
+      REQUIRE_INTEGRATION: "1"
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: extractions/setup-just@v3
+      - run: uv sync --all-packages --locked
+      - run: just check
+
+  spec-and-commits:
+    name: spec unchanged, commit messages
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+      - name: docs/spec is read-only (AGENTS.md, spec 03 §3.9)
+        run: git diff --exit-code "origin/${{ github.base_ref }}...HEAD" -- docs/spec
+      - name: Conventional Commits with Refs footer (spec 31 §31.1)
+        run: >-
+          uv run --package hangmu-trace hangmu-trace commits
+          --range "origin/${{ github.base_ref }}..HEAD"
+
+  secrets:
+    name: secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks
+        run: >-
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest
+          detect --source /repo --redact --no-banner
