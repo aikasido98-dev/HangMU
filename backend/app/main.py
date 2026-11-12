@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import timedelta
@@ -24,8 +25,17 @@ from .core.errors import AppError, CoreError
 from .core.http_errors import install_error_handlers
 from .core.idempotency import IdempotencyStore
 from .core.logging import configure_logging
+from .core.pagination import CursorCodec, parse_signing_keys
 from .core.request_context import RequestContextMiddleware
 from .core.settings import Settings, get_settings
+
+
+def _cursor_keys(settings: Settings) -> dict[str, bytes]:
+    if settings.cursor_keys is not None:
+        return parse_signing_keys(settings.cursor_keys.get_secret_value())
+    if settings.app_env in ("local", "ci"):
+        return {"ephemeral": os.urandom(32)}  # cursors die with the process; fine for tests
+    raise RuntimeError("CURSOR_KEYS is required outside local and ci")
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -58,6 +68,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.registry = registry
     app.state.config = config
+    app.state.cursors = CursorCodec(
+        _cursor_keys(settings),
+        SystemClock(),
+        timedelta(hours=registry.value("api.cursor.ttl_hours")),
+    )
     app.state.database = database
     if database is not None:
         app.state.idempotency = IdempotencyStore(

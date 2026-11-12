@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     config_dir: Path = _REPO_ROOT / "docs" / "config"
     # postgresql+psycopg://user:password@host:port/db — secret, from the environment only
     database_url: SecretStr | None = None
+    # "kid:base64secret,kid:base64secret": the first signs new cursors (P-F HM-API-209)
+    cursor_keys: SecretStr | None = None
 
     @property
     def is_production(self) -> bool:
