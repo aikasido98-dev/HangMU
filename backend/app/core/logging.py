@@ -26,7 +26,12 @@ _PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
 _SENSITIVE_KEY = re.compile(
     r"(?i)(pass(word)?|secret|token|otp|authorization|cookie|phone|api[_-]?key|signature|dsn)"
 )
-_STANDARD_ATTRS = frozenset(logging.makeLogRecord({}).__dict__) | {"message", "asctime"}
+# Record attributes that are not log fields; color_message is uvicorn's ANSI copy of msg.
+_STANDARD_ATTRS = frozenset(logging.makeLogRecord({}).__dict__) | {
+    "message",
+    "asctime",
+    "color_message",
+}
 
 
 def scrub(text: str) -> str:
@@ -73,8 +78,16 @@ class JsonFormatter(logging.Formatter):
 
 
 def configure_logging(level: str) -> None:
+    """Every log line is JSON on stderr. Uvicorn's server logs join the root handler; its access log
+    is off: it prints raw URLs with query strings and client IPs (HM-SEC-510 allowlist), and
+    requests are already traced and measured by TelemetryMiddleware."""
     handler = logging.StreamHandler(sys.stderr)
     handler.setFormatter(JsonFormatter())
     root = logging.getLogger()
     root.handlers[:] = [handler]
     root.setLevel(level)
+    for name in ("uvicorn", "uvicorn.error"):
+        server = logging.getLogger(name)
+        server.handlers.clear()
+        server.propagate = True
+    logging.getLogger("uvicorn.access").disabled = True
