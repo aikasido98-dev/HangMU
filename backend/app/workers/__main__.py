@@ -11,7 +11,7 @@ from app.core.config import Registry
 from app.core.db import Database
 from app.core.logging import configure_logging
 from app.core.settings import get_settings
-from app.core.telemetry import configure_telemetry
+from app.core.telemetry import configure_telemetry, observe_database
 
 from .runtime import relay_for, run_scheduler, run_worker
 
@@ -23,6 +23,7 @@ async def _main(role: str) -> None:
     if settings.database_url is None:
         raise SystemExit("DATABASE_URL is required")
     db, clock = Database(settings.database_url.get_secret_value()), SystemClock()
+    observe_database(db)
     relay = relay_for(db, clock, Registry.load(settings.config_dir, settings.app_env))
     stop = asyncio.Event()
     if sys.platform != "win32":

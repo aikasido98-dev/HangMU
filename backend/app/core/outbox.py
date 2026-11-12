@@ -15,7 +15,7 @@ import logging
 import re
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 from uuid import UUID, uuid7
 
@@ -54,6 +54,11 @@ _FAILED = text(
     " available_at = :available_at WHERE id = :id"
 )
 _PURGE = text("DELETE FROM outbox_events WHERE status = 'published' AND published_at < :before")
+_BACKLOG = text(
+    "SELECT (SELECT min(available_at) FROM outbox_events"
+    "        WHERE status = 'pending' AND available_at <= :now) AS due,"
+    "       (SELECT count(*) FROM outbox_events WHERE status = 'dead') AS dead"
+)
 
 
 def check_payload(payload: Mapping[str, Any], path: str = "") -> None:
@@ -133,6 +138,14 @@ class RelayPolicy:
     batch_size: int = 100
 
 
+@dataclass(frozen=True, slots=True)
+class Backlog:
+    """Queue lag (how long the oldest due event has waited) and dead events (spec 03 §3.11)."""
+
+    lag: timedelta
+    dead: int
+
+
 class OutboxRelay:
     def __init__(
         self,
@@ -206,6 +219,13 @@ class OutboxRelay:
             except Exception as exc:  # recorded without the message: it may contain data
                 return f"{name}: {type(exc).__name__}"
         return None
+
+    async def backlog(self) -> Backlog:
+        now = self._clock.now()
+        async with self._db.transaction() as session:
+            row = (await session.execute(_BACKLOG, {"now": now})).one()
+        due: datetime | None = row.due
+        return Backlog(lag=now - due if due is not None else timedelta(0), dead=int(row.dead))
 
     async def purge(self) -> int:
         """Delete published events older than the retention window."""

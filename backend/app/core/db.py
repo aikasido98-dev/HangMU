@@ -6,7 +6,7 @@ import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from sqlalchemy import MetaData, text
+from sqlalchemy import MetaData, QueuePool, text
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -15,6 +15,10 @@ from sqlalchemy.ext.asyncio import (
 )
 
 _log = logging.getLogger("hangmu.db")
+
+# Connections per process (SQLAlchemy defaults); usage is exported for the pool alert (03 §3.11).
+POOL_SIZE = 5
+MAX_OVERFLOW = 10
 
 # Deterministic constraint names so migrations and models agree.
 metadata = MetaData(
@@ -32,7 +36,11 @@ class Database:
     def __init__(self, url: str) -> None:
         # Sessions run in UTC whatever the server default is (spec 03 §3.6).
         self.engine: AsyncEngine = create_async_engine(
-            url, pool_pre_ping=True, connect_args={"options": "-c timezone=UTC"}
+            url,
+            pool_pre_ping=True,
+            pool_size=POOL_SIZE,
+            max_overflow=MAX_OVERFLOW,
+            connect_args={"options": "-c timezone=UTC"},
         )
         self.sessions = async_sessionmaker(self.engine, expire_on_commit=False)
 
@@ -50,6 +58,13 @@ class Database:
             _log.warning("database ping failed: %s", type(exc).__name__)
             return False
         return True
+
+    def pool_usage(self) -> float:
+        """Share of the pool's connections in use, 0–1 (alert ``nfr.alert.db_pool.page_pct``)."""
+        pool = self.engine.pool
+        if not isinstance(pool, QueuePool):
+            return 0.0
+        return pool.checkedout() / (POOL_SIZE + MAX_OVERFLOW)
 
     async def dispose(self) -> None:
         await self.engine.dispose()

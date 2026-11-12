@@ -21,6 +21,7 @@ from fastapi.telemetry import TelemetryConfig
 from opentelemetry import metrics, propagate, trace
 from opentelemetry.exporter.otlp.proto.http.metric_exporter import OTLPMetricExporter
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+from opentelemetry.metrics import CallbackOptions, Observation
 from opentelemetry.sdk.metrics import MeterProvider
 from opentelemetry.sdk.metrics.export import MetricReader, PeriodicExportingMetricReader
 from opentelemetry.sdk.resources import Resource
@@ -30,6 +31,7 @@ from opentelemetry.trace import SpanKind, Status, StatusCode
 from starlette.datastructures import Headers
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from .db import Database
 from .logging import scrub_value
 from .request_context import request_id_var
 from .settings import Settings
@@ -49,7 +51,8 @@ def configure_telemetry(settings: Settings, component: str) -> None:
     """Install the tracer and meter providers and Sentry, once per process.
 
     ``component`` is ``api``, ``worker`` or ``scheduler``; it names the service unless
-    ``OTEL_SERVICE_NAME`` is set.
+    ``OTEL_SERVICE_NAME`` is set. SDK providers installed earlier (tests, auto-instrumentation)
+    are kept.
     """
     global _configured  # noqa: PLW0603 - OpenTelemetry providers are process-wide
     if _configured:
@@ -69,8 +72,10 @@ def configure_telemetry(settings: Settings, component: str) -> None:
         tracer_provider.add_span_processor(BatchSpanProcessor(exporter))
         metric_exporter = OTLPMetricExporter(endpoint=f"{base}/v1/metrics")
         readers.append(PeriodicExportingMetricReader(metric_exporter))
-    trace.set_tracer_provider(tracer_provider)
-    metrics.set_meter_provider(MeterProvider(resource=resource, metric_readers=readers))
+    if not isinstance(trace.get_tracer_provider(), TracerProvider):
+        trace.set_tracer_provider(tracer_provider)
+    if not isinstance(metrics.get_meter_provider(), MeterProvider):
+        metrics.set_meter_provider(MeterProvider(resource=resource, metric_readers=readers))
     if settings.sentry_dsn is not None:
         sentry_sdk.init(
             dsn=settings.sentry_dsn.get_secret_value(),
@@ -81,6 +86,17 @@ def configure_telemetry(settings: Settings, component: str) -> None:
             traces_sample_rate=None,  # tracing goes through OpenTelemetry
             before_send=scrub_event,
         )
+
+
+def observe_database(db: Database) -> None:
+    """Export the pool usage of the process's database (spec 03 §3.11 "DB pool ≥ 95%")."""
+
+    def usage(_options: CallbackOptions) -> list[Observation]:
+        return [Observation(db.pool_usage())]
+
+    metrics.get_meter("hangmu.db").create_observable_gauge(
+        "hangmu.db.pool.usage", callbacks=[usage], unit="1", description="Pool connections in use"
+    )
 
 
 def hash_user_id(user_id: object) -> str:

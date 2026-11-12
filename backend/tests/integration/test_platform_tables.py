@@ -49,7 +49,7 @@ def _fails(conn: Connection, sql: str) -> str:
 
 def test_single_head_creates_tables_and_schemas(migrated: Connection) -> None:
     heads = ScriptDirectory.from_config(Config(str(BACKEND / "alembic.ini"))).get_heads()
-    assert heads == ["0001"]
+    assert len(heads) == 1  # one Alembic head (P-L §L.5)
     found = set(
         migrated.execute(
             text("SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'")

@@ -33,7 +33,12 @@ from .core.pagination import CursorCodec, parse_signing_keys
 from .core.ratelimit import RateLimiter, RateLimitHeadersMiddleware, enforce_rate_limit
 from .core.request_context import RequestContextMiddleware
 from .core.settings import Settings, get_settings
-from .core.telemetry import NATIVE_TELEMETRY_OFF, TelemetryMiddleware, configure_telemetry
+from .core.telemetry import (
+    NATIVE_TELEMETRY_OFF,
+    TelemetryMiddleware,
+    configure_telemetry,
+    observe_database,
+)
 
 _log = logging.getLogger("hangmu.app")
 
@@ -115,6 +120,7 @@ def create_app(settings: Settings | None = None, *, redis: Redis | None = None) 
         RateLimiter(redis, config, SystemClock()) if redis is not None else None
     )
     if database is not None:
+        observe_database(database)
         app.state.idempotency = IdempotencyStore(
             database,
             SystemClock(),

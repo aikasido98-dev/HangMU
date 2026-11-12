@@ -15,6 +15,7 @@ from datetime import UTC, datetime
 from typing import Any, Literal
 from uuid import UUID, uuid7
 
+from opentelemetry import metrics
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -25,6 +26,9 @@ ActorType = Literal["user", "staff", "system"]
 Result = Literal["success", "denied", "failed"]
 
 _ACTION = re.compile(r"^[a-z][a-z_]*(\.[a-z][a-z_]*)+$")
+_FAILURES = metrics.get_meter("hangmu.audit").create_counter(
+    "hangmu.audit.write_failures", unit="1", description="Audit rows that could not be written"
+)
 _SENSITIVE = re.compile(r"(?i)(pass(word)?|secret|token|otp|phone|birth|e?mail|address|cookie)")
 _INSERT = text(
     "INSERT INTO audit_logs (id, occurred_at, actor_type, actor_id, actor_roles, action,"
@@ -93,6 +97,13 @@ class AuditWriter:
 
     async def record(self, session: AsyncSession, entry: AuditEntry) -> UUID:
         """Insert one audit row in the caller's transaction and return its id."""
+        try:
+            return await self._record(session, entry)
+        except Exception as exc:  # counter that must stay 0 (spec 03 §3.11)
+            _FAILURES.add(1, {"error.type": type(exc).__name__})
+            raise
+
+    async def _record(self, session: AsyncSession, entry: AuditEntry) -> UUID:
         if not _ACTION.match(entry.action):
             raise ValueError(f"audit action must look like 'domain.verb': {entry.action!r}")
         _check_changes(entry.changes)

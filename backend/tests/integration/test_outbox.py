@@ -3,7 +3,7 @@
 import asyncio
 import sys
 from collections import Counter
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import UUID, uuid7
@@ -15,8 +15,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.clock import FrozenClock
 from app.core.config import Registry
 from app.core.db import Database
-from app.core.outbox import NewEvent, OutboxEvent, OutboxRelay, OutboxWriter, RelayPolicy
+from app.core.outbox import (
+    Backlog,
+    NewEvent,
+    OutboxEvent,
+    OutboxRelay,
+    OutboxWriter,
+    RelayPolicy,
+)
 from app.core.settings import Settings
+from app.workers.runtime import sample_backlog
 
 from .conftest import alembic
 
@@ -158,6 +166,21 @@ async def test_failing_consumer_backs_off_then_dead_letters(
     async with db.transaction() as session:
         error = (await session.execute(text("SELECT last_error FROM outbox_events"))).scalar_one()
     assert error == "broken: RuntimeError"
+    assert await relay.backlog() == Backlog(lag=timedelta(0), dead=1)  # alert "DLQ > 0"
+
+
+@pytest.mark.anyio
+async def test_backlog_reports_how_long_due_events_wait(
+    db: Database, clock: FrozenClock, metric_points: Callable[[str], list[Any]]
+) -> None:
+    relay = OutboxRelay(db, clock, {}, POLICY)
+    assert await relay.backlog() == Backlog(lag=timedelta(0), dead=0)
+    await add_posts(db, clock, 2)
+    clock.advance(timedelta(seconds=90))
+    assert await relay.backlog() == Backlog(lag=timedelta(seconds=90), dead=0)
+    await sample_backlog(relay)
+    assert [p.value for p in metric_points("hangmu.outbox.lag")] == [90.0]
+    assert [p.value for p in metric_points("hangmu.outbox.dead")] == [0]
 
 
 @pytest.mark.anyio

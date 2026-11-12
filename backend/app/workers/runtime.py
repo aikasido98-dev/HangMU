@@ -2,7 +2,8 @@
 
 - worker: drains the outbox continuously; consumers are registered by modules in CONSUMERS.
 - scheduler: exactly one leader at a time, elected with a PostgreSQL advisory lock held on a
-  dedicated connection; runs periodic maintenance (outbox purge, expired idempotency keys).
+  dedicated connection; runs periodic maintenance (outbox purge, expired idempotency keys) and
+  samples the outbox lag and dead events for the alerts of spec 03 §3.11.
 Jobs on Procrastinate arrive with the first slice that needs a job queue (ADR-005).
 """
 
@@ -14,6 +15,7 @@ import logging
 from collections.abc import Mapping, Sequence
 from datetime import timedelta
 
+from opentelemetry import metrics
 from sqlalchemy import text
 
 from app.core.clock import Clock
@@ -26,8 +28,15 @@ _log = logging.getLogger("hangmu.workers")
 # Technical cadences, not business parameters (spec 00 §0.3): how often idle loops look again.
 IDLE_POLL = timedelta(seconds=1)
 MAINTENANCE_EVERY = timedelta(hours=1)
+SAMPLE_EVERY = timedelta(seconds=15)  # alert: queue lag > nfr.alert.queue_lag.page_seconds
 LEADER_RETRY = timedelta(seconds=30)
 SCHEDULER_LOCK_ID = 0x48414E474D55  # "HANGMU"
+
+_meter = metrics.get_meter("hangmu.outbox")
+_LAG = _meter.create_gauge(
+    "hangmu.outbox.lag", unit="s", description="Wait of the oldest due event"
+)
+_DEAD = _meter.create_gauge("hangmu.outbox.dead", unit="1", description="Dead events (DLQ)")
 
 # event_type → [(consumer name, handler)]; modules add theirs in later slices.
 CONSUMERS: Mapping[str, Sequence[tuple[str, Handler]]] = {}
@@ -66,6 +75,12 @@ async def maintain(db: Database, clock: Clock, relay: OutboxRelay) -> None:
     _log.info("maintenance done", extra={"outbox_purged": outbox, "idempotency_purged": keys})
 
 
+async def sample_backlog(relay: OutboxRelay) -> None:
+    backlog = await relay.backlog()
+    _LAG.set(backlog.lag.total_seconds())
+    _DEAD.set(backlog.dead)
+
+
 async def run_scheduler(
     db: Database, clock: Clock, relay: OutboxRelay, stop: asyncio.Event
 ) -> None:
@@ -78,9 +93,13 @@ async def run_scheduler(
             )
             if leader:
                 _log.info("scheduler is leader")
+                next_maintenance = clock.now()
                 while not stop.is_set():
-                    await maintain(db, clock, relay)
-                    await _sleep(stop, MAINTENANCE_EVERY)
+                    if clock.now() >= next_maintenance:
+                        await maintain(db, clock, relay)
+                        next_maintenance = clock.now() + MAINTENANCE_EVERY
+                    await sample_backlog(relay)
+                    await _sleep(stop, SAMPLE_EVERY)
                 await conn.scalar(text("SELECT pg_advisory_unlock(:id)"), {"id": SCHEDULER_LOCK_ID})
                 return
         await _sleep(stop, LEADER_RETRY)
