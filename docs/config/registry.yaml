@@ -495,6 +495,10 @@ auth.otp_log.retention_days:
   value: "Xóa"
   unit: ""
   owner_chapter: "10"
+auth.phone.vn_mobile_prefixes:
+  value: "32, 33, 34, 35, 36, 37, 38, 39, 52, 55, 56, 58, 59, 70, 76, 77, 78, 79, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 96, 97, 98, 99"
+  unit: "hai chữ số sau +84"
+  owner_chapter: "10"
 auth.recycled_number.inactive_days:
   value: "90"
   unit: ""

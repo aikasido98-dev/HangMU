@@ -20,6 +20,8 @@
 
 api.cursor.ttl_hours: {type: int}
 auth.access_token.ttl_minutes: {type: int}
+auth.phone.vn_mobile_prefixes:  # "mới" in 10 §10.12 (ASM-201); added by DEC-060
+  {type: "list[str]", review: "ASM-201: đầu số di động hiện hành; vận hành cập nhật qua ADM-08 khi nhà mạng thêm đầu số"}
 api.idempotency.in_progress_timeout_seconds: {type: int, parse: leading}
 api.idempotency.ttl_hours: {type: int}
 api.page.default_limit: {type: int}
