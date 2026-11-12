@@ -7,12 +7,14 @@ import json
 
 from fastapi import APIRouter, Request, Response
 
+from app.core.ratelimit import LimitClass, limit_class_of
+
 from .service import ConfigService
 
 router = APIRouter(prefix="/api/v1")
 
 
-@router.get("/config")
+@router.get("/config", openapi_extra=limit_class_of(LimitClass.READ))
 async def get_config(request: Request) -> Response:
     config: ConfigService = request.app.state.config
     payload = json.dumps(config.client_config(), sort_keys=True, separators=(",", ":"))

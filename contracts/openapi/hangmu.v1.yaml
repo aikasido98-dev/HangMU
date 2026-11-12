@@ -5,7 +5,8 @@ info:
   description: >-
     Hợp đồng REST của Hang MU (spec 03 §3.2) — nguồn sự thật cho backend và client sinh tự động
     (packages/api-client-ts, packages/api_client_dart). Mỗi operation khai `x-requirements`
-    (HM-ID có trong docs/requirements/register.yaml) và `x-nfr-class` (spec 03 §3.12).
+    (HM-ID có trong docs/requirements/register.yaml), `x-nfr-class` (spec 03 §3.12) và
+    `x-rate-limit-class` (spec 03 §3.2.3, kèm response 429 `RateLimited`).
     Trường JSON snake_case; thời gian RFC 3339 UTC có `Z` và mili giây; ID là UUIDv7.
 servers:
   - url: /api/v1
@@ -23,6 +24,7 @@ paths:
         đăng nhập (P-F F.5). Tính năng [V1]/[V2] không bao giờ có flag.
       x-requirements: [HM-API-213, HM-LEGAL-013]
       x-nfr-class: c1
+      x-rate-limit-class: read
       security: []
       parameters:
         - $ref: '#/components/parameters/IfNoneMatch'
@@ -34,6 +36,12 @@ paths:
               $ref: '#/components/headers/ETag'
             X-Request-Id:
               $ref: '#/components/headers/XRequestId'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
           content:
             application/json:
               schema:
@@ -43,6 +51,8 @@ paths:
           headers:
             ETag:
               $ref: '#/components/headers/ETag'
+        '429':
+          $ref: '#/components/responses/RateLimited'
         default:
           $ref: '#/components/responses/Error'
 components:
@@ -66,12 +76,13 @@ components:
       description: Số giây nên chờ trước khi thử lại
       schema: {type: integer, minimum: 0}
     RateLimitLimit:
-      schema: {type: integer}
+      description: Số request tối đa trong cửa sổ của bucket chặt nhất (HM-API-214)
+      schema: {type: integer, minimum: 0}
     RateLimitRemaining:
-      schema: {type: integer}
+      schema: {type: integer, minimum: 0}
     RateLimitReset:
-      description: Số giây tới khi bucket đầy lại
-      schema: {type: integer}
+      description: Số giây tới khi request cũ nhất đã đếm ra khỏi cửa sổ (cửa sổ trượt)
+      schema: {type: integer, minimum: 1}
   parameters:
     IdempotencyKey:
       name: Idempotency-Key
@@ -123,6 +134,25 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorEnvelope'
+    RateLimited:
+      description: >-
+        429 `RATE_LIMITED`, `details {limit_class, retry_after_seconds}`; REST và WebSocket dùng
+        chung bucket (spec 03 §3.2.3, HM-API-214). UI hiện số giây, không hiện mã
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/XRequestId'
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+        RateLimit-Limit:
+          $ref: '#/components/headers/RateLimitLimit'
+        RateLimit-Remaining:
+          $ref: '#/components/headers/RateLimitRemaining'
+        RateLimit-Reset:
+          $ref: '#/components/headers/RateLimitReset'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
   schemas:
     ErrorEnvelope:
       type: object
@@ -143,7 +173,9 @@ components:
           description: Chỉ dùng cho log; client hiển thị chuỗi tiếng Việt theo `code` (ASM-388)
         details:
           type: [object, 'null']
-          description: Ví dụ `fields` (VALIDATION_FAILED) hoặc `current_version` (PRECONDITION_FAILED)
+          description: >-
+            Ví dụ `fields` (VALIDATION_FAILED), `current_version` (PRECONDITION_FAILED),
+            `limit_class` và `retry_after_seconds` (RATE_LIMITED)
           properties:
             fields:
               type: array
@@ -151,6 +183,11 @@ components:
                 $ref: '#/components/schemas/FieldError'
             current_version:
               type: integer
+            limit_class:
+              $ref: '#/components/schemas/LimitClass'
+            retry_after_seconds:
+              type: integer
+              minimum: 1
         request_id:
           type: [string, 'null']
           format: uuid
@@ -161,6 +198,10 @@ components:
       properties:
         field: {type: string}
         code: {type: string, description: 'REQUIRED, TOO_SHORT, TOO_LONG, INVALID, …'}
+    LimitClass:
+      type: string
+      description: Lớp rate limit theo bảng spec 03 §3.2.3 (ASM-391)
+      enum: [auth, otp, write, soc, chat, read, search, ai, upload, rep, admin, profile_view]
     ErrorCode:
       type: string
       description: >-

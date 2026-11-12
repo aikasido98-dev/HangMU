@@ -11,6 +11,7 @@ from typing import Any
 import yaml
 
 from app.core.errors import CoreError
+from app.core.ratelimit import EXTENSION, LimitClass
 from app.core.settings import Settings
 from app.main import create_app
 
@@ -56,21 +57,41 @@ def test_backend_error_codes_match_the_contract() -> None:
     assert {code.value for code in CoreError} == set(ERROR_CODES)
 
 
-def test_backend_serves_exactly_the_declared_operations() -> None:
+def served_operations() -> dict[tuple[str, str], dict[str, Any]]:
     # FastAPI's own route walk also covers included routers (no longer flattened in app.routes).
     generated = create_app(Settings(app_env="ci")).openapi()
-    served = {
-        (method, path.removeprefix(BASE))
+    return {
+        (method, path.removeprefix(BASE)): operation
         for path, item in generated["paths"].items()
         if path.startswith(BASE + "/")
-        for method in item
+        for method, operation in item.items()
         if method in METHODS
     }
-    assert served == {(method, path) for path, method, _ in operations()}
+
+
+def test_backend_serves_exactly_the_declared_operations() -> None:
+    assert set(served_operations()) == {(method, path) for path, method, _ in operations()}
+
+
+def test_every_operation_has_a_rate_limit_class_enforced_by_its_route() -> None:
+    assert SPEC["components"]["schemas"]["LimitClass"]["enum"] == [c.value for c in LimitClass]
+    served = served_operations()
+    for path, method, operation in operations():
+        declared = operation.get(EXTENSION)
+        assert declared in set(LimitClass), f"{method.upper()} {path}: no {EXTENSION}"
+        assert served[method, path].get(EXTENSION) == declared, f"{method.upper()} {path}"
+        rate_limited = {"$ref": "#/components/responses/RateLimited"}
+        assert operation["responses"].get("429") == rate_limited, f"{method.upper()} {path}"
 
 
 def test_error_responses_use_the_shared_envelope() -> None:
+    shared = {"$ref": "#/components/responses/Error"}
     for path, method, operation in operations():
         for status, response in operation["responses"].items():
+            if str(status) == "429":
+                continue  # RateLimited: the same envelope plus Retry-After and RateLimit-*
             if status == "default" or str(status)[0] in "45":
-                assert response == {"$ref": "#/components/responses/Error"}, f"{method} {path}"
+                assert response == shared, f"{method} {path}"
+    rate_limited = SPEC["components"]["responses"]["RateLimited"]
+    assert rate_limited["content"] == SPEC["components"]["responses"]["Error"]["content"]
+    assert {"Retry-After", "RateLimit-Limit", "RateLimit-Remaining"} <= set(rate_limited["headers"])

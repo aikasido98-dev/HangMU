@@ -84,10 +84,12 @@ def test_signing_keys_and_page_limits() -> None:
 
 
 def test_production_refuses_to_start_without_cursor_keys() -> None:
+    redis = SecretStr("redis://redis.invalid:6379/0")  # the client connects lazily
     with pytest.raises(RuntimeError, match="CURSOR_KEYS"):
-        create_app(Settings(app_env="production"))
+        create_app(Settings(app_env="production", redis_url=redis))
     secret = base64.urlsafe_b64encode(os.urandom(32)).decode()
-    assert create_app(Settings(app_env="production", cursor_keys=SecretStr(f"k:{secret}")))
+    keys = SecretStr(f"k:{secret}")
+    assert create_app(Settings(app_env="production", cursor_keys=keys, redis_url=redis))
 
 
 def test_if_match_header_rules() -> None:

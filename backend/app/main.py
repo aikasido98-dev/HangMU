@@ -10,12 +10,16 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import logging
 import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import timedelta
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
+from redis.asyncio import Redis
+from redis.asyncio.retry import Retry
+from redis.backoff import NoBackoff
 
 from .core.clock import SystemClock
 from .core.config import ConfigService, DbConfigSource, MemoryConfigSource, Registry
@@ -26,8 +30,11 @@ from .core.http_errors import install_error_handlers
 from .core.idempotency import IdempotencyStore
 from .core.logging import configure_logging
 from .core.pagination import CursorCodec, parse_signing_keys
+from .core.ratelimit import RateLimiter, RateLimitHeadersMiddleware, enforce_rate_limit
 from .core.request_context import RequestContextMiddleware
 from .core.settings import Settings, get_settings
+
+_log = logging.getLogger("hangmu.app")
 
 
 def _cursor_keys(settings: Settings) -> dict[str, bytes]:
@@ -38,13 +45,32 @@ def _cursor_keys(settings: Settings) -> dict[str, bytes]:
     raise RuntimeError("CURSOR_KEYS is required outside local and ci")
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def _redis(settings: Settings) -> Redis | None:
+    if settings.redis_url is not None:
+        timeout = settings.redis_timeout_seconds
+        # One immediate retry (a pooled connection may be stale after a failover). The client's
+        # default backs off for seconds, which would stall every request while Redis is down.
+        return Redis.from_url(
+            settings.redis_url.get_secret_value(),
+            socket_timeout=timeout,
+            socket_connect_timeout=timeout,
+            retry=Retry(NoBackoff(), retries=1),
+        )
+    if settings.app_env in ("local", "ci"):
+        _log.warning("REDIS_URL is not set: rate limits are off (local and ci only)")
+        return None
+    raise RuntimeError("REDIS_URL is required outside local and ci")
+
+
+def create_app(settings: Settings | None = None, *, redis: Redis | None = None) -> FastAPI:
+    """``redis`` replaces the client built from ``REDIS_URL`` (tests pass a fake)."""
     settings = settings or get_settings()
     configure_logging(settings.log_level)
     registry = Registry.load(settings.config_dir, settings.app_env)
     database = Database(settings.database_url.get_secret_value()) if settings.database_url else None
     source = DbConfigSource(database) if database is not None else MemoryConfigSource()
     config = ConfigService(registry, source, SystemClock())
+    redis = redis if redis is not None else _redis(settings)
 
     async def refresh_forever() -> None:
         while True:
@@ -61,9 +87,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             await refresher
         if database is not None:
             await database.dispose()
+        if redis is not None:
+            await redis.aclose()
 
     app = FastAPI(
-        title="Hang MU API", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan
+        title="Hang MU API",
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
+        lifespan=lifespan,
+        dependencies=[Depends(enforce_rate_limit)],
     )
     app.state.settings = settings
     app.state.registry = registry
@@ -74,6 +107,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         timedelta(hours=registry.value("api.cursor.ttl_hours")),
     )
     app.state.database = database
+    app.state.redis = redis
+    app.state.rate_limiter = (
+        RateLimiter(redis, config, SystemClock()) if redis is not None else None
+    )
     if database is not None:
         app.state.idempotency = IdempotencyStore(
             database,
@@ -85,6 +122,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
     install_error_handlers(app)
     app.include_router(config_router)
+    app.add_middleware(RateLimitHeadersMiddleware)
     app.add_middleware(RequestContextMiddleware)
 
     @app.get("/healthz", include_in_schema=False)

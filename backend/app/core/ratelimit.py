@@ -14,6 +14,7 @@ through, so reads keep working (ASM-391).
 
 from __future__ import annotations
 
+import hashlib
 import logging
 import math
 from collections.abc import Sequence
@@ -22,8 +23,12 @@ from datetime import datetime, timedelta
 from enum import StrEnum
 from typing import Any
 
+from fastapi import Request
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
+from starlette.datastructures import MutableHeaders
+from starlette.requests import HTTPConnection
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from .clock import Clock
 from .config import ConfigService
@@ -31,6 +36,8 @@ from .errors import AppError, CoreError
 
 _log = logging.getLogger("hangmu.ratelimit")
 
+EXTENSION = "x-rate-limit-class"  # OpenAPI operation extension naming the class of a route
+STATE_KEY = "rate_limit"  # request.state entry holding the Decision of the request
 BREAKER = timedelta(seconds=5)  # skip Redis this long after an error, so requests do not stall
 
 
@@ -250,3 +257,61 @@ class RateLimiter:
         if not decision.allowed:
             raise decision.error()
         return decision
+
+
+def caller_subject(conn: HTTPConnection) -> str:
+    """Who a REST or WebSocket request counts against (spec 03 §3.2.3)."""
+    user_id = getattr(conn.state, "user_id", None)
+    if user_id is not None:
+        return f"user:{user_id}"
+    ip = conn.client.host if conn.client else "-"
+    installation = conn.headers.get("x-installation-id", "-")
+    return "anon:" + hashlib.sha256(f"{ip}|{installation}".encode()).hexdigest()
+
+
+def limit_class_of(limit_class: LimitClass) -> dict[str, Any]:
+    """``openapi_extra`` of a route: ``@router.get(..., openapi_extra=limit_class_of(READ))``."""
+    return {EXTENSION: limit_class.value}
+
+
+async def enforce_rate_limit(request: Request) -> None:
+    """App-wide dependency: counts the caller against the class its route declares.
+
+    Routes of classes outside ``CALLER_RULES`` call the limiter themselves; routes without a class
+    (probes) are not limited. The contract test requires a class on every ``/api/v1`` operation.
+    """
+    limiter: RateLimiter | None = request.app.state.rate_limiter
+    route = request.scope.get("route")
+    declared = (getattr(route, "openapi_extra", None) or {}).get(EXTENSION)
+    if limiter is None or declared is None or LimitClass(declared) not in CALLER_RULES:
+        return
+    limit_class = LimitClass(declared)
+    bucket = Bucket(CALLER_RULES[limit_class], caller_subject(request))
+    decision = await limiter.check(limit_class, [bucket])
+    if decision is not None:
+        setattr(request.state, STATE_KEY, decision)
+
+
+class RateLimitHeadersMiddleware:
+    """Adds ``RateLimit-*`` of the request's decision to the response, whatever the endpoint returns
+    (a 429 carries them through the error envelope instead)."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        state: dict[str, Any] = scope.setdefault("state", {})
+
+        async def send_with_limits(message: Message) -> None:
+            decision = state.get(STATE_KEY)
+            if message["type"] == "http.response.start" and isinstance(decision, Decision):
+                headers = MutableHeaders(scope=message)
+                for name, value in decision.headers().items():
+                    if name not in headers:
+                        headers.append(name, value)
+            await send(message)
+
+        await self.app(scope, receive, send_with_limits)

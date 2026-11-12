@@ -26,6 +26,10 @@ class Settings(BaseSettings):
     config_dir: Path = _REPO_ROOT / "docs" / "config"
     # postgresql+psycopg://user:password@host:port/db — secret, from the environment only
     database_url: SecretStr | None = None
+    # redis://[:password@]host:port/db — rate limits, cache, Pub/Sub (spec 03 §3.9)
+    redis_url: SecretStr | None = None
+    # one Redis command; past it the limiter skips Redis for a few seconds (app.core.ratelimit)
+    redis_timeout_seconds: float = 0.25
     # "kid:base64secret,kid:base64secret": the first signs new cursors (P-F HM-API-209)
     cursor_keys: SecretStr | None = None
 

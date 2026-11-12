@@ -2,17 +2,32 @@
 Lua 5.1 like Redis."""
 
 import asyncio
+import base64
+import socket
+import time
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime, timedelta
 
 import pytest
 from fakeredis import FakeAsyncRedis, FakeServer
+from fastapi.testclient import TestClient
+from pydantic import SecretStr
+from starlette.requests import HTTPConnection
 
 from app.core.clock import FrozenClock
 from app.core.config import ConfigService, MemoryConfigSource, Registry
 from app.core.errors import AppError, CoreError
-from app.core.ratelimit import BREAKER, CALLER_RULES, Bucket, LimitClass, RateLimiter, Rule
+from app.core.ratelimit import (
+    BREAKER,
+    CALLER_RULES,
+    Bucket,
+    LimitClass,
+    RateLimiter,
+    Rule,
+    caller_subject,
+)
 from app.core.settings import Settings
+from app.main import _redis, create_app
 
 SETTINGS = Settings(app_env="ci")
 REGISTRY = Registry.load(SETTINGS.config_dir, "ci")
@@ -132,3 +147,89 @@ def test_rules_need_whole_second_windows_or_whole_minutes() -> None:
             Rule("ratelimit.read.per_minute", window)
     assert Rule("x", timedelta(seconds=10)).slice_ms == 1000
     assert Rule("x", timedelta(hours=1)).slice_ms == 60_000
+
+
+def test_unreachable_redis_fails_open_without_stalling() -> None:
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]  # closed again: nothing listens there
+    settings = Settings(app_env="ci", redis_url=f"redis://127.0.0.1:{port}/0")
+
+    async def main() -> float:
+        clock = FrozenClock(T0)
+        config = ConfigService(REGISTRY, MemoryConfigSource(), clock)
+        await config.start()
+        redis = _redis(settings)
+        assert redis is not None
+        limiter = RateLimiter(redis, config, clock)
+        started = time.monotonic()
+        assert await limiter.check(LimitClass.READ, [Bucket(READ, "user:1")]) is None
+        elapsed = time.monotonic() - started
+        await redis.aclose()
+        return elapsed
+
+    assert asyncio.run(main()) < 2  # two short attempts, no multi-second backoff
+
+
+def test_redis_is_required_outside_local_and_ci() -> None:
+    keys = SecretStr("k:" + base64.urlsafe_b64encode(bytes(32)).decode())
+    with pytest.raises(RuntimeError, match="REDIS_URL"):
+        create_app(Settings(app_env="staging", cursor_keys=keys))
+    assert create_app(SETTINGS).state.rate_limiter is None  # ci without Redis: limits are off
+
+
+def test_rest_counts_the_route_class_and_reports_headers() -> None:
+    app = create_app(SETTINGS, redis=FakeAsyncRedis(server=FakeServer()))
+    with TestClient(app) as client:
+        first = client.get("/api/v1/config")
+        assert first.status_code == 200
+        assert first.headers["RateLimit-Limit"] == str(REGISTRY.value(READ.limit_key))
+        assert int(first.headers["RateLimit-Remaining"]) == REGISTRY.value(READ.limit_key) - 1
+        assert 60 <= int(first.headers["RateLimit-Reset"]) <= 61
+        etag = first.headers["ETag"]
+        cached = client.get("/api/v1/config", headers={"If-None-Match": etag})
+        assert cached.status_code == 304
+        assert int(cached.headers["RateLimit-Remaining"]) == REGISTRY.value(READ.limit_key) - 2
+        assert "RateLimit-Limit" not in client.get("/healthz").headers
+
+
+def test_rest_429_uses_the_envelope_with_retry_after() -> None:
+    app = create_app(SETTINGS, redis=FakeAsyncRedis(server=FakeServer()))
+    clock = FrozenClock(T0)
+    source = MemoryConfigSource()
+    source.values[READ.limit_key] = 1
+    config = ConfigService(REGISTRY, source, clock)
+    asyncio.run(config.start())
+    app.state.rate_limiter = RateLimiter(FakeAsyncRedis(server=FakeServer()), config, clock)
+    with TestClient(app) as client:
+        assert client.get("/api/v1/config").status_code == 200
+        response = client.get("/api/v1/config", headers={"X-Installation-Id": "same-device"})
+        assert response.status_code == 200  # another installation behind the same IP
+        response = client.get("/api/v1/config")
+    assert response.status_code == 429
+    error = response.json()["error"]
+    assert error["code"] == "RATE_LIMITED"
+    assert error["details"] == {"limit_class": "read", "retry_after_seconds": 61}
+    assert error["request_id"] == response.headers["X-Request-Id"]
+    assert response.headers["Retry-After"] == "61"
+    assert (response.headers["RateLimit-Limit"], response.headers["RateLimit-Remaining"]) == (
+        "1",
+        "0",
+    )
+
+
+def _connection(headers: list[tuple[bytes, bytes]], user_id: str | None = None) -> HTTPConnection:
+    connection = HTTPConnection({"type": "http", "headers": headers, "client": ("203.0.113.7", 1)})
+    if user_id is not None:
+        connection.state.user_id = user_id
+    return connection
+
+
+def test_subjects_never_carry_the_raw_ip_or_installation() -> None:
+    device_a = caller_subject(_connection([(b"x-installation-id", b"device-a")]))
+    device_b = caller_subject(_connection([(b"x-installation-id", b"device-b")]))
+    assert device_a.startswith("anon:") and len(device_a) == len("anon:") + 64
+    assert device_a != device_b  # IP + installation, not the IP alone
+    assert all("203.0.113.7" not in s and "device" not in s for s in (device_a, device_b))
+    assert caller_subject(_connection([], user_id="0193")) == "user:0193"
+    assert Bucket(UPLOAD, "user:0193").redis_key == "rl:ratelimit.upload.per_hour:3600:user:0193"

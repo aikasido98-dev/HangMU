@@ -1,8 +1,9 @@
 """PostgreSQL for integration tests (spec 30 §30.4).
 
 Server lookup: ``TEST_DATABASE_URL`` (CI service) → a throw-away cluster from local binaries
-(``PG_BIN``, ``PATH``, ``~/.local/opt/pg*/pgsql/bin``). Without either the tests are skipped, unless
-``REQUIRE_INTEGRATION=1`` (set in CI) turns the skip into a failure.
+(``PG_BIN``, ``PATH``, ``~/.local/opt/pg*/pgsql/bin``). Redis comes only from ``TEST_REDIS_URL``.
+Without a server the tests are skipped, unless ``REQUIRE_INTEGRATION=1`` (set in CI) turns the skip
+into a failure.
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ import tempfile
 import uuid
 from collections.abc import Iterator
 from pathlib import Path
+from typing import NoReturn
 
 import pytest
 from alembic import command
@@ -59,6 +61,12 @@ def _run(*cmd: str | Path, check: bool = True, capture: bool = True) -> None:
     subprocess.run([str(part) for part in cmd], check=check, stdout=stream, stderr=stream)
 
 
+def _unavailable(reason: str) -> NoReturn:
+    if os.environ.get("REQUIRE_INTEGRATION") == "1":
+        pytest.fail(reason)
+    pytest.skip(reason)
+
+
 @pytest.fixture(scope="session")
 def server_url() -> Iterator[str]:
     """Superuser URL of a PostgreSQL server on which tests create their own databases."""
@@ -67,10 +75,7 @@ def server_url() -> Iterator[str]:
         return
     bin_dir = _pg_bin()
     if bin_dir is None:
-        reason = "no PostgreSQL: set TEST_DATABASE_URL or PG_BIN"
-        if os.environ.get("REQUIRE_INTEGRATION") == "1":
-            pytest.fail(reason)
-        pytest.skip(reason)
+        _unavailable("no PostgreSQL: set TEST_DATABASE_URL or PG_BIN")
     # Not mkdtemp(): since Python 3.13 its 0o700 directory is owner-only on Windows, and initdb,
     # which drops Administrators from its token when run elevated, can no longer open it.
     data = Path(tempfile.gettempdir()) / f"hangmu-pg-{uuid.uuid4().hex[:12]}"
@@ -96,6 +101,15 @@ def server_url() -> Iterator[str]:
     finally:
         _run(bin_dir / "pg_ctl", "-D", data, "-m", "fast", "-w", "stop", check=False, capture=False)
         shutil.rmtree(data, ignore_errors=True)
+
+
+@pytest.fixture(scope="session")
+def redis_url() -> str:
+    """A Redis server (spec 03 §3.9: Redis 7.2) whose ``rl:test:*`` keys tests may use."""
+    url = os.environ.get("TEST_REDIS_URL")
+    if not url:
+        _unavailable("no Redis: set TEST_REDIS_URL")
+    return str(url)
 
 
 @pytest.fixture
