@@ -1,0 +1,13 @@
+# Secret scanning (P-J HM-SEC-510): gitleaks default rules, plus the documented local-development
+# values of .env.example, which protect nothing outside a developer's machine.
+title = "hangmu"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "local development placeholders in .env.example"
+regexes = [
+  '''local-dev-only-[a-z0-9-]+''',
+  '''localdev:bG9jYWwtZGV2LW9ubHktZmllbGQta2V5LTMyLWJ5dGU''',
+]

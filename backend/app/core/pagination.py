@@ -17,6 +17,7 @@ from datetime import timedelta
 from typing import Any
 
 from .clock import Clock
+from .crypto import parse_key_ring
 from .errors import AppError, CoreError
 
 VERSION = 1
@@ -37,15 +38,7 @@ def _digest(value: Any) -> str:
 
 def parse_signing_keys(spec: str) -> dict[str, bytes]:
     """``"kid1:base64,kid0:base64"`` → keys; the first one signs new cursors."""
-    keys: dict[str, bytes] = {}
-    for part in filter(None, (p.strip() for p in spec.split(","))):
-        kid, _, secret = part.partition(":")
-        if not kid or not secret:
-            raise ValueError("cursor keys must read 'kid:base64secret'")
-        keys[kid] = _unb64(secret)
-    if not keys:
-        raise ValueError("at least one cursor key is required")
-    return keys
+    return parse_key_ring(spec, "cursor")
 
 
 class CursorCodec:

@@ -35,6 +35,12 @@ class Settings(BaseSettings):
     redis_timeout_seconds: float = 0.25
     # "kid:base64secret,kid:base64secret": the first signs new cursors (P-F HM-API-209)
     cursor_keys: SecretStr | None = None
+    # Personal fields (spec 10 §10.7): "kid:base64(32 bytes),…", the first encrypts
+    field_encryption_keys: SecretStr | None = None
+    # HMAC of phone numbers (≥ 32 chars, never rotated: lookups and ban-evasion hashes depend on it)
+    phone_hmac_key: SecretStr | None = None
+    # HMAC pepper of OTP codes (≥ 32 chars, P-L §L.4)
+    otp_hash_pepper: SecretStr | None = None
     # OTel Collector base URL (OTLP/HTTP); unset: spans stay in the process (spec 03 §3.11)
     otel_exporter_otlp_endpoint: str | None = None
     otel_service_name: str | None = None
