@@ -71,7 +71,10 @@ def server_url() -> Iterator[str]:
         if os.environ.get("REQUIRE_INTEGRATION") == "1":
             pytest.fail(reason)
         pytest.skip(reason)
-    data = Path(tempfile.mkdtemp(prefix="hangmu-pg-"))
+    # Not mkdtemp(): since Python 3.13 its 0o700 directory is owner-only on Windows, and initdb,
+    # which drops Administrators from its token when run elevated, can no longer open it.
+    data = Path(tempfile.gettempdir()) / f"hangmu-pg-{uuid.uuid4().hex[:12]}"
+    data.mkdir()
     port = _free_port()
     _run(
         bin_dir / "initdb", "-D", data, "-U", "postgres", "--auth=trust", "-E", "UTF8", "--locale=C"
