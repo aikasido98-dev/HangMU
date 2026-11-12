@@ -1,0 +1,33 @@
+# Chuỗi tiếng Việt cho mã lỗi (spec 03 §3.2: client hiển thị theo `code`; TC-API-002).
+# BẢN NHÁP do agent soạn — đội nội dung duyệt câu chữ (P-IV P16), PO chốt (DEC-011, HM-GOV-002).
+# Quy tắc: không nói người dùng bị chặn (03 §3.2.1, 403); không lộ chi tiết kỹ thuật.
+BAD_REQUEST: Yêu cầu không hợp lệ. Vui lòng thử lại.
+CURSOR_INVALID: Danh sách đã thay đổi. Vui lòng tải lại.
+IDEMPOTENCY_KEY_REQUIRED: Không gửi được yêu cầu. Vui lòng thử lại.
+AUTH_REQUIRED: Vui lòng đăng nhập để tiếp tục.
+AUTH_TOKEN_EXPIRED: Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.
+AUTH_SESSION_REVOKED: Phiên đăng nhập đã kết thúc. Vui lòng đăng nhập lại.
+AUTH_REFRESH_REUSED: Vì an toàn, bạn đã được đăng xuất khỏi mọi thiết bị. Vui lòng đăng nhập lại.
+AUTH_REFRESH_INVALID: Phiên đăng nhập không còn hiệu lực. Vui lòng đăng nhập lại.
+FORBIDDEN: Bạn không thể thực hiện thao tác này.
+ACCOUNT_SUSPENDED: Tài khoản của bạn đang bị tạm khóa.
+ACCOUNT_RESTRICTED: Tài khoản của bạn đang bị hạn chế thao tác này.
+FEATURE_DISABLED: Tính năng này tạm thời chưa mở.
+CONSENT_REQUIRED: Bạn cần đồng ý điều khoản trước khi dùng tính năng này.
+SCOPE_INSUFFICIENT: Bạn không thể thực hiện thao tác này.
+NOT_FOUND: Không tìm thấy nội dung.
+STATE_TRANSITION_INVALID: Thao tác không còn phù hợp. Vui lòng tải lại.
+IDEMPOTENCY_IN_PROGRESS: Yêu cầu đang được xử lý. Vui lòng chờ giây lát.
+PRECONDITION_FAILED: Nội dung vừa được cập nhật ở nơi khác. Vui lòng tải lại.
+PRECONDITION_REQUIRED: Vui lòng tải lại rồi thử lại.
+PAYLOAD_TOO_LARGE: Nội dung quá lớn.
+VALIDATION_FAILED: Vui lòng kiểm tra lại thông tin.
+IDEMPOTENCY_KEY_REUSED: Không gửi được yêu cầu. Vui lòng thử lại.
+CONTENT_BLOCKED: Nội dung có từ ngữ không phù hợp với quy tắc cộng đồng.
+APP_VERSION_UNSUPPORTED: Vui lòng cập nhật ứng dụng để tiếp tục.
+RATE_LIMITED: Bạn thao tác hơi nhanh. Vui lòng thử lại sau ít phút.
+INTERNAL_ERROR: Đã có lỗi xảy ra. Vui lòng thử lại.
+SERVICE_UNAVAILABLE: Dịch vụ tạm thời gián đoạn. Vui lòng thử lại sau.
+UPSTREAM_UNAVAILABLE: Dữ liệu tạm thời chưa cập nhật được. Vui lòng thử lại sau.
+UPSTREAM_TIMEOUT: Dữ liệu phản hồi chậm. Vui lòng thử lại sau.
+MAINTENANCE: Hệ thống đang bảo trì. Vui lòng quay lại sau.
