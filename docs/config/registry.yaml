@@ -1,4 +1,4 @@
-# Hang MU — config & feature flag registry (Master Spec v3.1, APR-001 + APR-002). Generated; edit via CR/ADM-08. Corrected per DEC-059 (APR-003, 2026-11-12).
+# Hang MU — config & feature flag registry (Master Spec v3.1, APR-001 + APR-002). Generated; edit via CR/ADM-08. Corrected per DEC-059 and DEC-060 (APR-003, 2026-11-12).
 a11y.live_announce.min_interval_seconds:
   value: "10"
   unit: "giây"
@@ -435,10 +435,6 @@ auth.access_token.ttl_minutes:
   value: "15"
   unit: "phút"
   owner_chapter: "10"
-auth.adult_age_years:
-  value: "18"
-  unit: "tuổi"
-  owner_chapter: "10"
 auth.age_review.deadline_days:
   value: "14"
   unit: "ngày"
@@ -499,26 +495,6 @@ auth.otp_log.retention_days:
   value: "Xóa"
   unit: ""
   owner_chapter: "10"
-auth.password.argon2id_min:
-  value: "m=19 MiB, t=2, p=1"
-  unit: "tham số Argon2id"
-  owner_chapter: "10"
-auth.password.bcrypt_cost:
-  value: "12"
-  unit: "cost"
-  owner_chapter: "10"
-auth.password.hash_target_ms:
-  value: "300"
-  unit: "ms"
-  owner_chapter: "10"
-auth.password.max_length:
-  value: "128"
-  unit: "ký tự"
-  owner_chapter: "10"
-auth.password.min_length:
-  value: "12"
-  unit: "ký tự"
-  owner_chapter: "10"
 auth.recycled_number.inactive_days:
   value: "90"
   unit: ""
@@ -527,10 +503,6 @@ auth.refresh.grace_seconds:
   value: "10"
   unit: ""
   owner_chapter: "10"
-auth.refresh.reuse_grace_seconds:
-  value: "10"
-  unit: "giây"
-  owner_chapter: "10"
 auth.refresh_token.ttl_days:
   value: "30"
   unit: "ngày"
@@ -538,10 +510,6 @@ auth.refresh_token.ttl_days:
 auth.revocation.max_propagation_seconds:
   value: "60"
   unit: ""
-  owner_chapter: "10"
-auth.revocation.propagation_max_seconds:
-  value: "60"
-  unit: "giây"
   owner_chapter: "10"
 auth.session.absolute_ttl_days:
   value: "90"
@@ -2141,6 +2109,9 @@ aliases:
   api.page.max_limit: api.page.max_size
   auth.otp.max_sends_per_identifier_per_day: auth.otp.max_sends_per_day
   auth.otp.max_verify_attempts: auth.otp.max_attempts
+  auth.refresh.reuse_grace_seconds: auth.refresh.grace_seconds
+  auth.revocation.propagation_max_seconds: auth.revocation.max_propagation_seconds
+  auth.adult_age_years: minr.age.adult_years
   chat.group.invite_ttl_hours: chat.group.invite_expiry_days
   match.data.stale_live_seconds: match.stale.live_threshold_seconds
   match.data.stale_non_live_seconds: match.stale.non_live_threshold_minutes

@@ -12,11 +12,14 @@
 #          known value when the config source is lost (ASM-386)
 # review:  open question for the PO/Tech Lead (DEC-058, DEC-059)
 #
+# DEC-060 (APR-003) removed the auth.password.* keys (no passwords, 10 §10.1) and made the
+# duplicate auth keys aliases of the owning chapter's keys.
 # DEC-059 (APR-003) removed the [V1] chat flags and the superseded feature.pred.{entry,scoring,
 # leaderboard}.enabled from registry.yaml; when a chapter and the registry disagree, the owning
 # chapter wins and the registry is corrected in the PR that first reads the key.
 
 api.cursor.ttl_hours: {type: int}
+auth.access_token.ttl_minutes: {type: int}
 api.idempotency.in_progress_timeout_seconds: {type: int, parse: leading}
 api.idempotency.ttl_hours: {type: int}
 api.page.default_limit: {type: int}
