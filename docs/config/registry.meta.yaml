@@ -1,4 +1,4 @@
-# Typed layer over docs/config/registry.yaml (DEC-058 option A, Proposed). Owner: Tech Lead.
+# Typed layer over docs/config/registry.yaml (DEC-058 option A, Decided under APR-003). Owner: Tech Lead.
 # Values come only from registry.yaml; this file says how to read them. Every key the code reads
 # must be listed here; the loader refuses other keys and checks each entry against the raw value.
 #
@@ -28,6 +28,15 @@ migration.lock_timeout_seconds: {type: int, parse: leading}
 outbox.max_attempts: {type: int, parse: leading}
 outbox.retention_days: {type: int, parse: leading}
 qa.test_hooks.allowed_envs: {type: "list[str]"}
+
+# Rate limits of spec 03 §3.2.3 (values checked against the chapter table, DEC-059)
+ratelimit.admin.per_minute: {type: int}
+ratelimit.read.per_minute: {type: int}
+ratelimit.report.per_hour: {type: int}
+ratelimit.search.per_minute: {type: int}
+ratelimit.social_toggle.per_minute: {type: int}
+ratelimit.ugc_write.per_minute: {type: int}
+ratelimit.upload.per_hour: {type: int}
 
 # Feature flags and kill switches of spec 03 §3.7
 ai.tools.match_center.enabled:
