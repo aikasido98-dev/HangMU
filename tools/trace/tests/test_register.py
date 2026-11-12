@@ -26,10 +26,16 @@ def test_register_entries_and_links(spec_root: Path) -> None:
 def test_status_overlay_is_applied(spec_root: Path) -> None:
     overlay = spec_root / "docs/requirements/status.yaml"
     overlay.parent.mkdir(parents=True, exist_ok=True)
-    overlay.write_text("HM-AUTH-001: {status: Approved, rev: 2}\n", encoding="utf-8")
+    overlay.write_text(
+        "default_by_phase: {mvp: {status: Approved}}\n"
+        "requirements: {HM-AUTH-001: {status: In progress, rev: 2}}\n",
+        encoding="utf-8",
+    )
     model = collect(spec_root)
     reqs = {r["id"]: r for r in build_register(model, build_links(model))["requirements"]}
-    assert (reqs["HM-AUTH-001"]["status"], reqs["HM-AUTH-001"]["rev"]) == ("Approved", 2)
+    assert (reqs["HM-AUTH-001"]["status"], reqs["HM-AUTH-001"]["rev"]) == ("In progress", 2)
+    assert reqs["HM-API-202"]["status"] == "Approved"  # MVP default
+    assert reqs["HM-AUTH-002"]["status"] == "Draft"  # [V1] keeps the default
 
 
 def test_check_mode_detects_stale_files(spec_root: Path) -> None:

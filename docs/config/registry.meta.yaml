@@ -12,8 +12,9 @@
 #          known value when the config source is lost (ASM-386)
 # review:  open question for the PO/Tech Lead (DEC-058, DEC-059)
 #
-# Deliberately absent: feature.chat.{read_receipts,typing,presence}.enabled ([V1], no flags) and
-# feature.pred.{entry,scoring,leaderboard}.enabled (merged into feature.pred.enabled), see DEC-059.
+# DEC-059 (APR-003) removed the [V1] chat flags and the superseded feature.pred.{entry,scoring,
+# leaderboard}.enabled from registry.yaml; when a chapter and the registry disagree, the owning
+# chapter wins and the registry is corrected in the PR that first reads the key.
 
 api.cursor.ttl_hours: {type: int}
 api.idempotency.in_progress_timeout_seconds: {type: int, parse: leading}
@@ -35,26 +36,14 @@ feature.ai.enabled:
   {type: bool, flag: gate, parse: per_env, values: {production: false, staging: true}}
 feature.comm.media_image.enabled:
   {type: bool, flag: gate, parse: per_env, values: {production: false, staging: true}}
-feature.pred.enabled:
-  type: bool
-  flag: gate
-  parse: per_env
-  values: {production: false, staging: true}
-  review: "DEC-059 (2): spec 15:599 says true; 03 §3.7 keeps production OFF until X-07, X-03"
+feature.pred.enabled:  # production stays OFF until X-07, X-03 (03 §3.7, DEC-059)
+  {type: bool, flag: gate, parse: per_env, values: {production: false, staging: true}}
 feature.room.enabled:
   {type: bool, flag: gate, parse: per_env, values: {production: false, staging: true}}
 feature.srch.enabled:
   {type: bool, flag: release, parse: per_env, values: {production: true, staging: true}}
-ops.ai.llm_calls.enabled:
-  type: bool
-  flag: kill_switch
-  review: "DEC-059 (1): spec 03:209 and 16:487 say true; registry and 40:608 say false"
-ops.chat.send.enabled:
-  type: bool
-  flag: kill_switch
-  parse: manual
-  values: {default: true}
-  source: "spec 03 §3.7 flag table (true, running)"
-  review: "registry.yaml columns are swapped: value 'kill', unit 'true'"
+ops.ai.llm_calls.enabled: {type: bool, flag: kill_switch}
+ops.chat.send.enabled: {type: bool, flag: kill_switch}
+ops.match.ingestion.enabled: {type: bool, flag: kill_switch}
 ops.media.upload.enabled: {type: bool, flag: kill_switch}
 ops.noti.push.enabled: {type: bool, flag: kill_switch}

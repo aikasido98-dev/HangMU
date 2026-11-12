@@ -207,14 +207,18 @@ def collect(root: Path) -> Model:
 
 
 def load_status(root: Path) -> dict[str, dict[str, Any]]:
+    """Status overlay: ``default_by_phase`` (e.g. G1 approves every MVP requirement) and
+    per-ID ``requirements`` entries. Returned flat: ``phase:<name>`` keys hold the defaults."""
     path = root / STATUS_PATH
     if not path.exists():
         return {}
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    if not isinstance(data, dict):
-        raise ValueError(f"{STATUS_PATH}: expected a mapping of ID -> {{status, rev}}")
-    for id_, entry in data.items():
-        status = str((entry or {}).get("status", "Draft"))
+    if not isinstance(data, dict) or set(data) - {"default_by_phase", "requirements"}:
+        raise ValueError(f"{STATUS_PATH}: expected keys default_by_phase and requirements")
+    flat = {f"phase:{k}": dict(v or {}) for k, v in (data.get("default_by_phase") or {}).items()}
+    flat.update({str(k): dict(v or {}) for k, v in (data.get("requirements") or {}).items()})
+    for id_, entry in flat.items():
+        status = str(entry.get("status", "Draft"))
         if status not in STATUSES and not re.fullmatch(r"Superseded-by \S+", status):
             raise ValueError(f"{STATUS_PATH}: {id_} has invalid status {status!r}")
-    return {str(k): dict(v or {}) for k, v in data.items()}
+    return flat

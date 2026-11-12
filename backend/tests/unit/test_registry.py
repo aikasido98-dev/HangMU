@@ -17,7 +17,7 @@ def test_repository_registry_loads_in_every_environment() -> None:
     assert prod.value("migration.lock_timeout_seconds") == 5  # raw "5 giây"
     assert prod.value("qa.test_hooks.allowed_envs") == ["local", "ci", "staging"]
     assert prod.value("feature.pred.enabled") is False
-    assert prod.value("ops.chat.send.enabled") is True  # registry columns swapped, see meta
+    assert prod.value("ops.chat.send.enabled") is True  # columns fixed by DEC-059
     assert Registry.load(REPO_CONFIG, "local").value("feature.pred.enabled") is True
 
 

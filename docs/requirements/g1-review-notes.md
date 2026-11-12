@@ -48,3 +48,17 @@ Agent đọc từng tệp đã đánh dấu các điểm dưới đây. Mỗi đ
 | 07, 13, 17 | Thời hạn giữ `ai_feedback` của người dưới 18 tuổi: 180 ngày (16) hay 30 ngày (22) | 16:229, 242; 22 HM-MINR-502 |
 | 08 | Trận nhập tay chưa có đường nhập tỷ số, nên không xác định được "người đã nhập tỷ số" phải khác người xác nhận | 14:202, 241–254; 19 M6 |
 | 14, 17 | Không giờ yên lặng cho người dưới 18 tuổi trong pipeline thông báo, enum `suppress_reason` không có giá trị tương ứng | 17:19, 91–102, 215 |
+
+## 5. Kết quả duyệt G1 — 12/11/2026, theo APR-003
+
+| # | Quyết định |
+| --- | --- |
+| G1-1 | Chương 02, 31, 40, 41 là chương quyết định, quy trình, tra cứu: không cần HM. Yêu cầu của chương 01 nằm ở P-E (HM-NAV, HM-UX), của chương 03 ở P-F, P-G (HM-API, HM-DATA, HM-SEC), của chương 30 ở các AC/TC của từng chương; không cấp ID mới |
+| G1-2 | HM-PROC, HM-QA, HM-NFR, HM-RDM (ID v2.0, P-A1 §A.3) coi là đã được thay bằng chương 31, 30, 03 §3.12 và backlog [V2]; không triển khai riêng. TC-PRED, HM-COMM còn thiếu dòng định nghĩa được viết khi mở slice 09–10 và 04 |
+| G1-3 | Chương sở hữu (00 §0.7) giữ ID. HM-NOTI-211, HM-NOTI-212 giữ nghĩa mà chương 22, 18 và P-C trích (giờ yên lặng cho người dưới 18 tuổi; SMS phụ huynh); hai nghĩa còn lại của chương 17 được truy vết bằng mô tả trong bảng truy vết của slice 14. Phần ví dụ ở 30 §30.7 chỉ trích, không định nghĩa |
+| G1-4 | Nguyên tắc chung: khi một ID có ở cả chương và phụ lục, dòng của chương thắng toàn bộ. Agent chỉ dừng khi hai dòng khác nhau về hành vi và chương không nói gì; trường hợp đó ghi DEC |
+| G1-5 | Chấp nhận mã module MINR (chương 22) |
+| G1-6 | Số mới tiếp từ ASM-385, CR-292, DEC-058 |
+| G1-7 | Bảng truy vết HM → màn hình → API → bảng → TC được lập khi mở từng slice, trong tệp handoff của slice |
+
+Register: 484 yêu cầu MVP chuyển sang **Approved** (`docs/requirements/status.yaml`); 5 yêu cầu [V1] giữ Draft. Slice 01 được mở.

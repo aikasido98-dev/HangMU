@@ -170,7 +170,7 @@ requirements:
   trace: P-G G.3, v2.0 §16.1, HM-GOV-007
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -187,7 +187,7 @@ requirements:
   trace: P-J J.7, v2.0 §16.1
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -201,7 +201,7 @@ requirements:
   trace: P-J J.7, v2.0 §20
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -215,7 +215,7 @@ requirements:
   trace: v2.0 §16, P-F F.7, HM-GOV-010
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-ADM-02
@@ -233,7 +233,7 @@ requirements:
   trace: DEC-003, DEC-031, P-J J.7
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -249,7 +249,7 @@ requirements:
   trace: DEC-031, 03 §3.7
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -264,7 +264,7 @@ requirements:
   trace: v2.0 §20, P-G G.7
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -278,7 +278,7 @@ requirements:
   trace: DEC-047, P-J J.7, AC-ADM-51
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-ADM-51
@@ -295,7 +295,7 @@ requirements:
   trace: DEC-022, HM-LEGAL-016
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -310,7 +310,7 @@ requirements:
   trace: DEC-015, DEC-021
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-ADM-32
@@ -328,7 +328,7 @@ requirements:
   trace: DEC-025, DEC-032, DEC-028
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -345,7 +345,7 @@ requirements:
   trace: DEC-040, 03 §3.7
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -360,7 +360,7 @@ requirements:
   trace: HM-AUTH-015, HM-AUTH-505, HM-MINR-003, HM-AUTH-507, HM-AUTH-508
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -374,7 +374,7 @@ requirements:
   trace: P-J J.7 (mở rộng), HM-GOV-007
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -389,7 +389,7 @@ requirements:
   trace: P-E E.3.9, HM-SEC-507
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -404,7 +404,7 @@ requirements:
   trace: DEC-025, DEC-003
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -420,7 +420,7 @@ requirements:
   trace: DEC-025, DEC-032
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -436,7 +436,7 @@ requirements:
   trace: DEC-003, DEC-024
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -452,7 +452,7 @@ requirements:
   trace: HM-MINR-102, HM-MINR-105, 22.16
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -466,7 +466,7 @@ requirements:
   trace: 22.16, Luật 91/2025 Đ24, NĐ 147 Đ27 k3a
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -480,7 +480,7 @@ requirements:
   trace: HM-MINR-601, HM-MINR-602
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -494,7 +494,7 @@ requirements:
   trace: 22.6, NĐ 147 Đ48 k1
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -508,7 +508,7 @@ requirements:
   trace: 'v2.0 §10.3 #36, §10.5; P-A1'
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-AI-03
@@ -529,7 +529,7 @@ requirements:
   trace: '§10.3 #37; DEC-037'
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -544,7 +544,7 @@ requirements:
   trace: '§10.3 #38; P-G G.2; DEC-028'
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -560,7 +560,7 @@ requirements:
   trace: '§10.3 #39; R6'
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -574,7 +574,7 @@ requirements:
   trace: '§10.3 #40; DEC-027'
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -589,7 +589,7 @@ requirements:
   trace: '§10.3 #41'
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -604,7 +604,7 @@ requirements:
   trace: '§10.3 #42'
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -618,7 +618,7 @@ requirements:
   trace: P-E E.9.5
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -635,7 +635,7 @@ requirements:
   trace: P-E E.9.5; DEC-027
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -653,7 +653,7 @@ requirements:
   trace: P-E
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -670,7 +670,7 @@ requirements:
   trace: P-E
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -687,7 +687,7 @@ requirements:
   trace: P-E
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -704,7 +704,7 @@ requirements:
   trace: P-D2 D.13; quyết định chương này
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -721,7 +721,7 @@ requirements:
   trace: P-I I.1; DEC-027; DEC-024
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -740,7 +740,7 @@ requirements:
   trace: P-I I.1; DEC-037
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-AI-02
@@ -761,7 +761,7 @@ requirements:
   trace: P-I I.1
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -778,7 +778,7 @@ requirements:
   trace: P-I I.8
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -795,7 +795,7 @@ requirements:
   trace: P-I I.8; P-D2 D.13
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -812,7 +812,7 @@ requirements:
   trace: P-I I.8
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -829,7 +829,7 @@ requirements:
   trace: DEC-027; Luật AI 134/2025 Đ11 k1; NĐ 142/2026 Đ18
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -844,7 +844,7 @@ requirements:
   trace: HM-LEGAL-012; P-J; Apple 5.1.2(i); 22 §22.8
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -858,7 +858,7 @@ requirements:
   trace: DEC-023, DEC-037
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -874,7 +874,7 @@ requirements:
   trace: DEC-037
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -889,7 +889,7 @@ requirements:
   trace: DEC-040, DEC-037
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -905,7 +905,7 @@ requirements:
   trace: DEC-028; P-I I.2–I.3
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -920,7 +920,7 @@ requirements:
   trace: P-I I.10
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -934,7 +934,7 @@ requirements:
   trace: DEC-038, DEC-037, APR-002
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -950,7 +950,7 @@ requirements:
   trace: v2.0 §25.5, AC 47
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -964,7 +964,7 @@ requirements:
   trace: APR-002; 22 §22.8 HM-MINR-502
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -978,7 +978,7 @@ requirements:
   trace: 22 §22.8 HM-MINR-501; 22 §22.4
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -992,7 +992,7 @@ requirements:
   trace: 22 §22.8 HM-MINR-503; AC-MINR-11
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-MINR-11
@@ -1007,7 +1007,7 @@ requirements:
   trace: APR-002; DEC-024, DEC-025
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-AI-33
@@ -1025,7 +1025,7 @@ requirements:
   trace: APR-002; DEC-037
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1040,7 +1040,7 @@ requirements:
   trace: P-N2 ANL.1, HM-PRIV-516
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1057,7 +1057,7 @@ requirements:
   trace: P-N2
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1074,7 +1074,7 @@ requirements:
   trace: P-N2 ANL.2, 20_PRIV
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1088,7 +1088,7 @@ requirements:
   trace: P-N2 ANL.5, DEC-043
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1103,7 +1103,7 @@ requirements:
   trace: DEC-043
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1118,7 +1118,7 @@ requirements:
   trace: P-N2, 20_PRIV
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1132,7 +1132,7 @@ requirements:
   trace: DEC-022
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1147,7 +1147,7 @@ requirements:
   trace: P-M
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1161,7 +1161,7 @@ requirements:
   trace: '22.5'
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1175,7 +1175,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1189,7 +1189,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1203,7 +1203,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-MATCH-03
@@ -1220,7 +1220,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1234,7 +1234,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1248,7 +1248,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1262,7 +1262,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1276,7 +1276,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1290,7 +1290,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1304,7 +1304,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1318,7 +1318,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1332,7 +1332,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1346,7 +1346,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1360,7 +1360,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1374,7 +1374,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1388,7 +1388,7 @@ requirements:
   trace: §5.1, DEC-001
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1403,7 +1403,7 @@ requirements:
   trace: DEC-001
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -1419,7 +1419,7 @@ requirements:
   trace: §5.2 AUTH-02
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -1434,7 +1434,7 @@ requirements:
   trace: §5.3, AC-AUTH-02
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-AUTH-02
@@ -1451,7 +1451,7 @@ requirements:
   trace: §5.3, DEC-001
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1466,7 +1466,7 @@ requirements:
   trace: DEC-001, R4
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -1483,7 +1483,7 @@ requirements:
   trace: DEC-001, R4
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -1499,7 +1499,7 @@ requirements:
   trace: DEC-001
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1514,7 +1514,7 @@ requirements:
   trace: §5.2, 01 §1.6.3
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -1529,7 +1529,7 @@ requirements:
   trace: NĐ 147 Đ27 k3a, HM-AUTH-504
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1543,7 +1543,7 @@ requirements:
   trace: §5.3
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1557,7 +1557,7 @@ requirements:
   trace: §5.4, AC-AUTH-03
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-AUTH-03
@@ -1572,7 +1572,7 @@ requirements:
   trace: §5.4, AC-AUTH-04
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-AUTH-04
@@ -1588,7 +1588,7 @@ requirements:
   trace: §5.3, HM-AUTH-201
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1602,7 +1602,7 @@ requirements:
   trace: DEC-001
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -1618,7 +1618,7 @@ requirements:
   trace: DEC-001
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1633,7 +1633,7 @@ requirements:
   trace: P-D1
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1647,7 +1647,7 @@ requirements:
   trace: P-D1, DEC-012
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1662,7 +1662,7 @@ requirements:
   trace: P-D1, DEC-045
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1677,7 +1677,7 @@ requirements:
   trace: DEC-048
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-AUTH-04
@@ -1694,7 +1694,7 @@ requirements:
   trace: P-C
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1711,7 +1711,7 @@ requirements:
   trace: 22, DEC-018
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -1730,7 +1730,7 @@ requirements:
   trace: '22'
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1747,7 +1747,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1761,7 +1761,7 @@ requirements:
   trace: '22'
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1778,7 +1778,7 @@ requirements:
   trace: 22, DEC-047
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1793,7 +1793,7 @@ requirements:
   trace: DEC-046
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1808,7 +1808,7 @@ requirements:
   trace: DEC-022
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1823,7 +1823,7 @@ requirements:
   trace: v2.0 §7.1, §7.4; P-A1
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-CHAT-02
@@ -1843,7 +1843,7 @@ requirements:
   trace: P-E E.9.2
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1860,7 +1860,7 @@ requirements:
   trace: P-E E.9.2
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1877,7 +1877,7 @@ requirements:
   trace: P-E E.9.2, E.9.8
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -1895,7 +1895,7 @@ requirements:
   trace: v2.0 §7.2
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1912,7 +1912,7 @@ requirements:
   trace: P-E E.9.2; P-G G.5
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1929,7 +1929,7 @@ requirements:
   trace: P-E E.9.2
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1946,7 +1946,7 @@ requirements:
   trace: P-E E.9.2
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1964,7 +1964,7 @@ requirements:
   trace: P-D1 D.6
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1978,7 +1978,7 @@ requirements:
   trace: P-D2 D.7
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -1995,7 +1995,7 @@ requirements:
   trace: P-D2 D.7
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2012,7 +2012,7 @@ requirements:
   trace: P-D2 D.7
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-CHAT-05
@@ -2040,7 +2040,7 @@ requirements:
   trace: P-F F.2
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -2058,7 +2058,7 @@ requirements:
   trace: P-F F.2
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2075,7 +2075,7 @@ requirements:
   trace: P-F F.6
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-CHAT-02
@@ -2096,7 +2096,7 @@ requirements:
   trace: P-F F.6
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2113,7 +2113,7 @@ requirements:
   trace: DEC-009, DEC-013
   label: '[V1]'
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2130,7 +2130,7 @@ requirements:
   trace: P-C C.3; APR-002, 22 §22.5
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2147,7 +2147,7 @@ requirements:
   trace: P-C C.3
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-CHAT-51
@@ -2166,7 +2166,7 @@ requirements:
   trace: P-C C.3
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2183,7 +2183,7 @@ requirements:
   trace: P-C C.3
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2200,7 +2200,7 @@ requirements:
   trace: P-C C.3
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2217,7 +2217,7 @@ requirements:
   trace: DEC-009
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2232,7 +2232,7 @@ requirements:
   trace: DEC-047
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2247,7 +2247,7 @@ requirements:
   trace: DEC-020, DEC-047
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2263,7 +2263,7 @@ requirements:
   trace: DEC-047
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2278,7 +2278,7 @@ requirements:
   trace: DEC-019; v2.0 AC 25
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2293,7 +2293,7 @@ requirements:
   trace: v2.0 §7.1
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2307,7 +2307,7 @@ requirements:
   trace: v2.0 §7.2
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2321,7 +2321,7 @@ requirements:
   trace: DEC-012
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2336,7 +2336,7 @@ requirements:
   trace: v2.0 AC 24
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2350,7 +2350,7 @@ requirements:
   trace: DEC-016
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2365,7 +2365,7 @@ requirements:
   trace: DEC-012
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2380,7 +2380,7 @@ requirements:
   trace: DEC-048
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2395,7 +2395,7 @@ requirements:
   trace: DEC-053
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -2411,7 +2411,7 @@ requirements:
   trace: DEC-017
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2426,7 +2426,7 @@ requirements:
   trace: APR-002; 22 §22.5
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2440,7 +2440,7 @@ requirements:
   trace: APR-002; 22 §22.5
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2454,7 +2454,7 @@ requirements:
   trace: APR-002; 22 §22.5
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-CHAT-23
@@ -2470,7 +2470,7 @@ requirements:
   trace: APR-002; 22 HM-MINR-305, HM-MINR-307
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-CHAT-28
@@ -2486,7 +2486,7 @@ requirements:
   trace: APR-002; 22 §22.4
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2500,7 +2500,7 @@ requirements:
   trace: APR-002; 22 §22.3; Luật 91 Đ24
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2514,7 +2514,7 @@ requirements:
   trace: 'v2.0 §18.2, §6.4 #16; P-A1 A.3'
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-COMM-01
@@ -2535,7 +2535,7 @@ requirements:
   trace: P-E E.9.1
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2553,7 +2553,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2567,7 +2567,7 @@ requirements:
   trace: P-E E.9.1; DEC-013
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2585,7 +2585,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2599,7 +2599,7 @@ requirements:
   trace: 'P-E E.9.1; v2.0 §6.4 #18'
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2616,7 +2616,7 @@ requirements:
   trace: P-E E.9.1
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2633,7 +2633,7 @@ requirements:
   trace: P-E E.9.1
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2650,7 +2650,7 @@ requirements:
   trace: P-E E.9.1
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2667,7 +2667,7 @@ requirements:
   trace: P-E E.9.1
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2684,7 +2684,7 @@ requirements:
   trace: v2.0 §6.1; DEC-013
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2699,7 +2699,7 @@ requirements:
   trace: 'v2.0 §6.1, §6.4 #20; P-F HM-API-210'
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2713,7 +2713,7 @@ requirements:
   trace: v2.0 §6.2; P-C C.2.2
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2728,7 +2728,7 @@ requirements:
   trace: v2.0 §6.2
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2742,7 +2742,7 @@ requirements:
   trace: v2.0 §6.2; P-D1 HM-COMM-204
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2756,7 +2756,7 @@ requirements:
   trace: DEC-020
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2771,7 +2771,7 @@ requirements:
   trace: DEC-050
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2786,7 +2786,7 @@ requirements:
   trace: DEC-017, DEC-023
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2802,7 +2802,7 @@ requirements:
   trace: DEC-017
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2817,7 +2817,7 @@ requirements:
   trace: DEC-017
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2832,7 +2832,7 @@ requirements:
   trace: P-D1 D.3, D.5
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2846,7 +2846,7 @@ requirements:
   trace: P-F F.7; P-C C.2.2
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-COMM-02
@@ -2870,7 +2870,7 @@ requirements:
   trace: P-D1 D.3
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-COMM-13
@@ -2886,7 +2886,7 @@ requirements:
   trace: P-K K-VN-04, K-PF-13
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -2902,7 +2902,7 @@ requirements:
   trace: 22 §22.5; DEC-018, DEC-020
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2918,7 +2918,7 @@ requirements:
   trace: 22 §22.7; NĐ 147 Đ28 k2g
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2932,7 +2932,7 @@ requirements:
   trace: 22 §22.5
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2946,7 +2946,7 @@ requirements:
   trace: 22 §22.6, §22.9
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2960,7 +2960,7 @@ requirements:
   trace: 22 §22.4
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2974,7 +2974,7 @@ requirements:
   trace: P-D1 D.3–D.5
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -2988,7 +2988,7 @@ requirements:
   trace: ''
   label: ĐÃ CHỐT
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3002,7 +3002,7 @@ requirements:
   trace: ''
   label: ĐÃ CHỐT
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3016,7 +3016,7 @@ requirements:
   trace: ''
   label: ĐÃ CHỐT
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3030,7 +3030,7 @@ requirements:
   trace: ''
   label: ĐÃ CHỐT
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3044,7 +3044,7 @@ requirements:
   trace: ''
   label: ĐÃ CHỐT
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3058,7 +3058,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3072,7 +3072,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3086,7 +3086,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3100,7 +3100,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3114,7 +3114,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3128,7 +3128,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3142,7 +3142,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3156,7 +3156,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3170,7 +3170,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3185,7 +3185,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3199,7 +3199,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3213,7 +3213,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3227,7 +3227,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3242,7 +3242,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3256,7 +3256,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3271,7 +3271,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3285,7 +3285,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3299,7 +3299,7 @@ requirements:
   trace: K-VN-02, DEC-022
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -3318,7 +3318,7 @@ requirements:
   trace: K-VN-04, NĐ 333 Đ16 k2
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3335,7 +3335,7 @@ requirements:
   trace: K-VN-04, 10_AUTH
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3352,7 +3352,7 @@ requirements:
   trace: P-K; 20_PRIV
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3371,7 +3371,7 @@ requirements:
   trace: P-K K-VN-07
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3388,7 +3388,7 @@ requirements:
   trace: NĐ 147 Đ27 k2b, DEC-012
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3406,7 +3406,7 @@ requirements:
   trace: K-PF-08
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3423,7 +3423,7 @@ requirements:
   trace: K-VN-14, Luật 91 Đ29
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3440,7 +3440,7 @@ requirements:
   trace: NĐ 147 Đ24 k9, DEC-022
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3458,7 +3458,7 @@ requirements:
   trace: NĐ 147 Đ26 k1
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3475,7 +3475,7 @@ requirements:
   trace: DEC-011
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3493,7 +3493,7 @@ requirements:
   trace: K-PF-10, Luật 91 Đ20
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -3511,7 +3511,7 @@ requirements:
   trace: K-PF-04, DEC-013
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3530,7 +3530,7 @@ requirements:
   trace: K-VN-15, K-PF-11
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -3548,7 +3548,7 @@ requirements:
   trace: NĐ 147, DEC-022
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3566,7 +3566,7 @@ requirements:
   trace: DEC-022
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3584,7 +3584,7 @@ requirements:
   trace: Luật AI Đ11, NĐ 142 Đ18
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3598,7 +3598,7 @@ requirements:
   trace: Luật 91 Đ29 k2
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3612,7 +3612,7 @@ requirements:
   trace: v2.0 §8.1; P-E; DEC-024
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3631,7 +3631,7 @@ requirements:
   trace: §8.1; P-E; DEC-024
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3649,7 +3649,7 @@ requirements:
   trace: AC 27, 28; P-E
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3666,7 +3666,7 @@ requirements:
   trace: P-E, P-F
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3701,7 +3701,7 @@ requirements:
   trace: P-H §H.3
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -3719,7 +3719,7 @@ requirements:
   trace: §8.2; P-H
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-MATCH-01
@@ -3739,7 +3739,7 @@ requirements:
   trace: P-H
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-MATCH-04
@@ -3760,7 +3760,7 @@ requirements:
   trace: P-H §H.4
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3774,7 +3774,7 @@ requirements:
   trace: P-H §H.5; DEC-024
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3828,7 +3828,7 @@ requirements:
   trace: P-H; DEC-025
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3864,7 +3864,7 @@ requirements:
   trace: P-H §H.6
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3881,7 +3881,7 @@ requirements:
   trace: P-H
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3898,7 +3898,7 @@ requirements:
   trace: P-H; DEC-026
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -3917,7 +3917,7 @@ requirements:
   trace: P-H
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3934,7 +3934,7 @@ requirements:
   trace: P-H
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -3951,7 +3951,7 @@ requirements:
   trace: DEC-003
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-MATCH-34
@@ -3968,7 +3968,7 @@ requirements:
   trace: DEC-003
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-MATCH-28
@@ -3985,7 +3985,7 @@ requirements:
   trace: DEC-003
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4015,7 +4015,7 @@ requirements:
   trace: DEC-025
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -4031,7 +4031,7 @@ requirements:
   trace: DEC-025
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -4047,7 +4047,7 @@ requirements:
   trace: DEC-003, DEC-025, DEC-032; HM-GOV-010
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -4065,7 +4065,7 @@ requirements:
   trace: P-H SCN-11; R2
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4079,7 +4079,7 @@ requirements:
   trace: DEC-024, DEC-015
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4095,7 +4095,7 @@ requirements:
   trace: §8.3
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4109,7 +4109,7 @@ requirements:
   trace: DEC-003, DEC-011; HM-GOV-008
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4125,7 +4125,7 @@ requirements:
   trace: P-H, P-M
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -4140,7 +4140,7 @@ requirements:
   trace: DEC-003 (APR-002)
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -4156,7 +4156,7 @@ requirements:
   trace: DEC-025, DEC-026
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4172,7 +4172,7 @@ requirements:
   trace: DEC-025
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4187,7 +4187,7 @@ requirements:
   trace: DEC-018; 22
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4202,7 +4202,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4216,7 +4216,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4230,7 +4230,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-ADM-31
@@ -4246,7 +4246,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4260,7 +4260,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4274,7 +4274,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4288,7 +4288,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4302,7 +4302,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4316,7 +4316,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4330,7 +4330,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4344,7 +4344,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4358,7 +4358,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4372,7 +4372,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4386,7 +4386,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4400,7 +4400,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4414,7 +4414,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4428,7 +4428,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4442,7 +4442,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4456,7 +4456,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4470,7 +4470,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4484,7 +4484,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4498,7 +4498,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4512,7 +4512,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4526,7 +4526,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4540,7 +4540,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4554,7 +4554,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4568,7 +4568,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4582,7 +4582,7 @@ requirements:
   trace: v2.0 §6.3; P-D2 D.8
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -4600,7 +4600,7 @@ requirements:
   trace: v2.0 §6.3; P-D2 D.8
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4617,7 +4617,7 @@ requirements:
   trace: P-D2 D.9
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-MODR-18
@@ -4636,7 +4636,7 @@ requirements:
   trace: P-D2 D.10
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4653,7 +4653,7 @@ requirements:
   trace: DEC-019; P-C C.2.1
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4668,7 +4668,7 @@ requirements:
   trace: P-C C.2.1
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4682,7 +4682,7 @@ requirements:
   trace: P-C C.2.1
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -4700,7 +4700,7 @@ requirements:
   trace: DEC-019; P-C C.2.2
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -4716,7 +4716,7 @@ requirements:
   trace: P-C C.2.3
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4730,7 +4730,7 @@ requirements:
   trace: P-J J.1; DEC-021
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4745,7 +4745,7 @@ requirements:
   trace: P-J J.1
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-MODR-27
@@ -4765,7 +4765,7 @@ requirements:
   trace: P-J J.2; HM-LEGAL-005; DEC-018; 22.9
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4780,7 +4780,7 @@ requirements:
   trace: DEC-020; P-J J.3
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4795,7 +4795,7 @@ requirements:
   trace: v2.0 §6.3; P-J J.3; APR-002
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4809,7 +4809,7 @@ requirements:
   trace: DEC-020; 22.7
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4824,7 +4824,7 @@ requirements:
   trace: P-J J.4
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4841,7 +4841,7 @@ requirements:
   trace: v2.0 §6.3; HM-GOV-010
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -4856,7 +4856,7 @@ requirements:
   trace: v2.0 §6.3; P-J J.4
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4870,7 +4870,7 @@ requirements:
   trace: P-J J.4
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4884,7 +4884,7 @@ requirements:
   trace: DEC-017; DEC-021; P-J J.5
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4900,7 +4900,7 @@ requirements:
   trace: P-J J.6
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4914,7 +4914,7 @@ requirements:
   trace: DEC-047; 13_CHAT QT-09
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4929,7 +4929,7 @@ requirements:
   trace: 'v2.0 §6.4 #19'
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-MODR-01
@@ -4947,7 +4947,7 @@ requirements:
   trace: X-12; NĐ 147 Đ35 k7; NĐ 333 Đ16 k4
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4961,7 +4961,7 @@ requirements:
   trace: HM-LEGAL-004; K-VN-07; R3
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4975,7 +4975,7 @@ requirements:
   trace: DEC-021; DEC-015
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -4991,7 +4991,7 @@ requirements:
   trace: DEC-018 (APR-002); 22.9
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5006,7 +5006,7 @@ requirements:
   trace: DEC-048; HM-AUTH-204
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5021,7 +5021,7 @@ requirements:
   trace: DEC-020
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5036,7 +5036,7 @@ requirements:
   trace: P-J J.9
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -5051,7 +5051,7 @@ requirements:
   trace: DEC-021 (APR-002); 22.16
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-MODR-30
@@ -5068,7 +5068,7 @@ requirements:
   trace: DEC-020 (APR-002); 22.5
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5083,7 +5083,7 @@ requirements:
   trace: '22.7'
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-MODR-34
@@ -5100,7 +5100,7 @@ requirements:
   trace: 22.9 HM-MINR-603
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-MODR-31
@@ -5116,7 +5116,7 @@ requirements:
   trace: 22.3; 17_NOTI HM-NOTI-212
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-MODR-32
@@ -5134,7 +5134,7 @@ requirements:
   trace: '22.4'
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-MODR-37
@@ -5150,7 +5150,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5164,7 +5164,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5178,7 +5178,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5192,7 +5192,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5206,7 +5206,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5221,7 +5221,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5235,7 +5235,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5249,7 +5249,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5263,7 +5263,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5277,7 +5277,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5291,7 +5291,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5305,7 +5305,7 @@ requirements:
   trace: v2.0 §3, §15; P-E §E.9.7
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5322,7 +5322,7 @@ requirements:
   trace: P-E §E.9.7; DEC-054
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5341,7 +5341,7 @@ requirements:
   trace: v2.0 §15; P-D2 §D.12
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5358,7 +5358,7 @@ requirements:
   trace: DEC-054; P-N3 §N.6
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5373,7 +5373,7 @@ requirements:
   trace: v2.0 §15; AC-NOTI-01
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-NOTI-01
@@ -5391,7 +5391,7 @@ requirements:
   trace: DEC-023, DEC-047
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5407,7 +5407,7 @@ requirements:
   trace: P-N3 §N.6; P-L §L.2 ADR-008
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5421,7 +5421,7 @@ requirements:
   trace: P-N3 §N.6
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5435,7 +5435,7 @@ requirements:
   trace: P-N3 §N.6
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5449,7 +5449,7 @@ requirements:
   trace: v2.0 §15
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5463,7 +5463,7 @@ requirements:
   trace: P-N3 §N.6
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -5478,7 +5478,7 @@ requirements:
   trace: v2.0 §15; P-D2 §D.12
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -5494,7 +5494,7 @@ requirements:
   trace: '22.5'
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-NOTI-03
@@ -5514,7 +5514,7 @@ requirements:
   trace: '22'
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5531,7 +5531,7 @@ requirements:
   trace: DEC-019; P-C §C.2.2
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5546,7 +5546,7 @@ requirements:
   trace: P-D1 §D.1; DEC-048; DEC-012
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5562,7 +5562,7 @@ requirements:
   trace: P-L §L.6
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5576,7 +5576,7 @@ requirements:
   trace: v2.0 §15
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5590,7 +5590,7 @@ requirements:
   trace: AC-NOTI-04
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-NOTI-04
@@ -5609,7 +5609,7 @@ requirements:
   trace: Mới (ASM-276)
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -5624,7 +5624,7 @@ requirements:
   trace: P-N3 §N.6
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5638,7 +5638,7 @@ requirements:
   trace: v2.0 §9.2; P-A1 A.4; DEC-026
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5656,7 +5656,7 @@ requirements:
   trace: v2.0 §9.1; DEC-002, DEC-056
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5672,7 +5672,7 @@ requirements:
   trace: v2.0 §9.2
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5686,7 +5686,7 @@ requirements:
   trace: v2.0 §9.2, §9.3; P-H HM-PRED-710
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5700,7 +5700,7 @@ requirements:
   trace: v2.0 §9.2; P-D2 HM-PRED-202
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5714,7 +5714,7 @@ requirements:
   trace: v2.0 §9.2; DEC-034
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5729,7 +5729,7 @@ requirements:
   trace: v2.0 §25.1
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5743,7 +5743,7 @@ requirements:
   trace: v2.0 §9.3, §25.1; DEC-002
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5758,7 +5758,7 @@ requirements:
   trace: v2.0 §9.3, AC 35; DEC-026
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5773,7 +5773,7 @@ requirements:
   trace: P-E E.9.4
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5790,7 +5790,7 @@ requirements:
   trace: P-E E.9.4
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5807,7 +5807,7 @@ requirements:
   trace: P-E E.9.4; P-H HM-MATCH-714
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5824,7 +5824,7 @@ requirements:
   trace: P-E E.9.4
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-PRED-01
@@ -5846,7 +5846,7 @@ requirements:
   trace: P-E E.9.4
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5863,7 +5863,7 @@ requirements:
   trace: P-E E.9.4; ASM-253
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5880,7 +5880,7 @@ requirements:
   trace: P-E E.9.4; DEC-026
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5898,7 +5898,7 @@ requirements:
   trace: P-D2 D.11
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-PRED-19
@@ -5917,7 +5917,7 @@ requirements:
   trace: P-D2 D.11
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5934,7 +5934,7 @@ requirements:
   trace: DEC-025
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5952,7 +5952,7 @@ requirements:
   trace: DEC-026
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5970,7 +5970,7 @@ requirements:
   trace: P-H H.7; DEC-026
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -5988,7 +5988,7 @@ requirements:
   trace: DEC-026
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6006,7 +6006,7 @@ requirements:
   trace: DEC-026
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6024,7 +6024,7 @@ requirements:
   trace: DEC-026
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6042,7 +6042,7 @@ requirements:
   trace: DEC-003, DEC-025
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6061,7 +6061,7 @@ requirements:
   trace: DEC-032
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6079,7 +6079,7 @@ requirements:
   trace: P-H H.7
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6096,7 +6096,7 @@ requirements:
   trace: P-H H.7
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6113,7 +6113,7 @@ requirements:
   trace: DEC-033
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -6132,7 +6132,7 @@ requirements:
   trace: DEC-024
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6150,7 +6150,7 @@ requirements:
   trace: P-H H.7
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -6168,7 +6168,7 @@ requirements:
   trace: P-H H.8 (đã sửa, xem 15.13)
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6182,7 +6182,7 @@ requirements:
   trace: Mới (DEC-026)
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6197,7 +6197,7 @@ requirements:
   trace: Mới (DEC-003)
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6213,7 +6213,7 @@ requirements:
   trace: Mới (DEC-003)
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6228,7 +6228,7 @@ requirements:
   trace: Mới (DEC-025)
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6243,7 +6243,7 @@ requirements:
   trace: Mới (DEC-033)
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6258,7 +6258,7 @@ requirements:
   trace: Mới (DEC-034)
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6273,7 +6273,7 @@ requirements:
   trace: Mới (DEC-019)
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6288,7 +6288,7 @@ requirements:
   trace: Mới (P-H H.9)
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6302,7 +6302,7 @@ requirements:
   trace: Mới (P-G G.2)
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6316,7 +6316,7 @@ requirements:
   trace: Mới (DEC-002; 01 §1.6.6)
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6331,7 +6331,7 @@ requirements:
   trace: Mới (DEC-002)
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6346,7 +6346,7 @@ requirements:
   trace: Mới (DEC-005)
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6361,7 +6361,7 @@ requirements:
   trace: Mới (HM-PRED-713)
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -6376,7 +6376,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6391,7 +6391,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6405,7 +6405,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6419,7 +6419,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6434,7 +6434,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6448,7 +6448,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6462,7 +6462,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6476,7 +6476,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6490,7 +6490,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6504,7 +6504,7 @@ requirements:
   trace: P-J
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6518,7 +6518,7 @@ requirements:
   trace: DEC-012
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-ANL-53
@@ -6535,7 +6535,7 @@ requirements:
   trace: Luật 91, NĐ 356 Đ5 k3
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6549,7 +6549,7 @@ requirements:
   trace: P-J
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-ANL-53
@@ -6564,7 +6564,7 @@ requirements:
   trace: P-J, DEC-023
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6579,7 +6579,7 @@ requirements:
   trace: NĐ 356 Đ5
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -6595,7 +6595,7 @@ requirements:
   trace: Luật 91 Đ23, NĐ 356 Đ29
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6609,7 +6609,7 @@ requirements:
   trace: Luật 91 Đ29 k3, DEC-043
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6624,7 +6624,7 @@ requirements:
   trace: Luật 91 Đ29 k4, DEC-047
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6639,7 +6639,7 @@ requirements:
   trace: '22'
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6653,7 +6653,7 @@ requirements:
   trace: 22, Luật 91
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6667,7 +6667,7 @@ requirements:
   trace: §5.2 AUTH-03, §12.1, HM-PROF-104
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6681,7 +6681,7 @@ requirements:
   trace: §5.2, §12.1
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6695,7 +6695,7 @@ requirements:
   trace: §5.2
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6709,7 +6709,7 @@ requirements:
   trace: DEC-005, DEC-014
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -6729,7 +6729,7 @@ requirements:
   trace: P-E
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6746,7 +6746,7 @@ requirements:
   trace: DEC-005
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6764,7 +6764,7 @@ requirements:
   trace: DEC-005, 10_AUTH
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -6783,7 +6783,7 @@ requirements:
   trace: DEC-053, HM-SEC-507
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -6799,7 +6799,7 @@ requirements:
   trace: DEC-053, NĐ 147 Đ26 k1
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6814,7 +6814,7 @@ requirements:
   trace: Chống mạo danh
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6828,7 +6828,7 @@ requirements:
   trace: P-E, 18_MODR
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -6843,7 +6843,7 @@ requirements:
   trace: DEC-017
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -6859,7 +6859,7 @@ requirements:
   trace: '22'
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6873,7 +6873,7 @@ requirements:
   trace: §6.2
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6887,7 +6887,7 @@ requirements:
   trace: DEC-019
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6902,7 +6902,7 @@ requirements:
   trace: P-F
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6916,7 +6916,7 @@ requirements:
   trace: Chống lạm dụng
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -6931,7 +6931,7 @@ requirements:
   trace: 10_AUTH
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -6946,7 +6946,7 @@ requirements:
   trace: ''
   label: BẤT BIẾN ĐÃ CHỐT
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-RDM-01
@@ -6963,7 +6963,7 @@ requirements:
   trace: P-D2 D.7
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6980,7 +6980,7 @@ requirements:
   trace: DEC-015, DEC-024
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -6996,7 +6996,7 @@ requirements:
   trace: DEC-015, DEC-021
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests:
@@ -7013,7 +7013,7 @@ requirements:
   trace: DEC-015
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7028,7 +7028,7 @@ requirements:
   trace: DEC-015
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7043,7 +7043,7 @@ requirements:
   trace: DEC-015
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7058,7 +7058,7 @@ requirements:
   trace: DEC-015
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-CHAT-01
@@ -7077,7 +7077,7 @@ requirements:
   trace: DEC-015
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7092,7 +7092,7 @@ requirements:
   trace: DEC-015
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7107,7 +7107,7 @@ requirements:
   trace: v2.0 §7.3; DEC-024 (APR-002); HM-GOV-005
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7122,7 +7122,7 @@ requirements:
   trace: DEC-019
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7137,7 +7137,7 @@ requirements:
   trace: P-F F.8
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7151,7 +7151,7 @@ requirements:
   trace: P-J HM-MODR-507
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7165,7 +7165,7 @@ requirements:
   trace: APR-002; DEC-015; 22 §22.5
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7180,7 +7180,7 @@ requirements:
   trace: APR-002; DEC-015; 22 §22.5
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7195,7 +7195,7 @@ requirements:
   trace: APR-002; 22 HM-MINR-401…403
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7209,7 +7209,7 @@ requirements:
   trace: DEC-022 (APR-002)
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7224,7 +7224,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7238,7 +7238,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7252,7 +7252,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7266,7 +7266,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7280,7 +7280,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7294,7 +7294,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-CHAT-03
@@ -7312,7 +7312,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7326,7 +7326,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7340,7 +7340,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7354,7 +7354,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7368,7 +7368,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7382,7 +7382,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7397,7 +7397,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7412,7 +7412,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-AUTH-10
@@ -7427,7 +7427,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7441,7 +7441,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7455,7 +7455,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7469,7 +7469,7 @@ requirements:
   trace: ''
   label: ĐÃ CHỐT
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7484,7 +7484,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7499,7 +7499,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7513,7 +7513,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7527,7 +7527,7 @@ requirements:
   trace: ''
   label: ĐÃ CHỐT
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7542,7 +7542,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7556,7 +7556,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7570,7 +7570,7 @@ requirements:
   trace: v2.0 §3; DEC-054
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-SRCH-01
@@ -7587,7 +7587,7 @@ requirements:
   trace: P-E E.8; P-M AC-SRCH-02
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-SRCH-02
@@ -7603,7 +7603,7 @@ requirements:
   trace: P-M AC-SRCH-01; DEC-019; 22 §22.7
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-SRCH-01
@@ -7622,7 +7622,7 @@ requirements:
   trace: P-M AC-SRCH-03
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-SRCH-03
@@ -7637,7 +7637,7 @@ requirements:
   trace: P-N2 ANL.3; P-E SRCH-01
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7651,7 +7651,7 @@ requirements:
   trace: DEC-029; P-L L.3
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7666,7 +7666,7 @@ requirements:
   trace: 22 §22.5, §22.9
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance:
   - AC-SRCH-15
@@ -7682,7 +7682,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7696,7 +7696,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7710,7 +7710,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7724,7 +7724,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7738,7 +7738,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7752,7 +7752,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7766,7 +7766,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []
@@ -7780,7 +7780,7 @@ requirements:
   trace: ''
   label: ''
   phase: mvp
-  status: Draft
+  status: Approved
   rev: 1
   acceptance: []
   tests: []

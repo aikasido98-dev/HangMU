@@ -73,8 +73,8 @@ def build_links(model: Model) -> Links:
     return links
 
 
-def _status(model: Model, id_: str) -> tuple[str, int]:
-    entry = model.status.get(id_, {})
+def _status(model: Model, id_: str, phase: str) -> tuple[str, int]:
+    entry = model.status.get(id_) or model.status.get(f"phase:{phase}", {})
     return str(entry.get("status", "Draft")), int(entry.get("rev", 1))
 
 
@@ -95,7 +95,7 @@ def build_register(model: Model, links: Links) -> dict[str, Any]:
     requirements: list[dict[str, Any]] = []
     for id_ in model.of_kind("HM"):
         p = model.primary(id_)
-        status, rev = _status(model, id_)
+        status, rev = _status(model, id_, p.phase)
         tests = set(links.hm_tc.get(id_, set()))
         for ac in links.hm_ac.get(id_, set()):
             tests |= links.ac_tc.get(ac, set())

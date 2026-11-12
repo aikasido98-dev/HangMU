@@ -27,6 +27,6 @@ def test_collect_reads_decisions_and_confirmations(spec_root: Path) -> None:
 def test_invalid_status_overlay_is_rejected(spec_root: Path) -> None:
     overlay = spec_root / "docs/requirements/status.yaml"
     overlay.parent.mkdir(parents=True, exist_ok=True)
-    overlay.write_text("HM-AUTH-001: {status: Done}\n", encoding="utf-8")
+    overlay.write_text("requirements: {HM-AUTH-001: {status: Done}}\n", encoding="utf-8")
     with pytest.raises(ValueError, match="invalid status"):
         collect(spec_root)

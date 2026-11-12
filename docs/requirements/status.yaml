@@ -1,0 +1,7 @@
+# Requirement status overlay (P-A1 §A.1 lifecycle), applied when the Register is generated.
+# G1, 2026-11-12: every MVP requirement of spec v3.1 is Approved (APR-003, decided by the agent
+# under the PO's delegation). Later changes per requirement go under `requirements`, e.g.
+#   HM-AUTH-001: {status: In progress, rev: 1}
+default_by_phase:
+  mvp: {status: Approved, rev: 1}
+requirements: {}
