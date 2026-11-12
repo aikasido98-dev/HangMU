@@ -59,6 +59,10 @@ worker:
 scheduler:
     uv run --env-file .env python -m app.workers scheduler
 
+# SMS sink on http://localhost:8025 (two fake aggregators, OTP read-back; spec 30 §30.3)
+sinks:
+    uv run uvicorn hangmu_test_sinks.app:create_app --factory --port 8025
+
 # Apply database migrations to the database of .env
 migrate:
     uv run --env-file .env alembic -c backend/alembic.ini upgrade head

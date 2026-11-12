@@ -5,6 +5,7 @@ requires-python = "==3.14.*"
 [manifest]
 members = [
     "hangmu-backend",
+    "hangmu-test-sinks",
     "hangmu-trace",
 ]
 
@@ -405,6 +406,21 @@ requires-dist = [
     { name = "redis", specifier = ">=6.2" },
     { name = "sentry-sdk", specifier = ">=2.70" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0.40" },
+    { name = "uvicorn", specifier = ">=0.34" },
+]
+
+[[package]]
+name = "hangmu-test-sinks"
+version = "0.1.0"
+source = { editable = "tools/test_sinks" }
+dependencies = [
+    { name = "fastapi" },
+    { name = "uvicorn" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "fastapi", specifier = ">=0.115" },
     { name = "uvicorn", specifier = ">=0.34" },
 ]
 
