@@ -11,9 +11,69 @@ info:
 servers:
   - url: /api/v1
 tags:
+  - name: auth
+    description: Tài khoản, OTP, phiên (spec 10_AUTH)
   - name: platform
     description: Cấu hình và hạ tầng dùng chung (spec 03)
 paths:
+  /auth/otp/start:
+    post:
+      operationId: startOtp
+      tags: [auth]
+      summary: Gửi OTP tới một số di động +84
+      description: >-
+        Dùng chung cho đăng ký và đăng nhập. Phản hồi giống nhau dù số đã có tài khoản hay chưa
+        (HM-AUTH-003). Mã mời chỉ được kiểm theo chính nó; tài khoản mới cần mã mời ở bước verify
+        (ASM-392). `installation_id` phải trùng `X-Installation-Id`.
+      x-requirements: [HM-AUTH-001, HM-AUTH-002, HM-AUTH-003, HM-AUTH-005, HM-AUTH-007, HM-AUTH-508]
+      x-nfr-class: c3
+      x-rate-limit-class: otp
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/InstallationIdRequired'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpStart'
+      responses:
+        '201':
+          $ref: '#/components/responses/OtpChallenge'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
+  /auth/otp/resend:
+    post:
+      operationId: resendOtp
+      tags: [auth]
+      summary: Gửi mã mới cho một challenge của thiết bị này
+      description: >-
+        Mã cũ hết hiệu lực. Gửi lại qua aggregator dự phòng khi báo cáo giao tin của lần trước
+        thất bại (HM-AUTH-007). Trước `auth.otp.resend_cooldown_seconds` trả
+        `AUTH_OTP_RESEND_TOO_SOON` kèm `Retry-After`.
+      x-requirements: [HM-AUTH-005, HM-AUTH-007]
+      x-nfr-class: c3
+      x-rate-limit-class: otp
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/InstallationIdRequired'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpResend'
+      responses:
+        '201':
+          $ref: '#/components/responses/OtpChallenge'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
   /config:
     get:
       operationId: getConfig
@@ -96,6 +156,12 @@ components:
       required: false
       description: UUID app sinh khi cài; phạm vi Idempotency-Key trước khi đăng nhập (ASM-390)
       schema: {type: string, format: uuid}
+    InstallationIdRequired:
+      name: X-Installation-Id
+      in: header
+      required: true
+      description: UUID app sinh khi cài; phạm vi Idempotency-Key của lệnh chưa đăng nhập (ASM-390)
+      schema: {type: string, format: uuid}
     IfMatch:
       name: If-Match
       in: header
@@ -153,7 +219,49 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorEnvelope'
+    OtpChallenge:
+      description: Challenge đã tạo và SMS đã gửi
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/XRequestId'
+        RateLimit-Limit:
+          $ref: '#/components/headers/RateLimitLimit'
+        RateLimit-Remaining:
+          $ref: '#/components/headers/RateLimitRemaining'
+        RateLimit-Reset:
+          $ref: '#/components/headers/RateLimitReset'
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [challenge_id, resend_after_seconds]
+            properties:
+              challenge_id: {type: string, format: uuid}
+              resend_after_seconds: {type: integer, minimum: 0}
   schemas:
+    OtpStart:
+      type: object
+      additionalProperties: false
+      required: [phone, installation_id]
+      properties:
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 32
+          description: Số di động Việt Nam như người dùng nhập; server chuẩn hóa E.164 (HM-AUTH-002)
+        invite_code: {type: string, minLength: 1, maxLength: 32}
+        installation_id: {type: string, format: uuid}
+        attestation:
+          type: string
+          maxLength: 8192
+          description: App Attest hoặc Play Integrity; chỉ là tín hiệu rủi ro (DEC-044)
+    OtpResend:
+      type: object
+      additionalProperties: false
+      required: [challenge_id]
+      properties:
+        challenge_id: {type: string, format: uuid}
     ErrorEnvelope:
       type: object
       additionalProperties: false
@@ -238,6 +346,10 @@ components:
         - UPSTREAM_UNAVAILABLE
         - UPSTREAM_TIMEOUT
         - MAINTENANCE
+        - AUTH_PHONE_INVALID
+        - AUTH_INVITE_INVALID
+        - AUTH_BETA_FULL
+        - AUTH_OTP_RESEND_TOO_SOON
     ClientConfig:
       type: object
       additionalProperties: false

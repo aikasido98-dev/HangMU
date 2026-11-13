@@ -31,3 +31,7 @@ SERVICE_UNAVAILABLE: Dịch vụ tạm thời gián đoạn. Vui lòng thử l�
 UPSTREAM_UNAVAILABLE: Dữ liệu tạm thời chưa cập nhật được. Vui lòng thử lại sau.
 UPSTREAM_TIMEOUT: Dữ liệu phản hồi chậm. Vui lòng thử lại sau.
 MAINTENANCE: Hệ thống đang bảo trì. Vui lòng quay lại sau.
+AUTH_PHONE_INVALID: Số điện thoại chưa đúng. Vui lòng nhập số di động Việt Nam.
+AUTH_INVITE_INVALID: Mã mời không đúng hoặc đã hết lượt dùng.
+AUTH_BETA_FULL: Bản thử nghiệm đã đủ người. Vui lòng quay lại sau.
+AUTH_OTP_RESEND_TOO_SOON: Vui lòng chờ một chút rồi gửi lại mã.

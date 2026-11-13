@@ -16,6 +16,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import timedelta
 
+import httpx2
 from fastapi import Depends, FastAPI
 from redis.asyncio import Redis
 from redis.asyncio.retry import Retry
@@ -24,6 +25,7 @@ from redis.backoff import NoBackoff
 from .core.clock import SystemClock
 from .core.config import ConfigService, DbConfigSource, MemoryConfigSource, Registry
 from .core.config.api import router as config_router
+from .core.crypto import key_material
 from .core.db import Database
 from .core.errors import AppError, CoreError
 from .core.http_errors import install_error_handlers
@@ -39,6 +41,9 @@ from .core.telemetry import (
     configure_telemetry,
     observe_database,
 )
+from .modules.auth.api import router as auth_router
+from .modules.auth.otp import AuthDeps, OtpService
+from .modules.auth.sms import SMS_TIMEOUT, sms_sender_for
 
 _log = logging.getLogger("hangmu.app")
 
@@ -68,12 +73,12 @@ def _redis(settings: Settings) -> Redis | None:
     raise RuntimeError("REDIS_URL is required outside local and ci")
 
 
-def _attach_commands(app: FastAPI, database: Database | None) -> None:
-    """Services that write: they need the database (spec 03 §3.2.2)."""
-    app.state.idempotency = None
+def _attach_commands(app: FastAPI, database: Database | None, http: httpx2.AsyncClient) -> None:
+    """Services that write: they need the database (spec 03 §3.2.2, 10_AUTH)."""
+    app.state.otp = app.state.idempotency = None
     if database is None:
         return
-    registry = app.state.registry
+    settings, registry, config = app.state.settings, app.state.registry, app.state.config
     observe_database(database)
     app.state.idempotency = IdempotencyStore(
         database,
@@ -83,6 +88,11 @@ def _attach_commands(app: FastAPI, database: Database | None) -> None:
             seconds=registry.value("api.idempotency.in_progress_timeout_seconds")
         ),
     )
+    sms = sms_sender_for(settings, registry.value("qa.test_hooks.allowed_envs"), http)
+    deps = AuthDeps(
+        database, key_material(settings), config, SystemClock(), sms, app.state.rate_limiter
+    )
+    app.state.otp = OtpService(deps)
 
 
 def create_app(settings: Settings | None = None, *, redis: Redis | None = None) -> FastAPI:
@@ -95,6 +105,7 @@ def create_app(settings: Settings | None = None, *, redis: Redis | None = None) 
     source = DbConfigSource(database) if database is not None else MemoryConfigSource()
     config = ConfigService(registry, source, SystemClock())
     redis = redis if redis is not None else _redis(settings)
+    http = httpx2.AsyncClient(timeout=SMS_TIMEOUT.total_seconds())  # SMS aggregators
 
     async def refresh_forever() -> None:
         while True:
@@ -113,6 +124,7 @@ def create_app(settings: Settings | None = None, *, redis: Redis | None = None) 
             await database.dispose()
         if redis is not None:
             await redis.aclose()
+        await http.aclose()
 
     app = FastAPI(
         title="Hang MU API",
@@ -136,9 +148,10 @@ def create_app(settings: Settings | None = None, *, redis: Redis | None = None) 
     app.state.rate_limiter = (
         RateLimiter(redis, config, SystemClock()) if redis is not None else None
     )
-    _attach_commands(app, database)
+    _attach_commands(app, database, http)
     install_error_handlers(app)
     app.include_router(config_router)
+    app.include_router(auth_router)
     app.add_middleware(RateLimitHeadersMiddleware)
     app.add_middleware(TelemetryMiddleware)
     app.add_middleware(RequestContextMiddleware)

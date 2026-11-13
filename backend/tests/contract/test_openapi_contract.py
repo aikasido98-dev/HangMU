@@ -10,7 +10,7 @@ from typing import Any
 
 import yaml
 
-from app.core.errors import CoreError
+from app.core.errors import CoreError, registered_codes
 from app.core.ratelimit import EXTENSION, LimitClass
 from app.core.settings import Settings
 from app.main import create_app
@@ -54,7 +54,9 @@ def test_tc_api_002_every_error_code_has_one_vietnamese_text() -> None:
 
 
 def test_backend_error_codes_match_the_contract() -> None:
-    assert {code.value for code in CoreError} == set(ERROR_CODES)
+    # Importing app.main imports every module, and each module registers its own codes.
+    assert {code.value for code in CoreError} <= set(registered_codes())
+    assert set(registered_codes()) == set(ERROR_CODES)
 
 
 def served_operations() -> dict[tuple[str, str], dict[str, Any]]:

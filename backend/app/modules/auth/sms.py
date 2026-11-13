@@ -11,6 +11,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Collection
 from dataclasses import dataclass
+from datetime import timedelta
 from typing import Protocol
 
 import httpx2
@@ -19,6 +20,7 @@ from opentelemetry import metrics
 from app.core.settings import Settings
 
 _log = logging.getLogger("hangmu.auth.sms")
+SMS_TIMEOUT = timedelta(seconds=5)  # per aggregator call; then the backup is tried
 _SENT = metrics.get_meter("hangmu.auth").create_counter(
     "hangmu.sms.sent", unit="1", description="SMS handed to an aggregator, by outcome"
 )
