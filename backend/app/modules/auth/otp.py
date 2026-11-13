@@ -67,7 +67,7 @@ _INVITE = text(
     "SELECT id FROM beta_invites WHERE code_hash = :code AND used_count < max_uses"
     " AND (expires_at IS NULL OR expires_at > :now)"
 )
-_ACTIVE_THIS_MONTH = text(  # the calendar month in Viet Nam
+ACTIVE_THIS_MONTH = text(  # the calendar month in Viet Nam
     "SELECT count(*) FROM users WHERE status IN ('active', 'restricted') AND last_active_at >="
     " date_trunc('month', CAST(:now AS timestamptz) AT TIME ZONE 'Asia/Ho_Chi_Minh')"
     " AT TIME ZONE 'Asia/Ho_Chi_Minh'"
@@ -164,7 +164,7 @@ class OtpService:
         now = self._clock.now()
         async with self._db.transaction() as session:
             invite = (await session.execute(_INVITE, {"code": code_hash, "now": now})).scalar()
-            active = (await session.execute(_ACTIVE_THIS_MONTH, {"now": now})).scalar_one()
+            active = (await session.execute(ACTIVE_THIS_MONTH, {"now": now})).scalar_one()
         if invite is None:
             raise AppError(INVITE_INVALID, "invite code is not valid")
         if active >= int(self._config.value("beta.max_active_users")):

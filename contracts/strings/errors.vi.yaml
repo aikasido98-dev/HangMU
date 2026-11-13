@@ -35,3 +35,5 @@ AUTH_PHONE_INVALID: Số điện thoại chưa đúng. Vui lòng nhập số di 
 AUTH_INVITE_INVALID: Mã mời không đúng hoặc đã hết lượt dùng.
 AUTH_BETA_FULL: Bản thử nghiệm đã đủ người. Vui lòng quay lại sau.
 AUTH_OTP_RESEND_TOO_SOON: Vui lòng chờ một chút rồi gửi lại mã.
+AUTH_OTP_INVALID: Mã không đúng hoặc đã hết hạn.
+AUTH_OTP_LOCKED: Bạn đã nhập sai quá nhiều lần. Vui lòng lấy mã mới.

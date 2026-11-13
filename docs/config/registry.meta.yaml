@@ -26,6 +26,7 @@ auth.otp.max_sends_per_day: {type: int}
 auth.otp.max_sends_per_hour: {type: int}
 auth.otp.resend_cooldown_seconds: {type: int}
 auth.otp.ttl_seconds: {type: int}
+auth.recycled_number.inactive_days: {type: int}
 auth.refresh_token.ttl_days: {type: int}
 auth.session.absolute_ttl_days: {type: int}
 auth.session.max_active: {type: int}

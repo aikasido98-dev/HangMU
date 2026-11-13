@@ -350,6 +350,8 @@ components:
         - AUTH_INVITE_INVALID
         - AUTH_BETA_FULL
         - AUTH_OTP_RESEND_TOO_SOON
+        - AUTH_OTP_INVALID
+        - AUTH_OTP_LOCKED
     ClientConfig:
       type: object
       additionalProperties: false
