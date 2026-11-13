@@ -27,7 +27,9 @@ auth.otp.max_sends_per_hour: {type: int}
 auth.otp.resend_cooldown_seconds: {type: int}
 auth.otp.ttl_seconds: {type: int}
 auth.recycled_number.inactive_days: {type: int}
+auth.refresh.grace_seconds: {type: int}
 auth.refresh_token.ttl_days: {type: int}
+auth.revocation.max_propagation_seconds: {type: int}
 auth.session.absolute_ttl_days: {type: int}
 auth.session.max_active: {type: int}
 auth.phone.vn_mobile_prefixes:  # "mới" in 10 §10.12 (ASM-201); added by DEC-060
