@@ -1,0 +1,223 @@
+"""OTP challenges: start and resend (spec 10 HM-AUTH-003…007, §10.3 mục 1, §10.4; DEC-001, DEC-060).
+
+Start never looks the account up, so a number with an account and a number without one get the same
+answer in the same time (HM-AUTH-003, TC-AUTH-002). An invite code is checked on its own (and the
+beta capacity is global); requiring an invite from new accounts happens at verify, once the OTP has
+proved the caller holds the number. Limits (HM-AUTH-005): per number ``auth.otp.max_sends_per_hour``
+and ``auth.otp.max_sends_per_day``, per IP + installation ``ratelimit.auth.per_ip_device_per_hour``,
+all in the ``otp`` class that fails closed without Redis; a new code for the same number needs
+``auth.otp.resend_cooldown_seconds``. A new challenge supersedes the pending ones of the number.
+Codes are kept as HMAC with the pepper, bound to the challenge (HM-AUTH-004, HM-SEC-503).
+"""
+
+from __future__ import annotations
+
+import math
+import secrets
+from dataclasses import dataclass
+from datetime import timedelta
+from http import HTTPStatus
+from uuid import UUID, uuid7
+
+from sqlalchemy import text
+
+from app.core.clock import Clock
+from app.core.config import ConfigService
+from app.core.crypto import KeyMaterial
+from app.core.db import Database
+from app.core.errors import AppError, CoreError, register_error
+from app.core.ratelimit import Bucket, LimitClass, RateLimiter, Rule
+
+from .sms import SentSms, SmsError, SmsSender
+
+PHONE_INVALID = register_error("AUTH_PHONE_INVALID", HTTPStatus.UNPROCESSABLE_CONTENT)
+INVITE_INVALID = register_error("AUTH_INVITE_INVALID", HTTPStatus.UNPROCESSABLE_CONTENT)
+BETA_FULL = register_error("AUTH_BETA_FULL", HTTPStatus.FORBIDDEN)
+RESEND_TOO_SOON = register_error("AUTH_OTP_RESEND_TOO_SOON", HTTPStatus.TOO_MANY_REQUESTS)
+
+# One unaccented GSM-7 segment, no personal data (HM-AUTH-007, 10 §10.10).
+SMS_TEXT = (
+    "Ma xac thuc Hang MU cua ban la {code}. Het han sau {minutes} phut. Khong chia se ma nay."
+)
+PER_HOUR = Rule("auth.otp.max_sends_per_hour", timedelta(hours=1))
+PER_DAY = Rule("auth.otp.max_sends_per_day", timedelta(days=1))
+PER_IP_DEVICE = Rule("ratelimit.auth.per_ip_device_per_hour", timedelta(hours=1))
+
+_LAST_SENT = text(
+    "SELECT max(created_at) FROM otp_challenges WHERE phone_hash = :phone AND purpose = :purpose"
+)
+_SUPERSEDE = text(
+    "UPDATE otp_challenges SET status = 'superseded'"
+    " WHERE phone_hash = :phone AND purpose = :purpose AND status = 'pending'"
+)
+_INSERT = text(
+    "INSERT INTO otp_challenges (id, phone_hash, phone_enc, purpose, code_hmac, invite_id,"
+    " installation_id, ip_hash, expires_at, created_at) VALUES (:id, :phone, :phone_enc,"
+    " :purpose, :code, :invite, :installation, :ip, :expires, :now)"
+)
+_SENT = text(
+    "UPDATE otp_challenges SET sent_via = :via, provider_message_id = :message WHERE id = :id"
+)
+_UNSENT = text("UPDATE otp_challenges SET status = 'expired' WHERE id = :id")
+_CHALLENGE = text(
+    "SELECT id, phone_hash, phone_enc, purpose, invite_id, installation_id, sent_via,"
+    " provider_message_id, status, created_at FROM otp_challenges WHERE id = :id"
+)
+_INVITE = text(
+    "SELECT id FROM beta_invites WHERE code_hash = :code AND used_count < max_uses"
+    " AND (expires_at IS NULL OR expires_at > :now)"
+)
+_ACTIVE_THIS_MONTH = text(  # the calendar month in Viet Nam
+    "SELECT count(*) FROM users WHERE status IN ('active', 'restricted') AND last_active_at >="
+    " date_trunc('month', CAST(:now AS timestamptz) AT TIME ZONE 'Asia/Ho_Chi_Minh')"
+    " AT TIME ZONE 'Asia/Ho_Chi_Minh'"
+)
+
+
+@dataclass(frozen=True, slots=True)
+class OtpRequest:
+    phone_e164: str
+    installation_id: UUID
+    ip: str | None
+    invite_code: str | None = None
+    purpose: str = "login"
+
+
+@dataclass(frozen=True, slots=True)
+class StartedChallenge:
+    challenge_id: UUID
+    resend_after_seconds: int
+
+
+@dataclass(frozen=True, slots=True)
+class AuthDeps:
+    """What the auth services share; ``sms`` and ``limiter`` may be absent in local runs."""
+
+    db: Database
+    keys: KeyMaterial
+    config: ConfigService
+    clock: Clock
+    sms: SmsSender | None = None
+    limiter: RateLimiter | None = None
+
+
+class OtpService:
+    def __init__(self, deps: AuthDeps) -> None:
+        self._db, self._keys, self._sms = deps.db, deps.keys, deps.sms
+        self._limiter, self._config, self._clock = deps.limiter, deps.config, deps.clock
+
+    def phone_hash(self, phone_e164: str) -> str:
+        return self._keys.phone.digest("phone", phone_e164)
+
+    async def start(self, request: OtpRequest) -> StartedChallenge:
+        phone = self.phone_hash(request.phone_e164)
+        await self._cooldown(phone, request.purpose)
+        await self._limit(phone, request)
+        invite = await self._invite(request.invite_code) if request.invite_code else None
+        return await self._issue(request, phone, invite, previous=None)
+
+    async def resend(
+        self, challenge_id: UUID, installation_id: UUID, ip: str | None
+    ) -> StartedChallenge:
+        """New code for a challenge of this installation (the old code stops working)."""
+        async with self._db.transaction() as session:
+            old = (await session.execute(_CHALLENGE, {"id": challenge_id})).one_or_none()
+        if old is None or old.installation_id != installation_id or old.status != "pending":
+            raise AppError(CoreError.NOT_FOUND, "no pending challenge of this installation")
+        phone_e164 = self.phone_of(challenge_id, old.phone_enc)
+        await self._cooldown(old.phone_hash, old.purpose)
+        request = OtpRequest(phone_e164, installation_id, ip, purpose=old.purpose)
+        await self._limit(old.phone_hash, request)
+        previous = SentSms(old.sent_via, old.provider_message_id) if old.sent_via else None
+        return await self._issue(request, old.phone_hash, old.invite_id, previous=previous)
+
+    async def _cooldown(self, phone: str, purpose: str) -> None:
+        cooldown = timedelta(seconds=int(self._config.value("auth.otp.resend_cooldown_seconds")))
+        async with self._db.transaction() as session:
+            last = (
+                await session.execute(_LAST_SENT, {"phone": phone, "purpose": purpose})
+            ).scalar()
+        wait = (last + cooldown - self._clock.now()).total_seconds() if last else 0
+        if wait > 0:
+            raise AppError(
+                RESEND_TOO_SOON,
+                "a new code needs the cooldown",
+                details={"retry_after_seconds": math.ceil(wait)},
+                headers={"Retry-After": str(math.ceil(wait))},
+            )
+
+    async def _limit(self, phone: str, request: OtpRequest) -> None:
+        if self._limiter is None:
+            return
+        device = self._keys.phone.digest("ip_device", f"{request.ip}|{request.installation_id}")
+        await self._limiter.check(
+            LimitClass.OTP,
+            [
+                Bucket(PER_HOUR, f"phone:{phone}"),
+                Bucket(PER_DAY, f"phone:{phone}"),
+                Bucket(PER_IP_DEVICE, f"otp-send:{device}"),
+            ],
+        )
+
+    async def _invite(self, code: str) -> UUID:
+        code_hash = self._keys.phone.digest("invite", code.strip().upper())
+        now = self._clock.now()
+        async with self._db.transaction() as session:
+            invite = (await session.execute(_INVITE, {"code": code_hash, "now": now})).scalar()
+            active = (await session.execute(_ACTIVE_THIS_MONTH, {"now": now})).scalar_one()
+        if invite is None:
+            raise AppError(INVITE_INVALID, "invite code is not valid")
+        if active >= int(self._config.value("beta.max_active_users")):
+            raise AppError(BETA_FULL, "closed beta is full")
+        return UUID(str(invite))
+
+    async def _issue(
+        self, request: OtpRequest, phone: str, invite: UUID | None, previous: SentSms | None
+    ) -> StartedChallenge:
+        if self._sms is None:
+            raise AppError(CoreError.UPSTREAM_UNAVAILABLE, "no SMS provider configured")
+        length = int(self._config.value("auth.otp.length"))
+        ttl = int(self._config.value("auth.otp.ttl_seconds"))
+        code = f"{secrets.randbelow(10**length):0{length}d}"
+        challenge_id, now = uuid7(), self._clock.now()
+        async with self._db.transaction() as session:
+            await session.execute(_SUPERSEDE, {"phone": phone, "purpose": request.purpose})
+            await session.execute(
+                _INSERT,
+                {
+                    "id": challenge_id,
+                    "phone": phone,
+                    "phone_enc": self._keys.fields.encrypt(
+                        request.phone_e164, context=f"otp_challenges.phone:{challenge_id}"
+                    ),
+                    "purpose": request.purpose,
+                    "code": self.code_hmac(challenge_id, code),
+                    "invite": invite,
+                    "installation": request.installation_id,
+                    "ip": self._keys.phone.digest("ip", request.ip) if request.ip else None,
+                    "expires": now + timedelta(seconds=ttl),
+                    "now": now,
+                },
+            )
+        text_ = SMS_TEXT.format(code=code, minutes=ttl // 60)
+        try:
+            sent = await self._sms.send(
+                request.phone_e164, text_, str(challenge_id), previous=previous
+            )
+        except SmsError:
+            async with self._db.transaction() as session:
+                await session.execute(_UNSENT, {"id": challenge_id})
+            raise AppError(CoreError.UPSTREAM_UNAVAILABLE, "SMS could not be sent") from None
+        async with self._db.transaction() as session:
+            await session.execute(
+                _SENT, {"id": challenge_id, "via": sent.provider, "message": sent.message_id}
+            )
+        cooldown = int(self._config.value("auth.otp.resend_cooldown_seconds"))
+        return StartedChallenge(challenge_id, cooldown)
+
+    def phone_of(self, challenge_id: UUID, phone_enc: str) -> str:
+        """The number of a challenge (kept encrypted for its 24 hours, ASM-392)."""
+        return self._keys.fields.decrypt(phone_enc, context=f"otp_challenges.phone:{challenge_id}")
+
+    def code_hmac(self, challenge_id: UUID, code: str) -> str:
+        return self._keys.otp.digest("otp", f"{challenge_id}:{code}")
