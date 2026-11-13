@@ -44,6 +44,7 @@ from .core.telemetry import (
 from .modules.auth.api import router as auth_router
 from .modules.auth.guard import Guard
 from .modules.auth.login import LoginService
+from .modules.auth.onboarding import OnboardingService
 from .modules.auth.otp import AuthDeps, OtpService
 from .modules.auth.refresh import RefreshService
 from .modules.auth.sessions import SessionService
@@ -81,7 +82,7 @@ def _redis(settings: Settings) -> Redis | None:
 def _attach_commands(app: FastAPI, database: Database | None, http: httpx2.AsyncClient) -> None:
     """Services that write: they need the database (spec 03 §3.2.2, 10_AUTH)."""
     app.state.otp = app.state.login = app.state.guard = app.state.idempotency = None
-    app.state.identify = app.state.refresh = app.state.sessions = None
+    app.state.identify = app.state.refresh = app.state.sessions = app.state.onboarding = None
     if database is None:
         return
     settings, registry, config = app.state.settings, app.state.registry, app.state.config
@@ -106,6 +107,7 @@ def _attach_commands(app: FastAPI, database: Database | None, http: httpx2.Async
     app.state.identify = app.state.guard.identify
     app.state.refresh = RefreshService(deps, tokens, app.state.guard)
     app.state.sessions = SessionService(deps)
+    app.state.onboarding = OnboardingService(deps)
 
 
 def create_app(settings: Settings | None = None, *, redis: Redis | None = None) -> FastAPI:

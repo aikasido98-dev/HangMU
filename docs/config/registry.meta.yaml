@@ -46,6 +46,9 @@ feature.release_toggle.max_age_days: {type: int}
 migration.lock_timeout_seconds: {type: int, parse: leading}
 outbox.max_attempts: {type: int, parse: leading}
 outbox.retention_days: {type: int, parse: leading}
+minr.age.adult_years: {type: int}
+minr.age.self_registration_min_years: {type: int}
+minr.age.teen_min_years: {type: int}
 qa.test_hooks.allowed_envs: {type: "list[str]"}
 
 # Rate limits of spec 03 §3.2.3 (values checked against the chapter table, DEC-059)

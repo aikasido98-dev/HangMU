@@ -225,6 +225,49 @@ paths:
           $ref: '#/components/responses/RateLimited'
         default:
           $ref: '#/components/responses/Error'
+  /me/onboarding/identity:
+    post:
+      operationId: setMyIdentity
+      tags: [auth]
+      summary: Họ tên và ngày sinh (AUTH-08)
+      description: >-
+        Một lần cho mỗi tài khoản; lưu mã hóa, không hiển thị với ai khác. Server tính nhóm tuổi theo
+        giờ Việt Nam (22.2). Dưới 16 tuổi `next_step = guardian` (luồng 22.3), tài khoản vẫn chờ.
+      x-requirements: [HM-AUTH-009, HM-AUTH-010, HM-AUTH-501, HM-AUTH-502, HM-AUTH-503]
+      x-nfr-class: c2
+      x-rate-limit-class: auth
+      security: [{userBearer: []}]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [full_name, birth_date]
+              properties:
+                full_name: {type: string, minLength: 1, maxLength: 100}
+                birth_date: {type: string, format: date}
+      responses:
+        '200':
+          description: Bước kế tiếp của onboarding
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [next_step]
+                properties:
+                  next_step: {type: string, enum: [guardian, consents]}
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
   /config:
     get:
       operationId: getConfig

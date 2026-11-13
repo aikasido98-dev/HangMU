@@ -282,8 +282,8 @@ async def enforce_rate_limit(request: Request) -> None:
     """
     limiter: RateLimiter | None = request.app.state.rate_limiter
     identify = getattr(request.app.state, "identify", None)
-    if limiter is not None and identify is not None:
-        await identify(request)  # counts signed-in callers per user (spec 03 §3.2.3)
+    if identify is not None:  # per-user counts (03 §3.2.3) and idempotency scopes (P-F F.4)
+        await identify(request)
     route = request.scope.get("route")
     declared = (getattr(route, "openapi_extra", None) or {}).get(EXTENSION)
     if limiter is None or declared is None or LimitClass(declared) not in CALLER_RULES:

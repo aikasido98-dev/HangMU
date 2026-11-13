@@ -8,6 +8,7 @@ Verify is naturally idempotent (a used code is refused) and counted in the ``aut
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -22,6 +23,7 @@ from app.core.ratelimit import Bucket, LimitClass, RateLimiter, caller_subject, 
 
 from .guard import Caller, Guard, scoped
 from .login import PER_IP_DEVICE, LoginService, VerifyRequest
+from .onboarding import OnboardingService
 from .otp import PHONE_INVALID, OtpRequest, OtpService
 from .phone import normalize_vn_mobile
 from .refresh import RefreshService
@@ -254,3 +256,34 @@ async def end_session(request: Request, caller: Member, session_id: UUID) -> Res
         await sessions.revoke(session, [session_id], reason)
     await request.app.state.guard.forget([session_id])
     return Response(status_code=204)
+
+
+class IdentityIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    full_name: str = Field(min_length=1, max_length=100)  # kept as typed (10.3 mục 9)
+    birth_date: date
+
+
+@router.post("/me/onboarding/identity", openapi_extra=limit_class_of(LimitClass.AUTH))
+async def onboarding_identity(
+    body: IdentityIn,
+    request: Request,
+    caller: Annotated[Caller, Depends(scoped("pending"))],
+    store: Store,
+    ident: Key,
+) -> JSONResponse:
+    """AUTH-08 (HM-AUTH-501–503): once per account; under 16 the next step is the guardian."""
+    if not body.full_name.strip():
+        raise AppError(
+            CoreError.VALIDATION_FAILED,
+            "full name is blank",
+            details={"fields": [{"field": "full_name", "code": "REQUIRED"}]},
+        )
+    service: OnboardingService = request.app.state.onboarding
+
+    async def work(_: AsyncSession) -> dict[str, object]:
+        done = await service.identity(caller.user_id, body.full_name, body.birth_date)
+        return {"next_step": done.next_step}
+
+    return await store.execute(ident, 200, work)
