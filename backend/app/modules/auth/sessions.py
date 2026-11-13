@@ -14,6 +14,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from typing import Any
 from uuid import UUID, uuid7
 
 from sqlalchemy import text
@@ -44,6 +45,11 @@ _LOGIN_EVENT = text(
 _OVER_LIMIT = text(
     "SELECT id FROM sessions WHERE user_id = :user AND revoked_at IS NULL"
     " ORDER BY last_seen_at DESC, id DESC OFFSET :keep FOR UPDATE"
+)
+_ACTIVE_OF = text(
+    "SELECT id, platform, device_model, app_version, created_at, last_seen_at FROM sessions"
+    " WHERE user_id = :user AND revoked_at IS NULL AND absolute_expires_at > :now"
+    " ORDER BY last_seen_at DESC, id DESC"
 )
 _REVOKE = text(
     "UPDATE sessions SET revoked_at = :now, revoke_reason = :reason"
@@ -125,6 +131,11 @@ class SessionService:
             NewEvent("session.created", "session", session_id, payload, f"session:{session_id}"),
         )
         return IssuedSession(session_id, token, expires, not seen)
+
+    async def active(self, session: AsyncSession, user_id: UUID) -> list[Any]:
+        """Active sessions of a user, most recently used first (AUTH-11)."""
+        params = {"user": user_id, "now": self._clock.now()}
+        return list((await session.execute(_ACTIVE_OF, params)).all())
 
     async def revoke(self, session: AsyncSession, session_ids: Sequence[UUID], reason: str) -> int:
         """Revoke active sessions; already revoked ones are left as they are."""

@@ -161,6 +161,70 @@ paths:
           $ref: '#/components/responses/RateLimited'
         default:
           $ref: '#/components/responses/Error'
+  /me/sessions:
+    get:
+      operationId: listMySessions
+      tags: [auth]
+      summary: Phiên đang hoạt động của tôi (AUTH-11)
+      x-requirements: [HM-AUTH-012]
+      x-nfr-class: c1
+      x-rate-limit-class: soc
+      security: [{userBearer: []}]
+      responses:
+        '200':
+          description: Phiên dùng gần nhất trước; `current` là thiết bị đang gọi
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionList'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: endMySessions
+      tags: [auth]
+      summary: Đăng xuất các thiết bị khác hoặc tất cả (AC-AUTH-03)
+      x-requirements: [HM-AUTH-012]
+      x-nfr-class: c2
+      x-rate-limit-class: soc
+      security: [{userBearer: []}]
+      parameters:
+        - name: scope
+          in: query
+          required: true
+          schema: {type: string, enum: [others, all]}
+      responses:
+        '204':
+          description: Các phiên đã thu hồi; token của chúng hết hiệu lực trong tối đa 60 giây
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
+  /me/sessions/{session_id}:
+    delete:
+      operationId: endMySession
+      tags: [auth]
+      summary: Đăng xuất một phiên của tôi
+      x-requirements: [HM-AUTH-012]
+      x-nfr-class: c2
+      x-rate-limit-class: soc
+      security: [{userBearer: []}]
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '204':
+          description: Phiên đã thu hồi
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
   /config:
     get:
       operationId: getConfig
@@ -378,6 +442,25 @@ components:
             status:
               type: string
               enum: [pending_verification, active, restricted, suspended]
+    SessionList:
+      type: object
+      additionalProperties: false
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, platform, app_version, created_at, last_seen_at, current]
+            properties:
+              id: {type: string, format: uuid}
+              platform: {type: string, enum: [ios, android]}
+              device_model: {type: [string, 'null']}
+              app_version: {type: string}
+              created_at: {type: string, format: date-time}
+              last_seen_at: {type: string, format: date-time}
+              current: {type: boolean}
     RefreshRequest:
       type: object
       additionalProperties: false

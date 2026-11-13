@@ -50,13 +50,21 @@ async def api(fresh_database: str) -> AsyncIterator[SimpleNamespace]:
             text("INSERT INTO users (id, status, created_at) VALUES (:i, 'active', :t)"),
             {"i": user, "t": T0},
         )
-        login = Login(user, "user", uuid4(), Device("android", "1.0.0"), None)
-        issued = await app.state.sessions.create(session, login)
+        logins = [Login(user, "user", uuid4(), Device("android", "1.0.0"), None) for _ in range(3)]
+        others = [await app.state.sessions.create(session, login) for login in logins[1:]]
+        issued = await app.state.sessions.create(session, logins[0])
     access = tokens.issue(user, issued.session_id, "user", "18_plus")[0]
+    other_access = tokens.issue(user, others[0].session_id, "user", "18_plus")[0]
     transport = httpx2.ASGITransport(app=app)
     async with httpx2.AsyncClient(transport=transport, base_url="http://api") as client:
         yield SimpleNamespace(
-            client=client, clock=clock, refresh=issued.refresh_token, access=access
+            client=client,
+            clock=clock,
+            refresh=issued.refresh_token,
+            access=access,
+            other_access=other_access,
+            sid=issued.session_id,
+            other_sid=others[0].session_id,
         )
     await db.dispose()
 
@@ -81,3 +89,37 @@ async def test_logout_ends_the_session_for_every_token_of_it(api: SimpleNamespac
     assert (again.status_code, again.json()["error"]["code"]) == (401, "AUTH_SESSION_REVOKED")
     stale = await api.client.post("/api/v1/auth/refresh", json={"refresh_token": api.refresh})
     assert stale.json()["error"]["code"] == "AUTH_SESSION_REVOKED"
+
+
+def bearer(token: str) -> dict[str, str]:
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.mark.anyio
+async def test_ac_auth_03_end_the_other_sessions_then_all(api: SimpleNamespace) -> None:
+    listed = (await api.client.get("/api/v1/me/sessions", headers=bearer(api.access))).json()
+    assert len(listed["data"]) == 3
+    assert [s["current"] for s in listed["data"]].count(True) == 1
+    ended = await api.client.delete(
+        "/api/v1/me/sessions", params={"scope": "others"}, headers=bearer(api.access)
+    )
+    assert ended.status_code == 204
+    other = await api.client.get("/api/v1/me/sessions", headers=bearer(api.other_access))
+    assert other.json()["error"]["code"] == "AUTH_SESSION_REVOKED"
+    mine = await api.client.get("/api/v1/me/sessions", headers=bearer(api.access))
+    assert [s["id"] for s in mine.json()["data"]] == [str(api.sid)]
+    await api.client.delete(
+        "/api/v1/me/sessions", params={"scope": "all"}, headers=bearer(api.access)
+    )
+    gone = await api.client.get("/api/v1/me/sessions", headers=bearer(api.access))
+    assert gone.json()["error"]["code"] == "AUTH_SESSION_REVOKED"
+
+
+@pytest.mark.anyio
+async def test_a_session_of_someone_else_looks_like_no_session(api: SimpleNamespace) -> None:
+    missing = await api.client.delete(f"/api/v1/me/sessions/{uuid4()}", headers=bearer(api.access))
+    assert (missing.status_code, missing.json()["error"]["code"]) == (404, "NOT_FOUND")
+    one = await api.client.delete(
+        f"/api/v1/me/sessions/{api.other_sid}", headers=bearer(api.access)
+    )
+    assert one.status_code == 204

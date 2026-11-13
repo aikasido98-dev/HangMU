@@ -1,4 +1,4 @@
-"""REST endpoints of spec 10 §10.6: OTP start, resend and verify; refresh; logout.
+"""REST endpoints of spec 10 §10.6: OTP start, resend and verify; refresh; logout; sessions.
 
 Start and resend are anonymous commands with an Idempotency-Key scoped to ``X-Installation-Id``
 (ASM-390); the body's ``installation_id`` must match it. Limits and invite checks live in OtpService
@@ -11,7 +11,7 @@ from __future__ import annotations
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, Depends, Query, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -198,4 +198,59 @@ async def logout(
         await sessions.revoke(session, [caller.session_id], "logout")
         await sessions.log(session, caller.user_id, caller.session_id, "logout", _ip(request))
     await guard.forget([caller.session_id])
+    return Response(status_code=204)
+
+
+Member = Annotated[Caller, Depends(scoped("user"))]
+
+
+@router.get("/me/sessions", openapi_extra=limit_class_of(LimitClass.SOC))
+async def my_sessions(request: Request, caller: Member) -> dict[str, object]:
+    sessions: SessionService = request.app.state.sessions
+    async with request.app.state.database.transaction() as session:
+        rows = await sessions.active(session, caller.user_id)
+    return {
+        "data": [
+            {
+                "id": str(row.id),
+                "platform": row.platform,
+                "device_model": row.device_model,
+                "app_version": row.app_version,
+                "created_at": row.created_at,
+                "last_seen_at": row.last_seen_at,
+                "current": row.id == caller.session_id,
+            }
+            for row in rows
+        ]
+    }
+
+
+@router.delete("/me/sessions", status_code=204, openapi_extra=limit_class_of(LimitClass.SOC))
+async def end_sessions(
+    request: Request, caller: Member, scope: Annotated[Literal["others", "all"], Query()]
+) -> Response:
+    """AC-AUTH-03: end the other sessions, or every session including this one."""
+    sessions: SessionService = request.app.state.sessions
+    async with request.app.state.database.transaction() as session:
+        ids = [row.id for row in await sessions.active(session, caller.user_id)]
+        if scope == "others":
+            ids = [sid for sid in ids if sid != caller.session_id]
+        reason = "logout_others" if scope == "others" else "logout_all"
+        await sessions.revoke(session, ids, reason)
+    await request.app.state.guard.forget(ids)
+    return Response(status_code=204)
+
+
+@router.delete(
+    "/me/sessions/{session_id}", status_code=204, openapi_extra=limit_class_of(LimitClass.SOC)
+)
+async def end_session(request: Request, caller: Member, session_id: UUID) -> Response:
+    sessions: SessionService = request.app.state.sessions
+    async with request.app.state.database.transaction() as session:
+        mine = {row.id for row in await sessions.active(session, caller.user_id)}
+        if session_id not in mine:  # other people's sessions look like no session at all
+            raise AppError(CoreError.NOT_FOUND, "no such session")
+        reason = "logout" if session_id == caller.session_id else "logout_others"
+        await sessions.revoke(session, [session_id], reason)
+    await request.app.state.guard.forget([session_id])
     return Response(status_code=204)
