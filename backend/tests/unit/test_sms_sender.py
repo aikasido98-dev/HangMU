@@ -7,7 +7,14 @@ from typing import Any
 import httpx2
 import pytest
 
-from app.modules.auth.sms import SentSms, SinkSmsProvider, SmsError, SmsSender
+from app.core.settings import Settings
+from app.modules.auth.sms import (
+    SentSms,
+    SinkSmsProvider,
+    SmsError,
+    SmsSender,
+    sms_sender_for,
+)
 from hangmu_test_sinks.app import create_app as create_sink
 
 PHONE = "+84900000001"  # fictional; messages only ever reach the sink
@@ -110,3 +117,17 @@ def test_every_hand_over_is_counted(metric_points: Callable[[str], list[Any]]) -
 
     run(scenario)
     assert (count("accepted"), count("error")) == (before[0] + 1, before[1] + 1)
+
+
+def test_the_sink_is_a_test_hook_never_used_in_production() -> None:
+    hooks = ["local", "ci", "staging"]  # qa.test_hooks.allowed_envs
+    client = httpx2.AsyncClient()
+    assert sms_sender_for(Settings(app_env="local"), hooks, client) is None  # no SMS configured
+    sink = {"sms_provider": "sink", "sms_sink_url": "http://localhost:8025"}
+    assert isinstance(sms_sender_for(Settings(app_env="staging", **sink), hooks, client), SmsSender)
+    with pytest.raises(RuntimeError, match="test hook"):
+        sms_sender_for(Settings(app_env="production", **sink), hooks, client)
+    with pytest.raises(RuntimeError, match="SMS_PROVIDER is required"):
+        sms_sender_for(Settings(app_env="production"), hooks, client)
+    with pytest.raises(RuntimeError, match="SMS_SINK_URL"):
+        sms_sender_for(Settings(app_env="ci", sms_provider="sink"), hooks, client)

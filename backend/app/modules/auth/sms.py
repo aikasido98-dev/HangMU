@@ -9,11 +9,14 @@ the text.
 from __future__ import annotations
 
 import logging
+from collections.abc import Collection
 from dataclasses import dataclass
 from typing import Protocol
 
 import httpx2
 from opentelemetry import metrics
+
+from app.core.settings import Settings
 
 _log = logging.getLogger("hangmu.auth.sms")
 _SENT = metrics.get_meter("hangmu.auth").create_counter(
@@ -110,3 +113,21 @@ class SinkSmsProvider:
             return await self._client.request(method, url, json=body)
         except httpx2.HTTPError as exc:
             raise SmsError(f"{self.name}: {type(exc).__name__}") from None
+
+
+def sms_sender_for(
+    settings: Settings, test_hook_envs: Collection[str], client: httpx2.AsyncClient
+) -> SmsSender | None:
+    """The configured aggregators; ``None`` in local and ci without SMS_PROVIDER."""
+    if settings.sms_provider is None:
+        if settings.app_env in ("local", "ci"):
+            return None
+        raise RuntimeError("SMS_PROVIDER is required outside local and ci")
+    if settings.app_env not in test_hook_envs:  # spec 30 §30.3: test hooks never in production
+        raise RuntimeError(f"the SMS sink is a test hook and cannot run in {settings.app_env}")
+    if not settings.sms_sink_url:
+        raise RuntimeError("SMS_SINK_URL is required with SMS_PROVIDER=sink")
+    url = settings.sms_sink_url
+    return SmsSender(
+        SinkSmsProvider("primary", url, client), SinkSmsProvider("backup", url, client)
+    )

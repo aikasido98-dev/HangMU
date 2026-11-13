@@ -41,6 +41,9 @@ class Settings(BaseSettings):
     phone_hmac_key: SecretStr | None = None
     # HMAC pepper of OTP codes (≥ 32 chars, P-L §L.4)
     otp_hash_pepper: SecretStr | None = None
+    # SMS aggregators (P-L §L.4): "sink" is the test hook of spec 30 §30.3 at SMS_SINK_URL
+    sms_provider: Literal["sink"] | None = None
+    sms_sink_url: str | None = None
     # ES256 private key (PEM, P-256) and its kid for access tokens (P-L §L.4)
     auth_signing_key_file: Path | None = None
     auth_signing_key_id: str | None = None
