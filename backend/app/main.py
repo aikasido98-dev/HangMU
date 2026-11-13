@@ -16,7 +16,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import timedelta
 
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI
 from redis.asyncio import Redis
 from redis.asyncio.retry import Retry
 from redis.backoff import NoBackoff
@@ -66,6 +66,23 @@ def _redis(settings: Settings) -> Redis | None:
         _log.warning("REDIS_URL is not set: rate limits are off (local and ci only)")
         return None
     raise RuntimeError("REDIS_URL is required outside local and ci")
+
+
+def _attach_commands(app: FastAPI, database: Database | None) -> None:
+    """Services that write: they need the database (spec 03 §3.2.2)."""
+    app.state.idempotency = None
+    if database is None:
+        return
+    registry = app.state.registry
+    observe_database(database)
+    app.state.idempotency = IdempotencyStore(
+        database,
+        SystemClock(),
+        ttl=timedelta(hours=registry.value("api.idempotency.ttl_hours")),
+        in_progress_timeout=timedelta(
+            seconds=registry.value("api.idempotency.in_progress_timeout_seconds")
+        ),
+    )
 
 
 def create_app(settings: Settings | None = None, *, redis: Redis | None = None) -> FastAPI:
@@ -119,16 +136,7 @@ def create_app(settings: Settings | None = None, *, redis: Redis | None = None) 
     app.state.rate_limiter = (
         RateLimiter(redis, config, SystemClock()) if redis is not None else None
     )
-    if database is not None:
-        observe_database(database)
-        app.state.idempotency = IdempotencyStore(
-            database,
-            SystemClock(),
-            ttl=timedelta(hours=registry.value("api.idempotency.ttl_hours")),
-            in_progress_timeout=timedelta(
-                seconds=registry.value("api.idempotency.in_progress_timeout_seconds")
-            ),
-        )
+    _attach_commands(app, database)
     install_error_handlers(app)
     app.include_router(config_router)
     app.add_middleware(RateLimitHeadersMiddleware)
@@ -148,9 +156,3 @@ def create_app(settings: Settings | None = None, *, redis: Redis | None = None) 
         return {"status": "ready"}
 
     return app
-
-
-def idempotency_store(request: Request) -> IdempotencyStore:
-    """Dependency for command handlers (spec 03 §3.2.2)."""
-    store: IdempotencyStore = request.app.state.idempotency
-    return store

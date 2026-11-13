@@ -197,3 +197,11 @@ class IdempotencyStore:
                 _RELEASE,
                 {**self._params(ident), "claimed": claimed},
             )
+
+
+def store_of(request: Request) -> IdempotencyStore:
+    """Dependency for command handlers (spec 03 §3.2.2); needs the database."""
+    store: IdempotencyStore | None = getattr(request.app.state, "idempotency", None)
+    if store is None:
+        raise AppError(CoreError.SERVICE_UNAVAILABLE, "commands need a database")
+    return store
