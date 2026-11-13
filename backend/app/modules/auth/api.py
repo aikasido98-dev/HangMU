@@ -1,4 +1,4 @@
-"""REST endpoints of spec 10 §10.6: OTP start, resend and verify.
+"""REST endpoints of spec 10 §10.6: OTP start, resend and verify; refresh; logout.
 
 Start and resend are anonymous commands with an Idempotency-Key scoped to ``X-Installation-Id``
 (ASM-390); the body's ``installation_id`` must match it. Limits and invite checks live in OtpService
@@ -11,19 +11,21 @@ from __future__ import annotations
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import AppError, CoreError
 from app.core.idempotency import IdempotencyKey, IdempotencyStore, idempotency_key, store_of
-from app.core.ratelimit import LimitClass, limit_class_of
+from app.core.ratelimit import Bucket, LimitClass, RateLimiter, caller_subject, limit_class_of
 
-from .login import LoginService, VerifyRequest
+from .guard import Caller, Guard, scoped
+from .login import PER_IP_DEVICE, LoginService, VerifyRequest
 from .otp import PHONE_INVALID, OtpRequest, OtpService
 from .phone import normalize_vn_mobile
-from .sessions import Device
+from .refresh import RefreshService
+from .sessions import Device, SessionService
 
 router = APIRouter(prefix="/api/v1")
 
@@ -59,6 +61,19 @@ class OtpVerifyIn(BaseModel):
     code: str = Field(pattern=r"^[0-9]{4,8}$")
     installation_id: UUID
     device: DeviceIn
+
+
+class RefreshIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    refresh_token: str = Field(min_length=20, max_length=128)
+
+
+def refresh_service(request: Request) -> RefreshService:
+    service: RefreshService | None = request.app.state.refresh
+    if service is None:
+        raise AppError(CoreError.SERVICE_UNAVAILABLE, "accounts need a database")
+    return service
 
 
 def login_service(request: Request) -> LoginService:
@@ -154,3 +169,33 @@ async def verify_otp(
         "user": {"id": str(done.user_id), "status": done.status},
     }
     return JSONResponse(payload, headers={"Cache-Control": "no-store"})
+
+
+@router.post("/auth/refresh", openapi_extra=limit_class_of(LimitClass.AUTH))
+async def refresh(
+    body: RefreshIn,
+    request: Request,
+    service: Annotated[RefreshService, Depends(refresh_service)],
+) -> JSONResponse:
+    limiter: RateLimiter | None = request.app.state.rate_limiter
+    if limiter is not None:  # auth class: per IP + installation, fails closed without Redis
+        bucket = Bucket(PER_IP_DEVICE, f"refresh:{caller_subject(request)}")
+        await limiter.check(LimitClass.AUTH, [bucket])
+    pair = await service.refresh(body.refresh_token, _ip(request))
+    return JSONResponse(pair.as_json(), headers={"Cache-Control": "no-store"})
+
+
+@router.post("/auth/logout", status_code=204, openapi_extra=limit_class_of(LimitClass.AUTH))
+async def logout(
+    request: Request,
+    caller: Annotated[
+        Caller, Depends(scoped("user", "pending", "limited.suspended", "limited.deletion"))
+    ],
+) -> Response:
+    sessions: SessionService = request.app.state.sessions
+    guard: Guard = request.app.state.guard
+    async with request.app.state.database.transaction() as session:
+        await sessions.revoke(session, [caller.session_id], "logout")
+        await sessions.log(session, caller.user_id, caller.session_id, "logout", _ip(request))
+    await guard.forget([caller.session_id])
+    return Response(status_code=204)

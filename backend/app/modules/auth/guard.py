@@ -47,15 +47,28 @@ class Guard:
     def __init__(self, deps: AuthDeps, tokens: TokenSigner, redis: Redis | None) -> None:
         self._deps, self._tokens, self._redis = deps, tokens, redis
 
+    async def identify(self, request: Request) -> None:
+        """Before the rate limit: name the user of a valid token; never fails the request."""
+        with contextlib.suppress(AppError):
+            request.state.user_id = self._claims(request).user_id
+
     async def caller(self, request: Request) -> Caller:
-        scheme, _, token = request.headers.get("authorization", "").partition(" ")
-        if scheme.lower() != "bearer" or not token:
-            raise AppError(CoreError.AUTH_REQUIRED, "bearer token required")
-        claims = self._tokens.verify(token.strip())
+        claims = self._claims(request)
         if not await self._session_active(claims):
             raise AppError(CoreError.AUTH_SESSION_REVOKED, "session is no longer active")
         request.state.user_id = claims.user_id
         return Caller(claims)
+
+    def _claims(self, request: Request) -> AccessClaims:
+        cached: AccessClaims | None = getattr(request.state, "access_claims", None)
+        if cached is not None:
+            return cached
+        scheme, _, token = request.headers.get("authorization", "").partition(" ")
+        if scheme.lower() != "bearer" or not token:
+            raise AppError(CoreError.AUTH_REQUIRED, "bearer token required")
+        claims = self._tokens.verify(token.strip())
+        request.state.access_claims = claims
+        return claims
 
     async def _session_active(self, claims: AccessClaims) -> bool:
         key = f"sess:{claims.session_id}"

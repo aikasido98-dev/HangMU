@@ -110,6 +110,57 @@ paths:
           $ref: '#/components/responses/RateLimited'
         default:
           $ref: '#/components/responses/Error'
+  /auth/refresh:
+    post:
+      operationId: refreshSession
+      tags: [auth]
+      summary: Đổi refresh token lấy cặp token mới
+      description: >-
+        Mỗi refresh token dùng một lần. Hai request cùng token trong `auth.refresh.grace_seconds`
+        nhận cùng một cặp mới; dùng lại sau đó thì mọi phiên của người dùng bị thu hồi và trả
+        `AUTH_REFRESH_REUSED` (AC-AUTH-12). Scope của token mới theo trạng thái tài khoản hiện tại.
+      x-requirements: [HM-AUTH-011]
+      x-nfr-class: c3
+      x-rate-limit-class: auth
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+      responses:
+        '200':
+          description: Cặp token mới; không được cache
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+            Cache-Control:
+              schema: {type: string, enum: [no-store]}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPair'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Đăng xuất phiên hiện tại
+      x-requirements: [HM-AUTH-012]
+      x-nfr-class: c2
+      x-rate-limit-class: auth
+      security: [{userBearer: []}]
+      responses:
+        '204':
+          description: Phiên đã thu hồi; mọi token của phiên hết hiệu lực
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
   /config:
     get:
       operationId: getConfig
@@ -327,6 +378,20 @@ components:
             status:
               type: string
               enum: [pending_verification, active, restricted, suspended]
+    RefreshRequest:
+      type: object
+      additionalProperties: false
+      required: [refresh_token]
+      properties:
+        refresh_token: {type: string, minLength: 20, maxLength: 128}
+    TokenPair:
+      type: object
+      additionalProperties: false
+      required: [access_token, refresh_token, expires_in]
+      properties:
+        access_token: {type: string}
+        refresh_token: {type: string}
+        expires_in: {type: integer}
     OtpResend:
       type: object
       additionalProperties: false
