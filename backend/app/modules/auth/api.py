@@ -1,13 +1,14 @@
-"""REST endpoints of spec 10 §10.6: OTP start and resend.
+"""REST endpoints of spec 10 §10.6: OTP start, resend and verify.
 
-Both are anonymous commands with an Idempotency-Key scoped to ``X-Installation-Id`` (ASM-390); the
-body's ``installation_id`` must match it. Limits and invite checks live in OtpService (rate-limit
-class ``otp``); the reply never says whether the number has an account (HM-AUTH-003).
+Start and resend are anonymous commands with an Idempotency-Key scoped to ``X-Installation-Id``
+(ASM-390); the body's ``installation_id`` must match it. Limits and invite checks live in OtpService
+(rate-limit class ``otp``); the reply never says whether the number has an account (HM-AUTH-003).
+Verify is naturally idempotent (a used code is refused) and counted in the ``auth`` class.
 """
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request
@@ -19,8 +20,10 @@ from app.core.errors import AppError, CoreError
 from app.core.idempotency import IdempotencyKey, IdempotencyStore, idempotency_key, store_of
 from app.core.ratelimit import LimitClass, limit_class_of
 
+from .login import LoginService, VerifyRequest
 from .otp import PHONE_INVALID, OtpRequest, OtpService
 from .phone import normalize_vn_mobile
+from .sessions import Device
 
 router = APIRouter(prefix="/api/v1")
 
@@ -38,6 +41,31 @@ class OtpResendIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     challenge_id: UUID
+
+
+class DeviceIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    platform: Literal["ios", "android"]
+    model: str | None = Field(default=None, max_length=64)
+    os_version: str | None = Field(default=None, max_length=32)
+    app_version: str = Field(min_length=1, max_length=32)
+
+
+class OtpVerifyIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    challenge_id: UUID
+    code: str = Field(pattern=r"^[0-9]{4,8}$")
+    installation_id: UUID
+    device: DeviceIn
+
+
+def login_service(request: Request) -> LoginService:
+    service: LoginService | None = request.app.state.login
+    if service is None:
+        raise AppError(CoreError.SERVICE_UNAVAILABLE, "accounts need a database")
+    return service
 
 
 def otp_service(request: Request) -> OtpService:
@@ -106,3 +134,23 @@ async def resend_otp(
         }
 
     return await store.execute(ident, 201, work)
+
+
+@router.post("/auth/otp/verify", openapi_extra=limit_class_of(LimitClass.AUTH))
+async def verify_otp(
+    body: OtpVerifyIn, request: Request, login: Annotated[LoginService, Depends(login_service)]
+) -> JSONResponse:
+    """Naturally idempotent: a used code is refused, so a retry never opens a second session."""
+    device = Device(
+        body.device.platform, body.device.app_version, body.device.model, body.device.os_version
+    )
+    verify = VerifyRequest(body.challenge_id, body.code, body.installation_id, device, _ip(request))
+    done = await login.verify(verify)
+    payload = {
+        "access_token": done.access_token,
+        "refresh_token": done.refresh_token,
+        "expires_in": done.expires_in,
+        "next_step": done.next_step,
+        "user": {"id": str(done.user_id), "status": done.status},
+    }
+    return JSONResponse(payload, headers={"Cache-Control": "no-store"})

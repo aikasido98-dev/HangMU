@@ -74,6 +74,42 @@ paths:
           $ref: '#/components/responses/RateLimited'
         default:
           $ref: '#/components/responses/Error'
+  /auth/otp/verify:
+    post:
+      operationId: verifyOtp
+      tags: [auth]
+      summary: Xác minh OTP, tạo hoặc tìm tài khoản, mở phiên
+      description: >-
+        Mã sai trả `AUTH_OTP_INVALID` kèm `details.attempts_left`; sai `auth.otp.max_attempts` lần
+        thì `AUTH_OTP_LOCKED`. Mã hết hạn, đã dùng hoặc đã bị thay đều là `AUTH_OTP_INVALID`
+        (AC-AUTH-02). Số mới trong closed beta cần mã mời của challenge (HM-AUTH-508). Idempotent
+        tự nhiên: mã đã dùng bị từ chối nên gửi lại không mở phiên thứ hai.
+      x-requirements: [HM-AUTH-001, HM-AUTH-004, HM-AUTH-005, HM-AUTH-009, HM-AUTH-011, HM-AUTH-016, HM-AUTH-204, HM-AUTH-508]
+      x-nfr-class: c3
+      x-rate-limit-class: auth
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpVerify'
+      responses:
+        '200':
+          description: Đã đăng nhập; token không được cache
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+            Cache-Control:
+              schema: {type: string, enum: [no-store]}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoggedIn'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
   /config:
     get:
       operationId: getConfig
@@ -256,6 +292,41 @@ components:
           type: string
           maxLength: 8192
           description: App Attest hoặc Play Integrity; chỉ là tín hiệu rủi ro (DEC-044)
+    OtpVerify:
+      type: object
+      additionalProperties: false
+      required: [challenge_id, code, installation_id, device]
+      properties:
+        challenge_id: {type: string, format: uuid}
+        code: {type: string, pattern: '^[0-9]{4,8}$'}
+        installation_id: {type: string, format: uuid}
+        device:
+          type: object
+          additionalProperties: false
+          required: [platform, app_version]
+          properties:
+            platform: {type: string, enum: [ios, android]}
+            model: {type: string, maxLength: 64}
+            os_version: {type: string, maxLength: 32}
+            app_version: {type: string, minLength: 1, maxLength: 32}
+    LoggedIn:
+      type: object
+      additionalProperties: false
+      required: [access_token, refresh_token, expires_in, next_step, user]
+      properties:
+        access_token: {type: string, description: JWT ES256 (03 §3.3)}
+        refresh_token: {type: string}
+        expires_in: {type: integer, description: Số giây tới khi access token hết hạn}
+        next_step: {type: string, enum: [dob, consents, nickname, confirm_owner, none]}
+        user:
+          type: object
+          additionalProperties: false
+          required: [id, status]
+          properties:
+            id: {type: string, format: uuid}
+            status:
+              type: string
+              enum: [pending_verification, active, restricted, suspended]
     OtpResend:
       type: object
       additionalProperties: false

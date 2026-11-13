@@ -19,14 +19,20 @@ from app.core.crypto import key_material
 from app.core.ratelimit import RateLimiter
 from app.core.settings import Settings
 from app.main import create_app
+from app.modules.auth.login import LoginService
 from app.modules.auth.otp import AuthDeps, OtpService
 from app.modules.auth.sms import SinkSmsProvider, SmsSender
+from app.modules.auth.tokens import TokenSigner, signing_keys
 from hangmu_test_sinks.app import create_app as create_sink
 
 from .conftest import alembic
 
 T0 = datetime(2026, 11, 13, 9, 0, tzinfo=UTC)
-START, RESEND = "/api/v1/auth/otp/start", "/api/v1/auth/otp/resend"
+START, RESEND, VERIFY = (
+    "/api/v1/auth/otp/start",
+    "/api/v1/auth/otp/resend",
+    "/api/v1/auth/otp/verify",
+)
 KNOWN, UNKNOWN = "+84900000001", "+84900000002"  # fictional
 
 
@@ -49,7 +55,10 @@ async def api(fresh_database: str) -> AsyncIterator[SimpleNamespace]:
     limiter = RateLimiter(FakeAsyncRedis(server=FakeServer()), app.state.config, clock)
     keys = key_material(Settings(app_env="ci"))
     sms = SmsSender(*providers)
-    app.state.otp = OtpService(AuthDeps(db, keys, app.state.config, clock, sms, limiter))
+    deps = AuthDeps(db, keys, app.state.config, clock, sms, limiter)
+    app.state.otp = OtpService(deps)
+    tokens = TokenSigner(signing_keys(Settings(app_env="ci")), clock, timedelta(minutes=15))
+    app.state.login = LoginService(deps, app.state.otp, tokens)
     async with db.transaction() as session:
         await session.execute(
             text(
@@ -131,3 +140,27 @@ async def test_ac_auth_02_resend_waits_for_the_cooldown(api: SimpleNamespace) ->
     assert later.status_code == 201 and later.json()["challenge_id"] != challenge
     stranger = await api.client.post(RESEND, json=body, headers=headers(str(uuid4())))
     assert stranger.status_code == 404  # the old challenge is superseded, and not theirs
+
+
+@pytest.mark.anyio
+async def test_verify_signs_in_and_never_lets_tokens_be_cached(api: SimpleNamespace) -> None:
+    installation = str(uuid4())
+    challenge = (await start(api, KNOWN, installation)).json()["challenge_id"]
+    code = (await api.sink.get("/test/sms/otp", params={"to": KNOWN})).json()["code"]
+    device = {"platform": "android", "app_version": "1.0.0", "model": "Pixel 9"}
+    body = {
+        "challenge_id": challenge,
+        "code": code,
+        "installation_id": installation,
+        "device": device,
+    }
+    wrong = await api.client.post(
+        VERIFY, json={**body, "code": "999999" if code != "999999" else "888888"}
+    )
+    assert (wrong.status_code, wrong.json()["error"]["details"]) == (400, {"attempts_left": 4})
+    done = await api.client.post(VERIFY, json=body)
+    assert done.status_code == 200 and done.headers["Cache-Control"] == "no-store"
+    assert set(done.json()) == {"access_token", "refresh_token", "expires_in", "next_step", "user"}
+    assert (done.json()["next_step"], done.json()["user"]["status"]) == ("none", "active")
+    again = await api.client.post(VERIFY, json=body)
+    assert again.json()["error"]["code"] == "AUTH_OTP_INVALID"  # natural idempotency

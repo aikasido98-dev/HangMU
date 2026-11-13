@@ -42,8 +42,10 @@ from .core.telemetry import (
     observe_database,
 )
 from .modules.auth.api import router as auth_router
+from .modules.auth.login import LoginService
 from .modules.auth.otp import AuthDeps, OtpService
 from .modules.auth.sms import SMS_TIMEOUT, sms_sender_for
+from .modules.auth.tokens import TokenSigner, signing_keys
 
 _log = logging.getLogger("hangmu.app")
 
@@ -75,7 +77,7 @@ def _redis(settings: Settings) -> Redis | None:
 
 def _attach_commands(app: FastAPI, database: Database | None, http: httpx2.AsyncClient) -> None:
     """Services that write: they need the database (spec 03 §3.2.2, 10_AUTH)."""
-    app.state.otp = app.state.idempotency = None
+    app.state.otp = app.state.login = app.state.idempotency = None
     if database is None:
         return
     settings, registry, config = app.state.settings, app.state.registry, app.state.config
@@ -93,6 +95,9 @@ def _attach_commands(app: FastAPI, database: Database | None, http: httpx2.Async
         database, key_material(settings), config, SystemClock(), sms, app.state.rate_limiter
     )
     app.state.otp = OtpService(deps)
+    ttl = timedelta(minutes=registry.value("auth.access_token.ttl_minutes"))
+    tokens = TokenSigner(signing_keys(settings), SystemClock(), ttl)
+    app.state.login = LoginService(deps, app.state.otp, tokens)
 
 
 def create_app(settings: Settings | None = None, *, redis: Redis | None = None) -> FastAPI:
