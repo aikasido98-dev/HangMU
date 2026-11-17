@@ -56,6 +56,7 @@ class LimitClass(StrEnum):
     REP = "rep"
     ADMIN = "admin"
     PROFILE_VIEW = "profile_view"
+    NICKNAME = "nickname"  # GET /nicknames/availability (11 §11.3 rule 4, ASM-395)
 
 
 FAIL_CLOSED = frozenset({LimitClass.AUTH, LimitClass.OTP})  # P-N1 §N.2: OTP, login fail-closed
@@ -92,6 +93,7 @@ CALLER_RULES: dict[LimitClass, Rule] = {
     LimitClass.UPLOAD: Rule("ratelimit.upload.per_hour", timedelta(hours=1)),
     LimitClass.REP: Rule("ratelimit.report.per_hour", timedelta(hours=1)),
     LimitClass.ADMIN: Rule("ratelimit.admin.per_minute", timedelta(minutes=1)),
+    LimitClass.NICKNAME: Rule("prof.nickname_check.rate_per_minute", timedelta(minutes=1)),
 }
 
 

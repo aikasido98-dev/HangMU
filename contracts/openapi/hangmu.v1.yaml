@@ -11,6 +11,8 @@ info:
 servers:
   - url: /api/v1
 tags:
+  - name: profile
+    description: Hồ sơ, nickname (spec 11_PROF)
   - name: privacy
     description: Văn bản pháp lý, đồng ý (spec 20_PRIV)
   - name: auth
@@ -392,6 +394,98 @@ paths:
           $ref: '#/components/responses/RateLimited'
         default:
           $ref: '#/components/responses/Error'
+  /me:
+    get:
+      operationId: readMe
+      tags: [profile]
+      summary: Tài khoản và hồ sơ tối thiểu của tôi, kèm bước onboarding tiếp theo
+      x-requirements: [HM-AUTH-009, HM-PROF-001]
+      x-nfr-class: c1
+      x-rate-limit-class: read
+      security: [{userBearer: []}]
+      responses:
+        '200':
+          description: Chưa có hồ sơ thì `version = 0` (ETag "v0")
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Me'}
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: updateMe
+      tags: [profile]
+      summary: Đặt hoặc đổi nickname, avatar có sẵn (AUTH-03, PROF-04)
+      description: >-
+        Khi tài khoản còn `pending`, lần ghi đầu là bước AUTH-03: cần xong AUTH-08 và AUTH-09
+        (hoặc luồng phụ huynh), rồi tài khoản chuyển `active` trong cùng transaction; client gọi
+        `POST /auth/refresh` để nhận scope `user`. Đổi nickname: lần đổi sau phải cách
+        `prof.nickname.change_per_days` ngày, sớm hơn thì 429 `NICKNAME_CHANGE_TOO_SOON` kèm
+        `Retry-After`; tên cũ được giữ cho chủ cũ (DEC-061, ASM-395).
+      x-requirements: [HM-AUTH-009, HM-PROF-105, HM-PROF-106, HM-PROF-107]
+      x-nfr-class: c2
+      x-rate-limit-class: soc
+      security: [{userBearer: []}]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                nickname: {type: string, minLength: 1, maxLength: 100}
+                avatar_preset: {type: string, minLength: 1, maxLength: 64}
+      responses:
+        '200':
+          description: Hồ sơ sau khi ghi
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Me'}
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
+  /nicknames/availability:
+    get:
+      operationId: nicknameAvailability
+      tags: [profile]
+      summary: Nickname còn dùng được không (chỉ có hoặc không, không nêu lý do)
+      x-requirements: [HM-PROF-105, HM-PROF-106]
+      x-nfr-class: c1
+      x-rate-limit-class: nickname
+      security: [{userBearer: []}]
+      parameters:
+        - name: nickname
+          in: query
+          required: true
+          schema: {type: string, minLength: 1, maxLength: 100}
+      responses:
+        '200':
+          description: Kết quả
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [available]
+                properties:
+                  available: {type: boolean}
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
   /config:
     get:
       operationId: getConfig
@@ -706,7 +800,7 @@ components:
     LimitClass:
       type: string
       description: Lớp rate limit theo bảng spec 03 §3.2.3 (ASM-391)
-      enum: [auth, otp, write, soc, chat, read, search, ai, upload, rep, admin, profile_view]
+      enum: [auth, otp, write, soc, chat, read, search, ai, upload, rep, admin, profile_view, nickname]
     ErrorCode:
       type: string
       description: >-
@@ -753,6 +847,17 @@ components:
         - MINR_AGE_RESTRICTED
         - NICKNAME_UNAVAILABLE
         - NICKNAME_CHANGE_TOO_SOON
+    Me:
+      type: object
+      additionalProperties: false
+      required: [id, status, nickname, avatar_preset, version, next_step]
+      properties:
+        id: {type: string, format: uuid}
+        status: {type: string, enum: [pending_verification, active, restricted, suspended]}
+        nickname: {type: [string, 'null']}
+        avatar_preset: {type: [string, 'null']}
+        version: {type: integer, minimum: 0}
+        next_step: {type: string, enum: [dob, guardian, consents, nickname, none]}
     ClientConfig:
       type: object
       additionalProperties: false
