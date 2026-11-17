@@ -11,6 +11,8 @@ info:
 servers:
   - url: /api/v1
 tags:
+  - name: privacy
+    description: Văn bản pháp lý, đồng ý (spec 20_PRIV)
   - name: auth
     description: Tài khoản, OTP, phiên (spec 10_AUTH)
   - name: platform
@@ -268,6 +270,128 @@ paths:
           $ref: '#/components/responses/RateLimited'
         default:
           $ref: '#/components/responses/Error'
+  /legal/documents/current:
+    get:
+      operationId: currentLegalDocuments
+      tags: [privacy]
+      summary: Văn bản pháp lý hiện hành
+      description: >-
+        Bản mới nhất đã có hiệu lực của mỗi loại, kèm nội dung Markdown (ASM-394: trang web tĩnh cần
+        tên miền của X-02). Nội dung do luật sư soạn, lưu trong DB.
+      x-requirements: [HM-LEGAL-008, HM-AUTH-009]
+      x-nfr-class: c1
+      x-rate-limit-class: read
+      security: []
+      responses:
+        '200':
+          description: Văn bản hiện hành
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required: [doc_type, version, hash, effective_at, content_md]
+                      properties:
+                        doc_type: {type: string}
+                        version: {type: string, pattern: '^[0-9]+\.[0-9]+$'}
+                        hash: {type: string}
+                        effective_at: {type: string, format: date-time}
+                        content_md: {type: string}
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
+  /me/consents:
+    get:
+      operationId: myConsents
+      tags: [privacy]
+      summary: Trạng thái đồng ý của tôi (bản ghi mới nhất theo loại)
+      x-requirements: [HM-LEGAL-008]
+      x-nfr-class: c1
+      x-rate-limit-class: read
+      security: [{userBearer: []}]
+      responses:
+        '200':
+          description: Mỗi loại đã từng cấp hoặc rút
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required: [type, granted, document_version, occurred_at]
+                      properties:
+                        type: {type: string}
+                        granted: {type: boolean}
+                        document_version: {type: [string, 'null']}
+                        occurred_at: {type: string, format: date-time}
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
+  /me/consents/{consent_type}:
+    put:
+      operationId: changeMyConsent
+      tags: [privacy]
+      summary: Cấp hoặc rút một đồng ý (AUTH-09, PRIV-03)
+      description: >-
+        `terms`, `community_standards`, `privacy_notice` cần `document_version` của bản hiện hành,
+        lệch thì `PRIV_DOCUMENT_OUTDATED` kèm `current_version`. Dưới 16 tuổi phụ huynh đồng ý thay
+        (22.3): tự cấp hay tự rút đều trả `MINR_AGE_RESTRICTED`. Idempotent tự nhiên.
+      x-requirements: [HM-LEGAL-008, HM-AUTH-009, HM-PRIV-512]
+      x-nfr-class: c2
+      x-rate-limit-class: read
+      security: [{userBearer: []}]
+      parameters:
+        - $ref: '#/components/parameters/AppVersion'
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: consent_type
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [terms, community_standards, privacy_notice, analytics, ai_third_party, dm_processing]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [action]
+              properties:
+                action: {type: string, enum: [grant, withdraw]}
+                document_version: {type: string, pattern: '^[0-9]+\.[0-9]+$'}
+                surface:
+                  type: string
+                  pattern: '^[A-Z]{2,6}-[0-9]{2}$'
+                  description: Mã màn hình nơi người dùng đồng ý (AUTH-09, LEGAL-03, PRIV-03…)
+      responses:
+        '204':
+          description: Đã ghi vào nhật ký đồng ý
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
   /config:
     get:
       operationId: getConfig
@@ -356,6 +480,17 @@ components:
       required: true
       description: UUID app sinh khi cài; phạm vi Idempotency-Key của lệnh chưa đăng nhập (ASM-390)
       schema: {type: string, format: uuid}
+    AppVersion:
+      name: X-App-Version
+      in: header
+      required: false
+      description: Phiên bản app, mọi client gửi (P-F HM-API-207)
+      schema: {type: string, maxLength: 32}
+    AcceptLanguage:
+      name: Accept-Language
+      in: header
+      required: false
+      schema: {type: string}
     IfMatch:
       name: If-Match
       in: header

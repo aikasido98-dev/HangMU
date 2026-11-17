@@ -50,6 +50,7 @@ from .modules.auth.refresh import RefreshService
 from .modules.auth.sessions import SessionService
 from .modules.auth.sms import SMS_TIMEOUT, sms_sender_for
 from .modules.auth.tokens import TokenSigner, signing_keys
+from .modules.privacy.api import router as privacy_router
 from .modules.privacy.consents import ConsentService
 
 _log = logging.getLogger("hangmu.app")
@@ -170,6 +171,7 @@ def create_app(settings: Settings | None = None, *, redis: Redis | None = None) 
     install_error_handlers(app)
     app.include_router(config_router)
     app.include_router(auth_router)
+    app.include_router(privacy_router)
     app.add_middleware(RateLimitHeadersMiddleware)
     app.add_middleware(TelemetryMiddleware)
     app.add_middleware(RequestContextMiddleware)
