@@ -52,6 +52,7 @@ from .modules.auth.sms import SMS_TIMEOUT, sms_sender_for
 from .modules.auth.tokens import TokenSigner, signing_keys
 from .modules.privacy.api import router as privacy_router
 from .modules.privacy.consents import ConsentService
+from .modules.profile.service import ProfileService
 
 _log = logging.getLogger("hangmu.app")
 
@@ -85,7 +86,7 @@ def _attach_commands(app: FastAPI, database: Database | None, http: httpx2.Async
     """Services that write: they need the database (spec 03 §3.2.2, 10_AUTH)."""
     app.state.otp = app.state.login = app.state.guard = app.state.idempotency = None
     app.state.identify = app.state.refresh = app.state.sessions = app.state.onboarding = None
-    app.state.consents = None
+    app.state.consents = app.state.profiles = None
     if database is None:
         return
     settings, registry, config = app.state.settings, app.state.registry, app.state.config
@@ -112,6 +113,7 @@ def _attach_commands(app: FastAPI, database: Database | None, http: httpx2.Async
     app.state.sessions = SessionService(deps)
     app.state.onboarding = OnboardingService(deps)
     app.state.consents = ConsentService(database, SystemClock())
+    app.state.profiles = ProfileService(deps)
 
 
 def create_app(settings: Settings | None = None, *, redis: Redis | None = None) -> FastAPI:

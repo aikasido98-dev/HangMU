@@ -751,6 +751,8 @@ components:
         - AUTH_OTP_LOCKED
         - PRIV_DOCUMENT_OUTDATED
         - MINR_AGE_RESTRICTED
+        - NICKNAME_UNAVAILABLE
+        - NICKNAME_CHANGE_TOO_SOON
     ClientConfig:
       type: object
       additionalProperties: false

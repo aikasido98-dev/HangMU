@@ -39,3 +39,5 @@ AUTH_OTP_INVALID: Mã không đúng hoặc đã hết hạn.
 AUTH_OTP_LOCKED: Bạn đã nhập sai quá nhiều lần. Vui lòng lấy mã mới.
 PRIV_DOCUMENT_OUTDATED: Văn bản đã có bản mới. Vui lòng đọc và đồng ý lại.
 MINR_AGE_RESTRICTED: Tính năng này chưa mở cho tài khoản của bạn.
+NICKNAME_UNAVAILABLE: Nickname này chưa dùng được. Bạn thử tên khác nhé.
+NICKNAME_CHANGE_TOO_SOON: Bạn vừa đổi nickname gần đây. Vui lòng đợi tới lần đổi tiếp theo.
