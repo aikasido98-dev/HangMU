@@ -135,6 +135,16 @@ async def test_ac_auth_14_a_new_number_needs_an_invite(env: SimpleNamespace) -> 
 
 
 @pytest.mark.anyio
+async def test_hm_auth_009_a_pending_account_resumes_at_its_step(env: SimpleNamespace) -> None:
+    pending = {"status": "pending_verification", "birth_date_enc": "sealed", "last_active_at": T0}
+    user = await add_user(env, age_band="13_15", **pending)
+    assert (await verify(env, *await challenge(env, invite=None))).next_step == "guardian"
+    await sql(env, "UPDATE users SET age_band = '18_plus' WHERE id = :i", i=user)
+    env.clock.advance(timedelta(minutes=2))
+    assert (await verify(env, *await challenge(env, invite=None))).next_step == "consents"
+
+
+@pytest.mark.anyio
 async def test_an_existing_member_signs_in_with_the_user_scope(env: SimpleNamespace) -> None:
     user = await add_user(env, age_band="18_plus", last_active_at=T0 - timedelta(days=3))
     challenge_id, code, installation = await challenge(env, invite=None)

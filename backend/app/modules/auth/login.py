@@ -24,6 +24,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.errors import AppError, register_error
 from app.core.ratelimit import Bucket, LimitClass, Rule
 
+from .activation import Activation
 from .otp import ACTIVE_THIS_MONTH, BETA_FULL, INVITE_INVALID, AuthDeps, OtpService
 from .sessions import Device, Login, SessionService
 from .tokens import TokenSigner
@@ -73,7 +74,7 @@ class LoggedIn:
     access_token: str
     refresh_token: str
     expires_in: int
-    next_step: str  # dob | consents | nickname | confirm_owner | none
+    next_step: str  # dob | guardian | consents | nickname | confirm_owner | none
     user_id: UUID
     status: str
 
@@ -91,7 +92,7 @@ def scope_of(user: Any) -> str:
 class LoginService:
     def __init__(self, deps: AuthDeps, otp: OtpService, tokens: TokenSigner) -> None:
         self._deps, self._otp, self._tokens = deps, otp, tokens
-        self._sessions = SessionService(deps)
+        self._sessions, self._activation = SessionService(deps), Activation(deps)
 
     async def verify(self, request: VerifyRequest) -> LoggedIn:
         deps = self._deps
@@ -167,8 +168,8 @@ class LoginService:
             next_step = "confirm_owner"
         await session.execute(_SEEN, {"id": user.id, "now": now})
         scope = "pending" if next_step == "confirm_owner" else scope_of(user)
-        if next_step == "none" and user.status == "pending_verification":
-            next_step = "dob" if user.birth_date_enc is None else "consents"
+        if next_step == "none":
+            next_step = await self._activation.next_step(session, user)
         login = Login(user.id, scope, request.installation_id, request.device, request.ip)
         issued = await self._sessions.create(session, login)
         token, expires_at = self._tokens.issue(user.id, issued.session_id, scope, user.age_band)

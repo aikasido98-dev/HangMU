@@ -610,7 +610,7 @@ components:
         access_token: {type: string, description: JWT ES256 (03 §3.3)}
         refresh_token: {type: string}
         expires_in: {type: integer, description: Số giây tới khi access token hết hạn}
-        next_step: {type: string, enum: [dob, consents, nickname, confirm_owner, none]}
+        next_step: {type: string, enum: [dob, guardian, consents, nickname, confirm_owner, none]}
         user:
           type: object
           additionalProperties: false
