@@ -43,12 +43,23 @@ beta.max_active_users: {type: int}
 config.cache.max_stale_seconds: {type: int}
 config.refresh_interval_seconds: {type: int}
 feature.release_toggle.max_age_days: {type: int}
+legal.name_denylist.press_terms:  # DEC-061: the words of 11 HM-PROF-106; Compliance extends it
+  {type: "list[str]", review: "DEC-061: Compliance bổ sung danh sách qua ADM-08"}
+media.avatar.preset_ids:  # DEC-061: placeholder IDs until the design assets exist
+  {type: "list[str]", review: "DEC-061: thay bằng ID của bộ avatar khi có design assets"}
 migration.lock_timeout_seconds: {type: int, parse: leading}
 outbox.max_attempts: {type: int, parse: leading}
 outbox.retention_days: {type: int, parse: leading}
 minr.age.adult_years: {type: int}
 minr.age.self_registration_min_years: {type: int}
 minr.age.teen_min_years: {type: int}
+prof.nickname.change_per_days: {type: int}
+prof.nickname.max_chars: {type: int}
+prof.nickname.min_chars: {type: int}
+prof.nickname.release_days: {type: int}
+prof.nickname.reserved:  # DEC-061: system names; club, player and staff names are added by admins
+  {type: "list[str]", review: "DEC-061: admin bổ sung tên CLB, cầu thủ, HLV, nhân sự, cơ quan báo chí qua ADM-08"}
+prof.nickname_check.rate_per_minute: {type: int}
 qa.test_hooks.allowed_envs: {type: "list[str]"}
 
 # Rate limits of spec 03 §3.2.3 (values checked against the chapter table, DEC-059)

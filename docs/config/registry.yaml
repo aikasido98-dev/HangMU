@@ -776,7 +776,7 @@ legal.license.type:
   unit: ""
   owner_chapter: "20"
 legal.name_denylist.press_terms:
-  value: "Danh sách do Compliance quản lý"
+  value: "báo, tạp chí, thời báo, news, tin tức chính thức"
   unit: ""
   owner_chapter: "20"
 legal.policy_recheck.interval_days:
@@ -1024,7 +1024,7 @@ media.avatar.output_max_edge_px:
   unit: ""
   owner_chapter: "12"
 media.avatar.preset_ids:
-  value: "Danh sách ID bộ avatar dựng sẵn trong design assets"
+  value: "avatar-01, avatar-02, avatar-03, avatar-04, avatar-05, avatar-06, avatar-07, avatar-08, avatar-09, avatar-10, avatar-11, avatar-12, avatar-13, avatar-14, avatar-15, avatar-16, avatar-17, avatar-18, avatar-19, avatar-20, avatar-21, avatar-22, avatar-23, avatar-24"
   unit: ""
   owner_chapter: "12"
 media.csam.hash_sync_max_age_hours:
@@ -1856,7 +1856,7 @@ prof.nickname.release_days:
   unit: ""
   owner_chapter: "11"
 prof.nickname.reserved:
-  value: "Danh sách do admin quản lý (19_ADM)"
+  value: "admin, moderator, hangmu"
   unit: ""
   owner_chapter: "11"
 prof.nickname_check.rate_per_minute:

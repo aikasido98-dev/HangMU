@@ -1,0 +1,15 @@
+# DEC-061 — Quy tắc nickname cho AUTH-03 khi spec còn để mở
+
+| Trường | Nội dung |
+| --- | --- |
+| ID | DEC-061 |
+| Trạng thái | Decided (17/11/2026, theo APR-003) |
+| Câu hỏi | Slice 01 làm nickname cho AUTH-03 (DEC-060 mục 5). Spec 11 HM-PROF-105–107 để mở: bộ chữ cái nào là "chữ cái", so confusable TR39 với dữ liệu nào, danh sách tên dành riêng và từ báo chí lấy ở đâu, so "chứa từ" thế nào, lần đặt nickname đầu tiên có tính là "đổi" không, bộ avatar có sẵn là gì. Chọn thế nào? |
+| Bối cảnh | (1) HM-PROF-105: "chữ cái (kể cả tiếng Việt có dấu), số, dấu chấm, gạch dưới"; chuẩn hóa NFKC, chữ thường, bỏ dấu, bỏ bidi và zero-width, so confusable theo TR39. AC-PROF-14: ký tự Cyrillic giống tên dành riêng phải bị từ chối. (2) `prof.nickname.reserved` và `legal.name_denylist.press_terms` trong registry chỉ ghi "danh sách do admin/Compliance quản lý"; admin (slice 03) chưa có. HM-PROF-106 nêu sẵn "admin", "moderator", "hangmu" và năm từ báo chí. (3) "báo" bỏ dấu thành "bao", trùng tên riêng rất phổ biến "Bảo". (4) HM-PROF-107 giới hạn đổi nickname 30 ngày một lần. (5) `media.avatar.preset_ids` chờ design assets; `prof.avatar.presets` = 24 hình. |
+| Phương án | **A.** Chỉ nhận chữ Latin (gồm dấu tiếng Việt), chữ số ASCII, `.`, `_`; skeleton TR39 Unicode 16.0 trên bộ chữ này (`0`→`o`, `1`→`l`, `m`→`rn`); danh sách là khóa cấu hình kiểu `list[str]` với giá trị ban đầu lấy từ HM-PROF-106; từ báo chí ≥ 4 chữ so khi đã bỏ dấu, từ ngắn hơn so nguyên dấu; tên dành riêng so sau khi bỏ `.` và `_`. **B.** Nhận chữ cái mọi hệ chữ, nhúng toàn bộ `confusables.txt`. *Đổi*: thêm bề mặt giả mạo đa hệ chữ (TR39 khuyên hạn chế hệ chữ cho định danh), dữ liệu lớn hơn, kiểm duyệt khó hơn. **C.** Chờ admin và PO. *Đổi*: chặn Hành trình 1 |
+| Khuyến nghị mặc định | A |
+| BLOCKER / NON-BLOCKER | NON-BLOCKER (A an toàn hơn, nới được sau) |
+| Chặn gì | AUTH-03, `GET /nicknames/availability`, `PATCH /me` |
+| Owner | PO, Compliance Officer (danh sách) |
+| Hạn | Slice 01 |
+| Quyết định · Ngày · Người quyết định · APR | Phương án A, 17/11/2026, agent theo APR-003. (1) Ký tự hợp lệ sau NFKC: `A–Z`, `a–z`, `0–9`, `.`, `_`, `đ`, `Đ`, và chữ Latin mang dấu tiếng Việt (huyền, sắc, ngã, hỏi, nặng, mũ, trăng, móc); ký tự định dạng (zero-width, bidi, BOM) bị bỏ trước khi lưu và so. Sai định dạng → 422 `VALIDATION_FAILED` cạnh trường (`TOO_SHORT`, `TOO_LONG`, `INVALID`). (2) Khóa duy nhất `nickname_normalized` = chữ thường, bỏ dấu (`đ`→`d`), rồi skeleton TR39. (3) `prof.nickname.reserved` = "admin, moderator, hangmu"; `legal.name_denylist.press_terms` = "báo, tạp chí, thời báo, news, tin tức chính thức". Admin, Compliance bổ sung tên CLB, cầu thủ, HLV, nhân sự, cơ quan báo chí qua ADM-08; repo không chứa tên thật (AGENTS.md). (4) Lần đặt đầu tiên ở onboarding không tính là "đổi"; từ lần đổi thứ nhất trở đi áp `prof.nickname.change_per_days`, nickname cũ được giữ `prof.nickname.release_days` ngày, chủ cũ lấy lại được trong thời gian giữ. (5) `media.avatar.preset_ids` = `avatar-01` … `avatar-24`, thay khi có design assets; thiếu `avatar_preset` thì chọn theo `user_id`. (6) Bộ lọc từ khóa của 18_MODR (HM-PROF-108) nối vào ở slice 05. |
