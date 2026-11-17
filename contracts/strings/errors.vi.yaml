@@ -37,3 +37,5 @@ AUTH_BETA_FULL: Bản thử nghiệm đã đủ người. Vui lòng quay lại s
 AUTH_OTP_RESEND_TOO_SOON: Vui lòng chờ một chút rồi gửi lại mã.
 AUTH_OTP_INVALID: Mã không đúng hoặc đã hết hạn.
 AUTH_OTP_LOCKED: Bạn đã nhập sai quá nhiều lần. Vui lòng lấy mã mới.
+PRIV_DOCUMENT_OUTDATED: Văn bản đã có bản mới. Vui lòng đọc và đồng ý lại.
+MINR_AGE_RESTRICTED: Tính năng này chưa mở cho tài khoản của bạn.

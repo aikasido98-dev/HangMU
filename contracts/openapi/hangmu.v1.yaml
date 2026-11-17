@@ -614,6 +614,8 @@ components:
         - AUTH_OTP_RESEND_TOO_SOON
         - AUTH_OTP_INVALID
         - AUTH_OTP_LOCKED
+        - PRIV_DOCUMENT_OUTDATED
+        - MINR_AGE_RESTRICTED
     ClientConfig:
       type: object
       additionalProperties: false
