@@ -29,6 +29,8 @@ auth.otp.max_attempts: {type: int}
 auth.otp.max_sends_per_day: {type: int}
 auth.otp.max_sends_per_hour: {type: int}
 auth.otp.resend_cooldown_seconds: {type: int}
+auth.otp.sms_volume_alert_min_per_hour: {type: int}  # DEC-063
+auth.otp.sms_volume_alert_multiplier: {type: float}
 auth.otp.ttl_seconds: {type: int}
 auth.recycled_number.inactive_days: {type: int}
 auth.refresh.grace_seconds: {type: int}

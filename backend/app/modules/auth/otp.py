@@ -13,6 +13,7 @@ Codes are kept as HMAC with the pepper, bound to the challenge (HM-AUTH-004, HM-
 from __future__ import annotations
 
 import hmac
+import logging
 import math
 import secrets
 from dataclasses import dataclass
@@ -21,6 +22,7 @@ from http import HTTPStatus
 from typing import Any
 from uuid import UUID, uuid7
 
+from opentelemetry import metrics
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -44,6 +46,10 @@ RESEND_TOO_SOON = register_error("AUTH_OTP_RESEND_TOO_SOON", HTTPStatus.TOO_MANY
 SMS_TEXT = (
     "Ma xac thuc Hang MU cua ban la {code}. Het han sau {minutes} phut. Khong chia se ma nay."
 )
+_log = logging.getLogger("hangmu.auth.otp")
+_SURGE = metrics.get_meter("hangmu.auth").create_gauge(
+    "hangmu.auth.sms_surge", unit="1", description="1 while SMS volume is above the alert line"
+)
 PER_HOUR = Rule("auth.otp.max_sends_per_hour", timedelta(hours=1))
 PER_DAY = Rule("auth.otp.max_sends_per_day", timedelta(days=1))
 PER_IP_DEVICE = Rule("ratelimit.auth.per_ip_device_per_hour", timedelta(hours=1))
@@ -64,6 +70,21 @@ _SENT = text(
     "UPDATE otp_challenges SET sent_via = :via, provider_message_id = :message WHERE id = :id"
 )
 _UNSENT = text("UPDATE otp_challenges SET status = 'expired' WHERE id = :id")
+_RECENT = text(
+    "SELECT count(*) AS sent, max(created_at) AS last FROM otp_challenges"
+    " WHERE installation_id = :installation AND created_at > :since"
+)
+SLOWDOWN_WINDOW = SLOWDOWN_CAP = timedelta(hours=1)  # technical bounds of the surge slowdown
+_COUNTED = text(
+    "INSERT INTO sms_hourly_volume (hour_start, sent) VALUES (date_trunc('hour', :now), 1)"
+    " ON CONFLICT (hour_start) DO UPDATE SET sent = sms_hourly_volume.sent + 1"
+)
+_VOLUME = text(  # this hour, and the same hour on each of the 7 days before (HM-AUTH-006)
+    "SELECT coalesce(sum(sent) FILTER (WHERE hour_start = date_trunc('hour', :now)), 0) AS now,"
+    " coalesce(sum(sent) FILTER (WHERE hour_start < date_trunc('hour', :now)), 0) / 7.0 AS usual"
+    " FROM sms_hourly_volume WHERE hour_start IN (SELECT date_trunc('hour', CAST(:now AS"
+    " timestamptz)) - make_interval(days => d) FROM generate_series(0, 7) AS d)"
+)
 _CHALLENGE = text(
     "SELECT id, phone_hash, phone_enc, purpose, invite_id, installation_id, sent_via,"
     " provider_message_id, status, created_at FROM otp_challenges WHERE id = :id"
@@ -126,6 +147,7 @@ class OtpService:
     def __init__(self, deps: AuthDeps) -> None:
         self._db, self._keys, self._sms = deps.db, deps.keys, deps.sms
         self._limiter, self._config, self._clock = deps.limiter, deps.config, deps.clock
+        self._surging = False  # per process; the alert fires on the way up (ASM-403)
 
     def phone_hash(self, phone_e164: str) -> str:
         return self._keys.phone.digest("phone", phone_e164)
@@ -134,6 +156,7 @@ class OtpService:
         phone = self.phone_hash(request.phone_e164)
         await self._cooldown(phone, request.purpose)
         await self._limit(phone, request)
+        await self._slow_down(request.installation_id)
         invite = await self._invite(request.invite_code, phone) if request.invite_code else None
         return await self._issue(request, phone, invite, previous=None)
 
@@ -149,6 +172,7 @@ class OtpService:
         await self._cooldown(old.phone_hash, old.purpose)
         request = OtpRequest(phone_e164, installation_id, ip, purpose=old.purpose)
         await self._limit(old.phone_hash, request)
+        await self._slow_down(installation_id)
         previous = SentSms(old.sent_via, old.provider_message_id) if old.sent_via else None
         return await self._issue(request, old.phone_hash, old.invite_id, previous=previous)
 
@@ -171,12 +195,14 @@ class OtpService:
         if self._limiter is None:
             return
         device = self._keys.phone.digest("ip_device", f"{request.ip}|{request.installation_id}")
+        installation = self._keys.phone.digest("installation", str(request.installation_id))
         await self._limiter.check(
             LimitClass.OTP,
             [
                 Bucket(PER_HOUR, f"phone:{phone}"),
                 Bucket(PER_DAY, f"phone:{phone}"),
                 Bucket(PER_IP_DEVICE, f"otp-send:{device}"),
+                Bucket(PER_IP_DEVICE, f"otp-install:{installation}"),  # TC-AUTH-010: any IP
             ],
         )
 
@@ -245,7 +271,49 @@ class OtpService:
             await session.execute(
                 _SENT, {"id": challenge_id, "via": sent.provider, "message": sent.message_id}
             )
+            await session.execute(_COUNTED, {"now": now})
+        await self._watch_volume()
         return StartedChallenge(challenge_id, cooldown)
+
+    async def _slow_down(self, installation_id: UUID) -> None:
+        """While SMS volume surges, each code an installation asks for within the hour waits twice
+        as long as the one before it (HM-AUTH-006 "chậm lại tăng dần"; ASM-403)."""
+        if not await self.sms_surge():
+            return
+        now = self._clock.now()
+        params = {"installation": installation_id, "since": now - SLOWDOWN_WINDOW}
+        async with self._db.transaction() as session:
+            recent = (await session.execute(_RECENT, params)).one()
+        if recent.sent == 0:
+            return
+        cooldown = int(self._config.value("auth.otp.resend_cooldown_seconds"))
+        gap = min(timedelta(seconds=cooldown * 2 ** (recent.sent - 1)), SLOWDOWN_CAP)
+        wait = math.ceil((recent.last + gap - now).total_seconds())
+        if wait > 0:
+            raise AppError(
+                CoreError.RATE_LIMITED,
+                "SMS volume is high; this device must wait before the next code",
+                details={"retry_after_seconds": wait},
+                headers={"Retry-After": str(wait)},
+            )
+
+    async def sms_surge(self) -> bool:
+        """SMS this hour above ``auth.otp.sms_volume_alert_multiplier`` times the average of the
+        same hour over the 7 days before, and at least ``…_min_per_hour`` (HM-AUTH-006, DEC-063)."""
+        async with self._db.transaction() as session:
+            volume = (await session.execute(_VOLUME, {"now": self._clock.now()})).one()
+        multiplier = float(self._config.value("auth.otp.sms_volume_alert_multiplier"))
+        floor = int(self._config.value("auth.otp.sms_volume_alert_min_per_hour"))
+        return int(volume.now) >= floor and float(volume.now) > multiplier * float(volume.usual)
+
+    async def _watch_volume(self) -> None:
+        surge = await self.sms_surge()
+        _SURGE.set(int(surge))
+        if surge and not self._surging:
+            _log.warning("SMS volume surge", extra={"alert": "sms_volume_surge"})
+        elif self._surging and not surge:
+            _log.info("SMS volume back to usual")
+        self._surging = surge
 
     async def challenge(self, challenge_id: UUID) -> Any:
         """A challenge as ``check`` needs it, or None."""

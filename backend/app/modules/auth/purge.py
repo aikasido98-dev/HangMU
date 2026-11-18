@@ -35,6 +35,8 @@ _TOKENS = text(
 _SESSIONS = text("DELETE FROM sessions WHERE user_id = ANY(:ids)")
 _USERS = text("DELETE FROM users WHERE id = ANY(:ids)")
 _OTP = text("DELETE FROM otp_challenges WHERE created_at < :before")
+_VOLUME = text("DELETE FROM sms_hourly_volume WHERE hour_start < :before")
+VOLUME_KEPT = timedelta(days=8)  # technical: the 7-day baseline of HM-AUTH-006 plus this day
 
 
 class Values(Protocol):
@@ -60,6 +62,11 @@ class AccountPurge:
             purged += len(ids)
             if len(ids) < BATCH:
                 return purged
+
+    async def sms_volume(self) -> int:
+        async with self._db.transaction() as session:
+            deleted = await session.execute(_VOLUME, {"before": self._clock.now() - VOLUME_KEPT})
+        return int(getattr(deleted, "rowcount", 0))
 
     async def otp_challenges(self) -> int:
         async with self._db.transaction() as session:

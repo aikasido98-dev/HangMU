@@ -42,6 +42,7 @@ async def _main(role: str) -> None:
                 ("config_refresh", config.refresh),  # values changed in ADM-08 apply next hour
                 ("pending_accounts", purge.pending_accounts),
                 ("otp_challenges", purge.otp_challenges),
+                ("sms_volume", purge.sms_volume),
             )
             await run_scheduler(db, clock, relay, stop, jobs)
     finally:

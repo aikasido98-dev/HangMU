@@ -168,3 +168,34 @@ async def test_no_aggregator_left_is_an_upstream_error(env: SimpleNamespace) -> 
             (await session.execute(text("SELECT status FROM otp_challenges"))).scalars().all()
         )
     assert statuses == ["expired"]
+
+
+@pytest.mark.anyio
+async def test_tc_auth_010_one_installation_pumping_many_numbers_is_stopped_and_alerts(
+    env: SimpleNamespace, caplog: pytest.LogCaptureFixture
+) -> None:
+    for n in range(30):  # ratelimit.auth.per_ip_device_per_hour, whatever the IP
+        await env.otp.start(OtpRequest(f"+849100{n:05d}", DEVICE, f"198.51.100.{n}"))
+    blocked = await failure(env.otp.start(OtpRequest("+84919999999", DEVICE, "198.51.100.99")))
+    assert blocked.code == "RATE_LIMITED"
+    assert await env.otp.sms_surge()  # 30 SMS this hour against none on the 7 days before
+    assert [r for r in caplog.records if getattr(r, "alert", None) == "sms_volume_surge"]
+
+
+@pytest.mark.anyio
+async def test_during_a_surge_each_code_of_a_device_waits_twice_as_long(
+    env: SimpleNamespace,
+) -> None:
+    async with env.db.transaction() as session:
+        await session.execute(
+            text("INSERT INTO sms_hourly_volume (hour_start, sent) VALUES (:h, 40), (:d, 12)"),
+            {"h": T0, "d": T0 - timedelta(days=1)},  # 40 > 3 x 12/7 and >= 30 (DEC-063)
+        )
+    await env.otp.start(OtpRequest("+84910000001", DEVICE, None))
+    second = await failure(env.otp.start(OtpRequest("+84910000002", DEVICE, None)))
+    assert (second.code, second.headers) == ("RATE_LIMITED", {"Retry-After": "60"})
+    env.clock.advance(timedelta(seconds=60))
+    await env.otp.start(OtpRequest("+84910000002", DEVICE, None))
+    third = await failure(env.otp.start(OtpRequest("+84910000003", DEVICE, None)))
+    assert third.headers == {"Retry-After": "120"}
+    assert (await env.otp.start(OtpRequest("+84910000003", uuid4(), None))).challenge_id
