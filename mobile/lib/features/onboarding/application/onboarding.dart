@@ -89,4 +89,28 @@ class Onboarding extends _$Onboarding {
     await _session.refreshTokens();
     _session.moveTo(me.data!.nextStep.value);
   }
+
+  /// AUTH-13: the account behind a recycled number (HM-AUTH-016); either answer is followed by
+  /// a refresh, which signs in to the right account (ASM-400).
+  Future<void> owner({required bool mine}) async {
+    final api = await _api;
+    final decision = mine
+        ? ConfirmOwnerRequestDecisionEnum.mine
+        : ConfirmOwnerRequestDecisionEnum.notMine;
+    await apiCall(
+      () => api.getAuthApi().confirmOwner(
+        idempotencyKey: const Uuid().v4(),
+        confirmOwnerRequest: ConfirmOwnerRequest(decision: decision),
+      ),
+    );
+    await _session.refreshTokens();
+    final me = await apiCall(() => api.getProfileApi().readMe());
+    _session.moveTo(me.data!.nextStep.value);
+  }
+
+  /// The account AUTH-13 asks about: its nickname (GET /me in the owner-check scope).
+  Future<String?> askedAbout() async {
+    final api = await _api;
+    return (await apiCall(() => api.getProfileApi().readMe())).data!.nickname;
+  }
 }

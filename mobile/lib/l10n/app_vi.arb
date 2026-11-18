@@ -91,5 +91,12 @@
   "nicknameShort": "Nickname quá ngắn",
   "nicknameLong": "Nickname quá dài",
   "nicknameInvalid": "Chỉ dùng chữ cái, số, dấu chấm và gạch dưới",
-  "tryThese": "Gợi ý:"
+  "tryThese": "Gợi ý:",
+  "ownerTitle": "Xác nhận tài khoản",
+  "ownerQuestion": "Đây có phải tài khoản của bạn?",
+  "@ownerQuestion": {
+    "description": "AUTH-13, 10 §10.5"
+  },
+  "ownerMine": "Đây là tài khoản của tôi",
+  "ownerNotMine": "Không phải tôi"
 }

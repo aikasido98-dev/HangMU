@@ -105,4 +105,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('home'), findsOneWidget);
   });
+
+  testWidgets('AUTH-13: "Không phải tôi" opens a new account at AUTH-08', (tester) async {
+    final fake = await openAt(tester, 'confirm_owner');
+    expect(find.text('Đây có phải tài khoản của bạn?'), findsOneWidget);
+    expect(find.text('Quy.Do'), findsOneWidget);
+    await tester.tap(find.text('Không phải tôi'));
+    await tester.pumpAndSettle();
+    expect(fake.decisions, ['not_mine']);
+    expect(find.text('Họ tên và ngày sinh'), findsOneWidget);
+  });
 }
