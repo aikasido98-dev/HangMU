@@ -153,6 +153,9 @@ async def test_ac_auth_14_invites_are_checked_on_their_own(env: SimpleNamespace)
     env.source.values["beta.max_active_users"] = 0
     await env.config.refresh()
     assert (await failure(start(env, invite_code="HANGMU-BETA-01"))).code == "AUTH_BETA_FULL"
+    async with env.db.transaction() as session:
+        waiting = (await session.execute(text("SELECT count(*) FROM beta_waitlist"))).scalar_one()
+    assert waiting == 1  # AC-AUTH-14 (ASM-398)
 
 
 @pytest.mark.anyio

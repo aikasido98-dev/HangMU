@@ -48,7 +48,8 @@ def anyio_backend() -> tuple[str, dict[str, Any]]:
 async def env(fresh_database: str) -> AsyncIterator[SimpleNamespace]:
     alembic(fresh_database, "upgrade", "head")
     db, clock = Database(fresh_database), FrozenClock(T0)
-    config = ConfigService(REGISTRY, MemoryConfigSource(), clock)
+    source = MemoryConfigSource()
+    config = ConfigService(REGISTRY, source, clock)
     await config.start()
     sink = httpx2.AsyncClient(
         transport=httpx2.ASGITransport(app=create_sink()), base_url="http://s"
@@ -74,7 +75,13 @@ async def env(fresh_database: str) -> AsyncIterator[SimpleNamespace]:
             {"i": uuid7(), "c": keys.phone.digest("invite", INVITE), "t": T0},
         )
     yield SimpleNamespace(
-        db=db, clock=clock, sink=sink, otp=otp, login=LoginService(deps, otp, tokens)
+        db=db,
+        clock=clock,
+        sink=sink,
+        otp=otp,
+        login=LoginService(deps, otp, tokens),
+        config=config,
+        source=source,
     )
     await sink.aclose()
     await db.dispose()
@@ -132,6 +139,29 @@ async def test_ac_auth_14_a_new_number_needs_an_invite(env: SimpleNamespace) -> 
         await refused(verify(env, challenge_id, code, installation))
     ).code == "AUTH_INVITE_INVALID"
     assert await sql(env, "SELECT id FROM users") == []
+
+
+@pytest.mark.anyio
+async def test_ac_auth_14_a_full_beta_puts_the_number_on_the_waitlist(
+    env: SimpleNamespace,
+) -> None:
+    async def beta_places(places: int) -> None:
+        env.source.values["beta.max_active_users"] = places
+        await env.config.refresh()
+
+    waiting = "SELECT phone_hash, invite_id FROM beta_waitlist"
+    first = await challenge(env)
+    await beta_places(0)
+    assert (await refused(verify(env, *first))).code == "AUTH_BETA_FULL"
+    env.clock.advance(timedelta(hours=1, seconds=1))
+    again = env.otp.start(OtpRequest(PHONE, uuid4(), "203.0.113.7", INVITE))
+    assert (await refused(again)).code == "AUTH_BETA_FULL"
+    (entry,) = await sql(env, waiting)
+    assert entry.invite_id is not None and PHONE not in entry.phone_hash
+    await beta_places(500)
+    env.clock.advance(timedelta(minutes=1))
+    assert (await verify(env, *await challenge(env))).status == "pending_verification"
+    assert await sql(env, waiting) == []
 
 
 @pytest.mark.anyio

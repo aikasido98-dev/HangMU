@@ -25,7 +25,7 @@ from app.core.errors import AppError, register_error
 from app.core.ratelimit import Bucket, LimitClass, Rule
 
 from .activation import Activation
-from .otp import ACTIVE_THIS_MONTH, BETA_FULL, INVITE_INVALID, AuthDeps, OtpService
+from .otp import ACTIVE_THIS_MONTH, BETA_FULL, INVITE_INVALID, WAITLIST, AuthDeps, OtpService
 from .sessions import Device, Login, SessionService
 from .tokens import TokenSigner
 
@@ -54,6 +54,7 @@ _NEW_USER = text(
     " VALUES (:id, :phone, 'pending_verification', :now, :now)"
 )
 _SEEN = text("UPDATE users SET last_active_at = :now WHERE id = :id")
+_OFF_WAITLIST = text("DELETE FROM beta_waitlist WHERE phone_hash = :phone")
 _USE_INVITE = text(
     "UPDATE beta_invites SET used_count = used_count + 1 WHERE id = :id AND used_count < max_uses"
     " AND (expires_at IS NULL OR expires_at > :now) RETURNING id"
@@ -158,11 +159,12 @@ class LoginService:
         user = (await session.execute(_USER, {"phone": phone})).first()
         next_step = "none"
         if user is None:
-            refused = await self._admit(session, challenge.invite_id)
+            refused = await self._admit(session, challenge)
             if refused is not None:
                 return refused
             user_id = uuid7()
             await session.execute(_NEW_USER, {"id": user_id, "phone": phone, "now": now})
+            await session.execute(_OFF_WAITLIST, {"phone": challenge.phone_hash})
             user = (await session.execute(_USER, {"phone": phone})).one()
         elif await self._recycled(session, user, request.installation_id):
             next_step = "confirm_owner"
@@ -176,14 +178,17 @@ class LoginService:
         expires_in = int((expires_at - now).total_seconds())
         return LoggedIn(token, issued.refresh_token, expires_in, next_step, user.id, user.status)
 
-    async def _admit(self, session: AsyncSession, invite_id: UUID | None) -> AppError | None:
-        """Closed beta: a new account needs the challenge's invite and a free place (AC-AUTH-14)."""
-        config, now = self._deps.config, self._deps.clock.now()
+    async def _admit(self, session: AsyncSession, challenge: Any) -> AppError | None:
+        """Closed beta: a new account needs the challenge's invite and a free place (AC-AUTH-14);
+        a number that meets a full beta goes on the waitlist."""
+        config, now, invite_id = self._deps.config, self._deps.clock.now(), challenge.invite_id
         if not config.value("beta.invite_only"):
             return None
         active = (await session.execute(ACTIVE_THIS_MONTH, {"now": now})).scalar_one()
         if active >= int(config.value("beta.max_active_users")):
-            return AppError(BETA_FULL, "closed beta is full")
+            waiting = {"phone": challenge.phone_hash, "invite": invite_id, "now": now}
+            await session.execute(WAITLIST, waiting)
+            return AppError(BETA_FULL, "closed beta is full; the number is on the waitlist")
         used = (await session.execute(_USE_INVITE, {"id": invite_id, "now": now})).first()
         if invite_id is None or used is None:
             return AppError(INVITE_INVALID, "a new account needs a valid invite code")

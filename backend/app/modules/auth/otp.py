@@ -67,6 +67,10 @@ _INVITE = text(
     "SELECT id FROM beta_invites WHERE code_hash = :code AND used_count < max_uses"
     " AND (expires_at IS NULL OR expires_at > :now)"
 )
+WAITLIST = text(  # AC-AUTH-14: who met a full beta, by number hash only (ASM-398)
+    "INSERT INTO beta_waitlist (phone_hash, invite_id, created_at) VALUES (:phone, :invite, :now)"
+    " ON CONFLICT (phone_hash) DO NOTHING"
+)
 ACTIVE_THIS_MONTH = text(  # the calendar month in Viet Nam
     "SELECT count(*) FROM users WHERE status IN ('active', 'restricted') AND last_active_at >="
     " date_trunc('month', CAST(:now AS timestamptz) AT TIME ZONE 'Asia/Ho_Chi_Minh')"
@@ -113,7 +117,7 @@ class OtpService:
         phone = self.phone_hash(request.phone_e164)
         await self._cooldown(phone, request.purpose)
         await self._limit(phone, request)
-        invite = await self._invite(request.invite_code) if request.invite_code else None
+        invite = await self._invite(request.invite_code, phone) if request.invite_code else None
         return await self._issue(request, phone, invite, previous=None)
 
     async def resend(
@@ -159,16 +163,19 @@ class OtpService:
             ],
         )
 
-    async def _invite(self, code: str) -> UUID:
+    async def _invite(self, code: str, phone: str) -> UUID:
         code_hash = self._keys.phone.digest("invite", code.strip().upper())
         now = self._clock.now()
         async with self._db.transaction() as session:
             invite = (await session.execute(_INVITE, {"code": code_hash, "now": now})).scalar()
             active = (await session.execute(ACTIVE_THIS_MONTH, {"now": now})).scalar_one()
+            full = active >= int(self._config.value("beta.max_active_users"))
+            if invite is not None and full:
+                await session.execute(WAITLIST, {"phone": phone, "invite": invite, "now": now})
         if invite is None:
             raise AppError(INVITE_INVALID, "invite code is not valid")
-        if active >= int(self._config.value("beta.max_active_users")):
-            raise AppError(BETA_FULL, "closed beta is full")
+        if full:
+            raise AppError(BETA_FULL, "closed beta is full; the number is on the waitlist")
         return UUID(str(invite))
 
     async def _issue(
