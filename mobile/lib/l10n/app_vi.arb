@@ -13,5 +13,8 @@
   "start": "Bắt đầu",
   "terms": "Điều khoản",
   "privacy": "Quyền riêng tư",
-  "communityStandards": "Tiêu chuẩn cộng đồng"
+  "communityStandards": "Tiêu chuẩn cộng đồng",
+  "updateTitle": "Cần cập nhật ứng dụng",
+  "updateBody": "Bản ứng dụng này đã cũ. Vui lòng cập nhật để tiếp tục.",
+  "update": "Cập nhật"
 }

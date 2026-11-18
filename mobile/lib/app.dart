@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/router.dart';
 import 'core/theme.dart';
+import 'features/startup/version_gate.dart';
 import 'l10n/gen/app_localizations.dart';
 
 class HangMuApp extends ConsumerWidget {
@@ -23,6 +24,7 @@ class HangMuApp extends ConsumerWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       routerConfig: ref.watch(routerProvider),
+      builder: (context, child) => VersionGate(child: child ?? const SizedBox.shrink()),
     );
   }
 }
