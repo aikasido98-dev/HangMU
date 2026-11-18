@@ -5,8 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../application/account.dart';
 
-/// AUTH-10 (10 §10.5): the number and the birth date, half hidden; the way to the sessions; sign
-/// out. Data export and account deletion join with chapter 20 (slice 07).
+/// AUTH-10 (10 §10.5): the number and the birth date, half hidden; the way to the phone change
+/// and the sessions; sign out. Data export and account deletion join with chapter 20 (slice 07).
 class AccountScreen extends ConsumerWidget {
   const AccountScreen({super.key});
 
@@ -27,6 +27,11 @@ class AccountScreen extends ConsumerWidget {
             error: (_, _) => [ListTile(title: Text(text.networkError))],
           ),
           const Divider(),
+          ListTile(
+            title: Text(text.changePhone),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/account/phone'),
+          ),
           ListTile(
             title: Text(text.sessionsTitle),
             trailing: const Icon(Icons.chevron_right),

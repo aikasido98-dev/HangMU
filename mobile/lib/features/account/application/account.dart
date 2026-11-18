@@ -1,5 +1,6 @@
 import 'package:hangmu_api/hangmu_api.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../core/api_failure.dart';
 import '../../../core/providers.dart';
@@ -50,5 +51,34 @@ class AccountActions extends _$AccountActions {
       // the session ends anyway when its tokens expire
     }
     await ref.read(sessionProvider.notifier).signOut();
+  }
+
+  /// AUTH-14 step 1: a code to the new number and one to the current number (HM-AUTH-015).
+  Future<PhoneChangePair> startPhoneChange(String newPhone) async {
+    final auth = await _auth;
+    final started = await apiCall(
+      () => auth.startPhoneChange(
+        idempotencyKey: const Uuid().v4(),
+        startPhoneChangeRequest: StartPhoneChangeRequest(newPhone: newPhone),
+      ),
+    );
+    return started.data!.challengeIds;
+  }
+
+  /// AUTH-14 step 2: both codes; every other session ends (TC-AUTH-011).
+  Future<void> finishPhoneChange(PhoneChangePair ids, {required String fresh, required String old}) async {
+    final auth = await _auth;
+    await apiCall(
+      () => auth.verifyPhoneChange(
+        idempotencyKey: const Uuid().v4(),
+        verifyPhoneChangeRequest: VerifyPhoneChangeRequest(
+          challengeIds: ids,
+          codes: VerifyPhoneChangeRequestCodes(new_: fresh, old: old),
+        ),
+      ),
+    );
+    ref
+      ..invalidate(myAccountProvider)
+      ..invalidate(mySessionsProvider);
   }
 }

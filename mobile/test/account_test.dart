@@ -50,6 +50,14 @@ class FakeAccount implements HttpClientAdapter {
       ('GET', '/me/sessions') => reply(200, {
         'data': [session('s1', current: true), session('s2', current: false)],
       }),
+      ('POST', '/me/phone-change') => reply(200, {
+        'challenge_ids': {'new': 'c-new', 'old': 'c-old'},
+        'resend_after_seconds': 60,
+      }),
+      ('POST', '/me/phone-change/verify') when (jsonDecode(options.data as String) as Map)['codes']['old'] == '000000' =>
+        reply(422, {
+          'error': {'code': 'AUTH_PHONE_INVALID', 'message': '', 'request_id': 'q', 'details': {}},
+        }),
       _ => reply(204),
     };
   }
@@ -110,5 +118,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(fake.calls, contains('POST /auth/logout'));
     expect(find.text('Bắt đầu'), findsOneWidget);
+  });
+
+  testWidgets('AUTH-14 asks for both codes; an unusable number gets the generic message', (
+    tester,
+  ) async {
+    final fake = await openAccount(tester);
+    await tester.tap(find.text('Đổi số điện thoại'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('new_phone')), '0912 000 999');
+    await tester.tap(find.text('Nhận mã'));
+    await tester.pumpAndSettle();
+    expect(fake.calls, contains('POST /me/phone-change'));
+    await tester.enterText(find.byKey(const Key('code_new')), '111111');
+    await tester.enterText(find.byKey(const Key('code_old')), '000000');
+    await tester.tap(find.text('Tiếp tục'));
+    await tester.pumpAndSettle();
+    expect(find.text('Không dùng được số này.'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('code_old')), '222222');
+    await tester.tap(find.text('Tiếp tục'));
+    await tester.pumpAndSettle();
+    expect(find.text('Đã đổi số điện thoại. Các thiết bị khác đã được đăng xuất.'), findsOneWidget);
+    expect(find.text('Tài khoản'), findsOneWidget);
   });
 }

@@ -115,5 +115,15 @@
   "signOutOthers": "Đăng xuất các thiết bị khác",
   "confirmSignOutOne": "Đăng xuất thiết bị này khỏi tài khoản?",
   "confirmSignOutOthers": "Đăng xuất mọi thiết bị khác?",
-  "cancel": "Hủy"
+  "cancel": "Hủy",
+  "changePhone": "Đổi số điện thoại",
+  "newPhone": "Số di động mới",
+  "codeToNew": "Mã gửi tới số mới",
+  "codeToOld": "Mã gửi tới số hiện tại",
+  "phoneUnusable": "Không dùng được số này.",
+  "@phoneUnusable": {
+    "description": "TC-AUTH-011: thông điệp chung, không nói số đã có chủ"
+  },
+  "phoneChanged": "Đã đổi số điện thoại. Các thiết bị khác đã được đăng xuất.",
+  "lostOldNumber": "Không còn dùng số cũ? Hãy liên hệ hỗ trợ."
 }

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../features/account/presentation/account_screen.dart';
+import '../features/account/presentation/phone_change_screen.dart';
 import '../features/account/presentation/sessions_screen.dart';
 import '../features/auth/application/session.dart';
 import '../features/auth/presentation/otp_screen.dart';
@@ -70,6 +71,10 @@ GoRouter router(Ref ref) {
       ),
       GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
       GoRoute(path: '/account', builder: (context, state) => const AccountScreen()),
+      GoRoute(
+        path: '/account/phone',
+        builder: (context, state) => const PhoneChangeScreen(),
+      ),
       GoRoute(
         path: '/account/sessions',
         builder: (context, state) => const SessionsScreen(),
