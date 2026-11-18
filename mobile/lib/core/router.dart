@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../features/auth/application/session.dart';
+import '../features/auth/presentation/otp_screen.dart';
 import '../features/auth/presentation/phone_screen.dart';
 import '../features/auth/presentation/step_placeholder.dart';
 import '../features/auth/presentation/welcome_screen.dart';
@@ -39,6 +40,7 @@ GoRouter router(Ref ref) {
         builder: (context, state) => WelcomeScreen(onStart: () => context.push('/auth/phone')),
       ),
       GoRoute(path: '/auth/phone', builder: (context, state) => const PhoneScreen()),
+      GoRoute(path: '/auth/otp', builder: (context, state) => const OtpScreen()),
       GoRoute(
         path: '/onboarding/:step',
         builder: (context, state) => StepPlaceholder(state.pathParameters['step']!),

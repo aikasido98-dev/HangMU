@@ -33,5 +33,36 @@
     }
   },
   "networkError": "Không kết nối được. Thử lại nhé.",
+  "otpTitle": "Nhập mã",
+  "otpSentTo": "Mã 6 số đã gửi tới {phone}",
+  "@otpSentTo": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "resendIn": "Gửi lại mã sau {seconds} giây",
+  "@resendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "resend": "Gửi lại mã",
+  "changeNumber": "Đổi số",
+  "otpWrong": "Mã không đúng, bạn còn {count} lần",
+  "@otpWrong": {
+    "description": "AUTH-05, 10 §10.5",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "otpExpired": "Mã đã hết hạn. Hãy gửi lại mã.",
+  "otpLocked": "Bạn đã nhập sai quá số lần cho phép. Hãy gửi lại mã.",
+  "inviteNeeded": "Số mới cần mã mời hợp lệ trong thời gian thử nghiệm.",
   "comingNext": "Bước này sẽ có ở bản tiếp theo."
 }

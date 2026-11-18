@@ -72,6 +72,25 @@ Future<FakeAuth> openApp(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('AUTH-02 then AUTH-05: a wrong code says how many tries are left, the right '
+      'one moves on to the next onboarding step', (tester) async {
+    await openApp(tester);
+    await tester.enterText(find.byKey(const Key('phone')), '0912 345 678');
+    await tester.tap(find.text('Nhận mã'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Mã 6 số đã gửi tới +84912345678'), findsOneWidget);
+    expect(find.textContaining('Gửi lại mã sau'), findsOneWidget);  // 60-second countdown
+    await tester.enterText(find.byKey(const Key('code')), '000000');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Mã không đúng, bạn còn 4 lần'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('code')), '123456');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('dob'), findsOneWidget);
+  });
+
   testWidgets('AUTH-02 refuses a short number itself and shows the waitlist of a full beta', (
     tester,
   ) async {
