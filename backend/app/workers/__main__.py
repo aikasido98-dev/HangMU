@@ -7,13 +7,14 @@ import signal
 import sys
 
 from app.core.clock import SystemClock
-from app.core.config import Registry
+from app.core.config import ConfigService, DbConfigSource, Registry
 from app.core.db import Database
 from app.core.logging import configure_logging
 from app.core.settings import get_settings
 from app.core.telemetry import configure_telemetry, observe_database
+from app.modules.auth.purge import AccountPurge
 
-from .runtime import relay_for, run_scheduler, run_worker
+from .runtime import Job, relay_for, run_scheduler, run_worker
 
 
 async def _main(role: str) -> None:
@@ -24,7 +25,8 @@ async def _main(role: str) -> None:
         raise SystemExit("DATABASE_URL is required")
     db, clock = Database(settings.database_url.get_secret_value()), SystemClock()
     observe_database(db)
-    relay = relay_for(db, clock, Registry.load(settings.config_dir, settings.app_env))
+    registry = Registry.load(settings.config_dir, settings.app_env)
+    relay = relay_for(db, clock, registry)
     stop = asyncio.Event()
     if sys.platform != "win32":
         for sig in (signal.SIGTERM, signal.SIGINT):
@@ -33,7 +35,15 @@ async def _main(role: str) -> None:
         if role == "worker":
             await run_worker(relay, stop)
         else:
-            await run_scheduler(db, clock, relay, stop)
+            config = ConfigService(registry, DbConfigSource(db), clock)
+            await config.start()
+            purge = AccountPurge(db, clock, config)
+            jobs: tuple[tuple[str, Job], ...] = (
+                ("config_refresh", config.refresh),  # values changed in ADM-08 apply next hour
+                ("pending_accounts", purge.pending_accounts),
+                ("otp_challenges", purge.otp_challenges),
+            )
+            await run_scheduler(db, clock, relay, stop, jobs)
     finally:
         await db.dispose()
 

@@ -2,8 +2,9 @@
 
 - worker: drains the outbox continuously; consumers are registered by modules in CONSUMERS.
 - scheduler: exactly one leader at a time, elected with a PostgreSQL advisory lock held on a
-  dedicated connection; runs periodic maintenance (outbox purge, expired idempotency keys) and
-  samples the outbox lag and dead events for the alerts of spec 03 §3.11.
+  dedicated connection; runs periodic maintenance (outbox purge, expired idempotency keys, then
+  the jobs modules hand in, e.g. the account purge of chapter 10) and samples the outbox lag and
+  dead events for the alerts of spec 03 §3.11.
 Jobs on Procrastinate arrive with the first slice that needs a job queue (ADR-005).
 """
 
@@ -12,7 +13,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
-from collections.abc import Mapping, Sequence
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from datetime import timedelta
 
 from opentelemetry import metrics
@@ -40,6 +41,9 @@ _DEAD = _meter.create_gauge("hangmu.outbox.dead", unit="1", description="Dead ev
 
 # event_type → [(consumer name, handler)]; modules add theirs in later slices.
 CONSUMERS: Mapping[str, Sequence[tuple[str, Handler]]] = {}
+
+# A maintenance job returns how many rows it handled; (name, job) pairs run in order every hour.
+Job = Callable[[], Awaitable[int]]
 
 
 def relay_for(
@@ -70,9 +74,19 @@ async def purge_idempotency_keys(db: Database, clock: Clock) -> int:
     return int(getattr(deleted, "rowcount", 0))
 
 
-async def maintain(db: Database, clock: Clock, relay: OutboxRelay) -> None:
-    outbox, keys = await relay.purge(), await purge_idempotency_keys(db, clock)
-    _log.info("maintenance done", extra={"outbox_purged": outbox, "idempotency_purged": keys})
+async def maintain(
+    db: Database, clock: Clock, relay: OutboxRelay, jobs: Sequence[tuple[str, Job]] = ()
+) -> None:
+    done = {
+        "outbox": await relay.purge(),
+        "idempotency_keys": await purge_idempotency_keys(db, clock),
+    }
+    for name, job in jobs:
+        try:
+            done[name] = await job()
+        except Exception:  # one failing job must not starve the others; it runs again next hour
+            _log.exception("maintenance job failed", extra={"job": name})
+    _log.info("maintenance done", extra={"handled": done})
 
 
 async def sample_backlog(relay: OutboxRelay) -> None:
@@ -82,7 +96,11 @@ async def sample_backlog(relay: OutboxRelay) -> None:
 
 
 async def run_scheduler(
-    db: Database, clock: Clock, relay: OutboxRelay, stop: asyncio.Event
+    db: Database,
+    clock: Clock,
+    relay: OutboxRelay,
+    stop: asyncio.Event,
+    jobs: Sequence[tuple[str, Job]] = (),
 ) -> None:
     while not stop.is_set():
         async with db.engine.connect() as conn:  # the lock lives as long as this connection
@@ -96,7 +114,7 @@ async def run_scheduler(
                 next_maintenance = clock.now()
                 while not stop.is_set():
                     if clock.now() >= next_maintenance:
-                        await maintain(db, clock, relay)
+                        await maintain(db, clock, relay, jobs)
                         next_maintenance = clock.now() + MAINTENANCE_EVERY
                     await sample_backlog(relay)
                     await _sleep(stop, SAMPLE_EVERY)

@@ -16,7 +16,13 @@ from app.core.config import Registry
 from app.core.db import Database
 from app.core.outbox import NewEvent, OutboxEvent, OutboxWriter
 from app.core.settings import Settings
-from app.workers.runtime import purge_idempotency_keys, relay_for, run_scheduler, run_worker
+from app.workers.runtime import (
+    maintain,
+    purge_idempotency_keys,
+    relay_for,
+    run_scheduler,
+    run_worker,
+)
 
 from .conftest import alembic
 
@@ -88,3 +94,18 @@ async def test_expired_idempotency_keys_are_purged(db: Database) -> None:
                 {"k": uuid4(), "e": expires},
             )
     assert await purge_idempotency_keys(db, FrozenClock(NOW)) == 1
+
+
+@pytest.mark.anyio
+async def test_a_failing_maintenance_job_does_not_stop_the_next(db: Database) -> None:
+    clock, ran = FrozenClock(NOW), []
+
+    async def broken() -> int:
+        raise RuntimeError("database went away")
+
+    async def counted() -> int:
+        ran.append("counted")
+        return 3
+
+    await maintain(db, clock, relay_for(db, clock, REGISTRY), (("a", broken), ("b", counted)))
+    assert ran == ["counted"]

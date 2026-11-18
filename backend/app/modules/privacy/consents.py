@@ -11,6 +11,7 @@ Document texts come only from the database; lawyers write them [XNBN], code neve
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from http import HTTPStatus
@@ -54,6 +55,7 @@ _LATEST = text(
     " ORDER BY consent_type, occurred_at DESC, id DESC"
 )
 _BAND = text("SELECT age_band FROM users WHERE id = :user")
+_ERASE = text("DELETE FROM user_consents WHERE user_id = ANY(:ids)")
 _RECORD = text(
     "INSERT INTO user_consents (id, user_id, consent_type, action, document_version,"
     " document_hash, surface, app_version, locale, occurred_at) VALUES (:id, :user, :type,"
@@ -151,6 +153,12 @@ class ConsentService:
             if _major(row.document_version) != _major(document.version):
                 return False
         return True
+
+
+async def erase_consents(session: AsyncSession, user_ids: Sequence[UUID]) -> int:
+    """Drop the consents of accounts purged before activation (10.3 mục 10, ASM-396)."""
+    erased = await session.execute(_ERASE, {"ids": list(user_ids)})
+    return int(getattr(erased, "rowcount", 0))
 
 
 def _major(version: str | None) -> str | None:

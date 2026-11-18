@@ -32,6 +32,7 @@ auth.refresh_token.ttl_days: {type: int}
 auth.revocation.max_propagation_seconds: {type: int}
 auth.session.absolute_ttl_days: {type: int}
 auth.session.max_active: {type: int}
+auth.unverified_purge_hours: {type: int}
 auth.phone.vn_mobile_prefixes:  # "mới" in 10 §10.12 (ASM-201); added by DEC-060
   {type: "list[str]", review: "ASM-201: đầu số di động hiện hành; vận hành cập nhật qua ADM-08 khi nhà mạng thêm đầu số"}
 api.idempotency.in_progress_timeout_seconds: {type: int, parse: leading}
