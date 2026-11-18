@@ -24,6 +24,7 @@ from app.core.ratelimit import RateLimiter
 from app.core.settings import Settings
 from app.modules.auth.login import LoginService, VerifyRequest
 from app.modules.auth.otp import AuthDeps, OtpRequest, OtpService
+from app.modules.auth.review import ReviewAccounts
 from app.modules.auth.sessions import Device
 from app.modules.auth.sms import SinkSmsProvider, SmsSender
 from app.modules.auth.tokens import TokenSigner, signing_keys
@@ -82,6 +83,7 @@ async def env(fresh_database: str) -> AsyncIterator[SimpleNamespace]:
         login=LoginService(deps, otp, tokens),
         config=config,
         source=source,
+        reviews=ReviewAccounts(deps, otp),
     )
     await sink.aclose()
     await db.dispose()
@@ -242,3 +244,23 @@ async def test_hm_auth_204_a_suspended_member_gets_the_limited_scope(env: Simple
     logged_in = await verify(env, challenge_id, code, installation)
     claims = jwt.decode(logged_in.access_token, options={"verify_signature": False})
     assert (claims["scope"], logged_in.status) == ("limited.suspended", "suspended")
+
+
+@pytest.mark.anyio
+async def test_ac_auth_15_a_store_review_account_signs_in_with_its_static_code(
+    env: SimpleNamespace,
+) -> None:
+    reviewer = await add_user(env, last_active_at=T0 - timedelta(days=120))
+    code = await env.reviews.rotate(reviewer)
+    installation = uuid4()
+    started = await env.otp.start(OtpRequest(PHONE, installation, "203.0.113.7", None))
+    assert (await env.sink.get("/test/sms/messages")).json() == []  # no SMS at all
+    logged_in = await verify(env, started.challenge_id, code, installation)
+    assert (logged_in.user_id, logged_in.next_step) == (reviewer, "none")  # never asked AUTH-13
+    logins = "SELECT target_id FROM audit_logs WHERE action = 'auth.review_account_login'"
+    assert await sql(env, logins) == [(str(reviewer),)]
+    other = "+84900000002"
+    started = await env.otp.start(OtpRequest(other, installation, "203.0.113.7", None))
+    elsewhere = await refused(verify(env, started.challenge_id, code, installation))
+    assert elsewhere.code == "AUTH_OTP_INVALID"  # the static code is for its own number only
+    assert (await sql(env, "SELECT count(*) FROM users"))[0][0] == 1
