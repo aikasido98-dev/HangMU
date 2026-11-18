@@ -5,7 +5,10 @@ import 'package:hangmu/app.dart';
 import 'package:hangmu/features/startup/version_gate.dart';
 
 Widget appWhere({required bool mustUpdate}) => ProviderScope(
-  overrides: [mustUpdateProvider.overrideWith((ref) async => mustUpdate)],
+  overrides: [
+    mustUpdateProvider.overrideWith((ref) async => mustUpdate),
+    startupProvider.overrideWith((ref) async {}),
+  ],
   child: const HangMuApp(),
 );
 

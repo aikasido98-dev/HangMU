@@ -64,5 +64,14 @@
   "otpExpired": "Mã đã hết hạn. Hãy gửi lại mã.",
   "otpLocked": "Bạn đã nhập sai quá số lần cho phép. Hãy gửi lại mã.",
   "inviteNeeded": "Số mới cần mã mời hợp lệ trong thời gian thử nghiệm.",
-  "comingNext": "Bước này sẽ có ở bản tiếp theo."
+  "comingNext": "Bước này sẽ có ở bản tiếp theo.",
+  "identityTitle": "Họ tên và ngày sinh",
+  "fullName": "Họ và tên",
+  "birthDate": "Ngày sinh",
+  "identityWhy": "Thông tin bắt buộc theo quy định, không hiển thị với người khác.",
+  "@identityWhy": {
+    "description": "AUTH-08, 10 §10.5"
+  },
+  "requiredField": "Vui lòng nhập thông tin này",
+  "continueLabel": "Tiếp tục"
 }

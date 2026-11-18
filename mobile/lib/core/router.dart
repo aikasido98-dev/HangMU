@@ -7,6 +7,7 @@ import '../features/auth/presentation/otp_screen.dart';
 import '../features/auth/presentation/phone_screen.dart';
 import '../features/auth/presentation/step_placeholder.dart';
 import '../features/auth/presentation/welcome_screen.dart';
+import '../features/onboarding/presentation/identity_screen.dart';
 
 part 'router.g.dart';
 
@@ -41,6 +42,7 @@ GoRouter router(Ref ref) {
       ),
       GoRoute(path: '/auth/phone', builder: (context, state) => const PhoneScreen()),
       GoRoute(path: '/auth/otp', builder: (context, state) => const OtpScreen()),
+      GoRoute(path: '/onboarding/dob', builder: (context, state) => const IdentityScreen()),
       GoRoute(
         path: '/onboarding/:step',
         builder: (context, state) => StepPlaceholder(state.pathParameters['step']!),

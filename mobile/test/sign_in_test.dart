@@ -59,6 +59,7 @@ Future<FakeAuth> openApp(WidgetTester tester) async {
     ProviderScope(
       overrides: [
         mustUpdateProvider.overrideWith((ref) async => false),
+        startupProvider.overrideWith((ref) async {}),
         installationIdProvider.overrideWith((ref) async => 'install-1'),
         apiProvider.overrideWith((ref) async => HangmuApi(dio: dio, interceptors: const [])),
       ],
@@ -88,7 +89,7 @@ void main() {
     await tester.enterText(find.byKey(const Key('code')), '123456');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('dob'), findsOneWidget);
+    expect(find.text('Họ tên và ngày sinh'), findsOneWidget);  // AUTH-08 comes next
   });
 
   testWidgets('AUTH-02 refuses a short number itself and shows the waitlist of a full beta', (
