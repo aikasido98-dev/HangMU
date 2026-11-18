@@ -22,7 +22,7 @@ from redis.asyncio import Redis
 from redis.asyncio.retry import Retry
 from redis.backoff import NoBackoff
 
-from .core.clock import SystemClock
+from .core.clock import Clock, SystemClock
 from .core.config import ConfigService, DbConfigSource, MemoryConfigSource, Registry
 from .core.config.api import require_supported_app
 from .core.config.api import router as config_router
@@ -96,22 +96,21 @@ def _attach_commands(app: FastAPI, database: Database | None, http: httpx2.Async
     if database is None:
         return
     settings, registry, config = app.state.settings, app.state.registry, app.state.config
+    clock = app.state.clock
     observe_database(database)
     app.state.idempotency = IdempotencyStore(
         database,
-        SystemClock(),
+        clock,
         ttl=timedelta(hours=registry.value("api.idempotency.ttl_hours")),
         in_progress_timeout=timedelta(
             seconds=registry.value("api.idempotency.in_progress_timeout_seconds")
         ),
     )
     sms = sms_sender_for(settings, registry.value("qa.test_hooks.allowed_envs"), http)
-    deps = AuthDeps(
-        database, key_material(settings), config, SystemClock(), sms, app.state.rate_limiter
-    )
+    deps = AuthDeps(database, key_material(settings), config, clock, sms, app.state.rate_limiter)
     app.state.otp = OtpService(deps)
     ttl = timedelta(minutes=registry.value("auth.access_token.ttl_minutes"))
-    tokens = TokenSigner(signing_keys(settings), SystemClock(), ttl)
+    tokens = TokenSigner(signing_keys(settings), clock, ttl)
     app.state.login = LoginService(deps, app.state.otp, tokens)
     app.state.guard = Guard(deps, tokens, app.state.redis)
     app.state.identify = app.state.guard.identify
@@ -121,21 +120,45 @@ def _attach_commands(app: FastAPI, database: Database | None, http: httpx2.Async
     app.state.accounts = AccountService(deps)
     app.state.owner_confirmation = OwnerConfirmation(deps)
     app.state.phone_change = PhoneChange(deps, app.state.otp)
-    app.state.consents = ConsentService(database, SystemClock())
+    app.state.consents = ConsentService(database, clock)
     app.state.profiles = ProfileService(deps)
 
 
-def create_app(settings: Settings | None = None, *, redis: Redis | None = None) -> FastAPI:
-    """``redis`` replaces the client built from ``REDIS_URL`` (tests pass a fake)."""
+def _attach_probes(app: FastAPI, database: Database | None) -> None:
+    @app.get("/healthz", include_in_schema=False)
+    async def healthz() -> dict[str, str]:
+        """Liveness probe: the process serves requests."""
+        return {"status": "ok"}
+
+    @app.get("/readyz", include_in_schema=False)
+    async def readyz() -> dict[str, str]:
+        """Readiness probe: the database answers."""
+        if database is None or not await database.ping():
+            raise AppError(CoreError.SERVICE_UNAVAILABLE, "database not ready")
+        return {"status": "ready"}
+
+
+def create_app(
+    settings: Settings | None = None,
+    *,
+    redis: Redis | None = None,
+    clock: Clock | None = None,
+    http: httpx2.AsyncClient | None = None,
+) -> FastAPI:
+    """End-to-end tests pass fakes for what lies outside the process: ``redis`` replaces the
+    client of ``REDIS_URL``, ``clock`` the system clock, ``http`` the client for SMS aggregators
+    (the caller then closes it)."""
     settings = settings or get_settings()
+    clock = clock or SystemClock()
     configure_logging(settings.log_level)
     configure_telemetry(settings, "api")
     registry = Registry.load(settings.config_dir, settings.app_env)
     database = Database(settings.database_url.get_secret_value()) if settings.database_url else None
     source = DbConfigSource(database) if database is not None else MemoryConfigSource()
-    config = ConfigService(registry, source, SystemClock())
+    config = ConfigService(registry, source, clock)
     redis = redis if redis is not None else _redis(settings)
-    http = httpx2.AsyncClient(timeout=SMS_TIMEOUT.total_seconds())  # SMS aggregators
+    owns_http = http is None
+    http = http or httpx2.AsyncClient(timeout=SMS_TIMEOUT.total_seconds())  # SMS aggregators
 
     async def refresh_forever() -> None:
         while True:
@@ -154,7 +177,8 @@ def create_app(settings: Settings | None = None, *, redis: Redis | None = None) 
             await database.dispose()
         if redis is not None:
             await redis.aclose()
-        await http.aclose()
+        if owns_http:
+            await http.aclose()
 
     app = FastAPI(
         title="Hang MU API",
@@ -166,18 +190,17 @@ def create_app(settings: Settings | None = None, *, redis: Redis | None = None) 
         telemetry=NATIVE_TELEMETRY_OFF,
     )
     app.state.settings = settings
+    app.state.clock = clock
     app.state.registry = registry
     app.state.config = config
     app.state.cursors = CursorCodec(
         _cursor_keys(settings),
-        SystemClock(),
+        clock,
         timedelta(hours=registry.value("api.cursor.ttl_hours")),
     )
     app.state.database = database
     app.state.redis = redis
-    app.state.rate_limiter = (
-        RateLimiter(redis, config, SystemClock()) if redis is not None else None
-    )
+    app.state.rate_limiter = RateLimiter(redis, config, clock) if redis is not None else None
     _attach_commands(app, database, http)
     install_error_handlers(app)
     app.include_router(config_router)
@@ -188,16 +211,5 @@ def create_app(settings: Settings | None = None, *, redis: Redis | None = None) 
     app.add_middleware(TelemetryMiddleware)
     app.add_middleware(RequestContextMiddleware)
 
-    @app.get("/healthz", include_in_schema=False)
-    async def healthz() -> dict[str, str]:
-        """Liveness probe: the process serves requests."""
-        return {"status": "ok"}
-
-    @app.get("/readyz", include_in_schema=False)
-    async def readyz() -> dict[str, str]:
-        """Readiness probe: the database answers."""
-        if database is None or not await database.ping():
-            raise AppError(CoreError.SERVICE_UNAVAILABLE, "database not ready")
-        return {"status": "ready"}
-
+    _attach_probes(app, database)
     return app
