@@ -28,6 +28,7 @@ from .guard import Caller, Guard, scoped
 from .login import PER_IP_DEVICE, LoginService, VerifyRequest
 from .onboarding import OnboardingService
 from .otp import PHONE_INVALID, OtpRequest, OtpService
+from .owner import OwnerConfirmation
 from .phone import normalize_vn_mobile
 from .refresh import RefreshService
 from .sessions import Device, SessionService
@@ -209,6 +210,10 @@ async def logout(
 
 
 Member = Annotated[Caller, Depends(scoped("user"))]
+Signed = Annotated[  # any signed-in session; the service decides with 409 (10 §10.6)
+    Caller,
+    Depends(scoped(OWNER_CHECK, "pending", "user", "limited.suspended", "limited.deletion")),
+]
 Holder = Annotated[Caller, Depends(scoped("user", "limited.suspended", "limited.deletion"))]
 
 
@@ -269,6 +274,32 @@ async def end_session(request: Request, caller: Member, session_id: UUID) -> Res
         await sessions.revoke(session, [session_id], reason)
     await request.app.state.guard.forget([session_id])
     return Response(status_code=204)
+
+
+class OwnerAnswerIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    decision: Literal["mine", "not_mine"]
+
+
+@router.post("/auth/owner-confirmation", openapi_extra=limit_class_of(LimitClass.AUTH))
+async def owner_confirmation(
+    body: OwnerAnswerIn, request: Request, caller: Signed, store: Store, ident: Key
+) -> JSONResponse:
+    """AUTH-13, answered once; the client then refreshes with the token it holds (ASM-400)."""
+    service: OwnerConfirmation = request.app.state.owner_confirmation
+    guard: Guard = request.app.state.guard
+    revoked: list[UUID] = []
+
+    async def work(session: AsyncSession) -> dict[str, object]:
+        who = (caller.user_id, caller.session_id)
+        step, ended = await service.answer(session, who, body.decision, _ip(request))
+        revoked.extend(ended)
+        return {"next_step": step}
+
+    response = await store.execute(ident, 200, work)
+    await guard.forget(revoked)
+    return response
 
 
 class IdentityIn(BaseModel):

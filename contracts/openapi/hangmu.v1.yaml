@@ -255,6 +255,51 @@ paths:
           $ref: '#/components/responses/RateLimited'
         default:
           $ref: '#/components/responses/Error'
+  /auth/owner-confirmation:
+    post:
+      operationId: confirmOwner
+      tags: [auth]
+      summary: Trả lời "Đây có phải tài khoản của bạn?" khi số bị tái cấp (AUTH-13)
+      description: >-
+        Chỉ phiên `pending.owner_check` (verify trả `next_step = confirm_owner`) trả lời được, một
+        lần; lần sau hay phiên khác nhận 409 `STATE_TRANSITION_INVALID`. `not_mine`: tài khoản cũ
+        mất số, bị suspend lý do `owner_unverified`, mọi phiên bị thu hồi; số sang một tài khoản
+        `pending_verification` mới. Sau đó client gọi `POST /auth/refresh` bằng refresh token đang
+        giữ để nhận token của tài khoản đúng (ASM-399, ASM-400).
+      x-requirements: [HM-AUTH-016]
+      x-nfr-class: c2
+      x-rate-limit-class: auth
+      security: [{userBearer: []}]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [decision]
+              properties:
+                decision: {type: string, enum: [mine, not_mine]}
+      responses:
+        '200':
+          description: Bước kế tiếp; token mới lấy bằng refresh
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [next_step]
+                properties:
+                  next_step: {type: string, enum: [dob, guardian, consents, nickname, none]}
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
   /me/onboarding/identity:
     post:
       operationId: setMyIdentity
