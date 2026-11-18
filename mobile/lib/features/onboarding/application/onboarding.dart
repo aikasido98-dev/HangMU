@@ -67,4 +67,26 @@ class Onboarding extends _$Onboarding {
     final me = await apiCall(() => api.getProfileApi().readMe());
     _session.moveTo(me.data!.nextStep.value);
   }
+
+  /// AUTH-03 live check (`GET /nicknames/availability`): yes or no, never why (11 §11.6).
+  Future<bool> available(String nickname) async {
+    final api = await _api;
+    final answer = await apiCall(() => api.getProfileApi().nicknameAvailability(nickname: nickname));
+    return answer.data!.available;
+  }
+
+  /// AUTH-03: the nickname that ends onboarding (HM-AUTH-009). The account is now active, so
+  /// the tokens are refreshed for the user scope (ASM-395 d); the avatar is the server's pick
+  /// until the preset images exist (DEC-061 mục 5).
+  Future<void> nickname(String nickname) async {
+    final api = await _api;
+    final me = await apiCall(
+      () => api.getProfileApi().updateMe(
+        ifMatch: '"v0"',
+        updateMeRequest: UpdateMeRequest(nickname: nickname),
+      ),
+    );
+    await _session.refreshTokens();
+    _session.moveTo(me.data!.nextStep.value);
+  }
 }

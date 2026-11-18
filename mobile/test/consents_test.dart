@@ -89,6 +89,6 @@ void main() {
     expect(fake.granted.keys, ['terms', 'community_standards', 'privacy_notice']);
     expect(fake.granted['terms']!['document_version'], '1.1');
     expect(fake.granted['terms']!['surface'], 'AUTH-09');
-    expect(find.text('nickname'), findsOneWidget);
+    expect(find.text('Chọn nickname'), findsOneWidget); // AUTH-03 comes next
   });
 }

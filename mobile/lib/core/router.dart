@@ -9,6 +9,7 @@ import '../features/auth/presentation/step_placeholder.dart';
 import '../features/auth/presentation/welcome_screen.dart';
 import '../features/onboarding/presentation/consents_screen.dart';
 import '../features/onboarding/presentation/identity_screen.dart';
+import '../features/onboarding/presentation/nickname_screen.dart';
 
 part 'router.g.dart';
 
@@ -47,6 +48,10 @@ GoRouter router(Ref ref) {
       GoRoute(
         path: '/onboarding/consents',
         builder: (context, state) => const ConsentsScreen(),
+      ),
+      GoRoute(
+        path: '/onboarding/nickname',
+        builder: (context, state) => const NicknameScreen(),
       ),
       GoRoute(
         path: '/onboarding/:step',

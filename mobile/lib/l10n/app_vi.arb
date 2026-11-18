@@ -82,5 +82,14 @@
   "@allowAnalytics": {
     "description": "AUTH-09: công tắc riêng, mặc định tắt (HM-PRIV-512)"
   },
-  "read": "Xem"
+  "read": "Xem",
+  "nicknameTitle": "Chọn nickname",
+  "nicknameLabel": "Nickname",
+  "nicknameHint": "Chữ cái, số, dấu chấm, gạch dưới",
+  "nicknameFree": "Dùng được",
+  "nicknameTaken": "Nickname này chưa dùng được. Bạn thử tên khác nhé.",
+  "nicknameShort": "Nickname quá ngắn",
+  "nicknameLong": "Nickname quá dài",
+  "nicknameInvalid": "Chỉ dùng chữ cái, số, dấu chấm và gạch dưới",
+  "tryThese": "Gợi ý:"
 }
