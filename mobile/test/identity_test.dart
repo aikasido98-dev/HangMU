@@ -23,6 +23,13 @@ class FakeIdentity implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
+    if (options.method == 'GET') {  // the consents screen that comes next
+      return ResponseBody.fromString(
+        jsonEncode({'data': <Object>[]}),
+        200,
+        headers: {Headers.contentTypeHeader: [Headers.jsonContentType]},
+      );
+    }
     final body = jsonDecode(options.data as String) as Map<String, dynamic>;
     sent.add(body);
     final adult = (body['birth_date'] as String).compareTo('2010') < 0;
@@ -73,7 +80,7 @@ void main() {
     final fake = await fillIdentity(tester, DateTime(1996, 4, 2));
     expect(fake.sent.single['full_name'], 'Lê Văn Hư Cấu');
     expect(fake.sent.single['birth_date'], startsWith('1996-04-02'));
-    expect(find.text('consents'), findsOneWidget);
+    expect(find.text('Điều khoản'), findsOneWidget); // AUTH-09
   });
 
   testWidgets('AUTH-08: under 16 the next step is the guardian (HM-AUTH-503)', (tester) async {

@@ -73,5 +73,14 @@
     "description": "AUTH-08, 10 §10.5"
   },
   "requiredField": "Vui lòng nhập thông tin này",
-  "continueLabel": "Tiếp tục"
+  "continueLabel": "Tiếp tục",
+  "consentsTitle": "Điều khoản",
+  "agreeTerms": "Tôi đồng ý với Điều khoản dịch vụ",
+  "agreeCommunity": "Tôi đồng ý với Tiêu chuẩn cộng đồng",
+  "readPrivacy": "Tôi đã đọc Chính sách quyền riêng tư",
+  "allowAnalytics": "Cho phép phân tích để cải thiện sản phẩm",
+  "@allowAnalytics": {
+    "description": "AUTH-09: công tắc riêng, mặc định tắt (HM-PRIV-512)"
+  },
+  "read": "Xem"
 }

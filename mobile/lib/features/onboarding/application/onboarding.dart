@@ -31,4 +31,40 @@ class Onboarding extends _$Onboarding {
     );
     _session.moveTo(done.data!.nextStep.value);
   }
+
+  /// The documents in force, by type: version and Markdown text (20 §20.6).
+  Future<Map<String, ({String version, String content})>> documents() async {
+    final api = await _api;
+    final current = await apiCall(() => api.getPrivacyApi().currentLegalDocuments());
+    return {
+      for (final doc in current.data!.data)
+        doc.docType: (version: doc.version, content: doc.contentMd),
+    };
+  }
+
+  /// AUTH-09 (HM-PRIV-512): the three consents the service needs, at the versions shown, and
+  /// analytics only when switched on; `GET /me` then names the next step.
+  Future<void> consents(Map<String, String> versions, {required bool analytics}) async {
+    final api = await _api;
+    final appVersion = ref.read(appConfigProvider).appVersion;
+    Future<void> grant(String type, String? version) => apiCall(
+      () => api.getPrivacyApi().changeMyConsent(
+        consentType: type,
+        xAppVersion: appVersion,
+        changeMyConsentRequest: ChangeMyConsentRequest(
+          action: ChangeMyConsentRequestActionEnum.grant,
+          documentVersion: version,
+          surface: 'AUTH-09',
+        ),
+      ),
+    );
+    await grant('terms', versions['terms']);
+    await grant('community_standards', versions['community_standards']);
+    await grant('privacy_notice', versions['privacy']);
+    if (analytics) {
+      await grant('analytics', null);
+    }
+    final me = await apiCall(() => api.getProfileApi().readMe());
+    _session.moveTo(me.data!.nextStep.value);
+  }
 }
