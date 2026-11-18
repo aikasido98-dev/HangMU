@@ -2,7 +2,9 @@
 AC-AUTH-02, TC-AUTH-001; P-F F.4 idempotency)."""
 
 import asyncio
+import statistics
 import sys
+import time
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
@@ -69,7 +71,7 @@ async def api(fresh_database: str) -> AsyncIterator[SimpleNamespace]:
         )
     transport = httpx2.ASGITransport(app=app)
     async with httpx2.AsyncClient(transport=transport, base_url="http://api") as client:
-        yield SimpleNamespace(client=client, sink=sink, clock=clock)
+        yield SimpleNamespace(client=client, sink=sink, clock=clock, app=app, db=db)
     await sink.aclose()
     await db.dispose()
 
@@ -164,3 +166,39 @@ async def test_verify_signs_in_and_never_lets_tokens_be_cached(api: SimpleNamesp
     assert (done.json()["next_step"], done.json()["user"]["status"]) == ("none", "active")
     again = await api.client.post(VERIFY, json=body)
     assert again.json()["error"]["code"] == "AUTH_OTP_INVALID"  # natural idempotency
+
+
+@pytest.mark.anyio
+async def test_tc_auth_002_the_answer_takes_as_long_with_or_without_an_account(
+    api: SimpleNamespace,
+) -> None:
+    known = [f"09000001{n:02d}" for n in range(5)]
+    async with api.db.transaction() as session:
+        for typed in known:
+            await session.execute(
+                text(
+                    "INSERT INTO users (id, phone_e164, status, created_at)"
+                    " VALUES (:i, :p, 'active', :t)"
+                ),
+                {"i": uuid7(), "p": "+84" + typed[1:], "t": T0},
+            )
+    took: dict[str, list[float]] = {"known": [], "unknown": []}
+    for n, typed in enumerate(known):
+        for kind, phone in (("known", typed), ("unknown", f"09000002{n:02d}")):
+            began = time.perf_counter()
+            assert (await start(api, phone, str(uuid4()))).status_code == 201
+            took[kind].append(time.perf_counter() - began)
+    gap = abs(statistics.median(took["known"]) - statistics.median(took["unknown"]))
+    assert gap < 0.05  # seconds, at p50
+
+
+@pytest.mark.anyio
+async def test_ac_auth_16_a_request_from_abroad_is_served_like_any_other(
+    api: SimpleNamespace,
+) -> None:
+    abroad = httpx2.ASGITransport(app=api.app, client=("8.8.8.8", 40000))  # outside Viet Nam
+    async with httpx2.AsyncClient(transport=abroad, base_url="http://api") as client:
+        installation = str(uuid4())
+        body = {"phone": "0900 000 003", "installation_id": installation}
+        started = await client.post(START, json=body, headers=headers(installation))
+    assert started.status_code == 201  # no geo-blocking (HM-AUTH-008)

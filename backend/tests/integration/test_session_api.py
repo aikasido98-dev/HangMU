@@ -53,6 +53,13 @@ async def api(fresh_database: str) -> AsyncIterator[SimpleNamespace]:
         logins = [Login(user, "user", uuid4(), Device("android", "1.0.0"), None) for _ in range(3)]
         others = [await app.state.sessions.create(session, login) for login in logins[1:]]
         issued = await app.state.sessions.create(session, logins[0])
+        stranger = uuid7()
+        await session.execute(
+            text("INSERT INTO users (id, status, created_at) VALUES (:i, 'active', :t)"),
+            {"i": stranger, "t": T0},
+        )
+        login = Login(stranger, "user", uuid4(), Device("ios", "1.0.0"), None)
+        theirs = await app.state.sessions.create(session, login)
     access = tokens.issue(user, issued.session_id, "user", "18_plus")[0]
     other_access = tokens.issue(user, others[0].session_id, "user", "18_plus")[0]
     transport = httpx2.ASGITransport(app=app)
@@ -65,6 +72,8 @@ async def api(fresh_database: str) -> AsyncIterator[SimpleNamespace]:
             other_access=other_access,
             sid=issued.session_id,
             other_sid=others[0].session_id,
+            stranger_sid=theirs.session_id,
+            db=db,
         )
     await db.dispose()
 
@@ -123,3 +132,15 @@ async def test_a_session_of_someone_else_looks_like_no_session(api: SimpleNamesp
         f"/api/v1/me/sessions/{api.other_sid}", headers=bearer(api.access)
     )
     assert one.status_code == 204
+
+
+@pytest.mark.anyio
+async def test_ac_auth_05_a_token_reaches_its_own_account_only(api: SimpleNamespace) -> None:
+    url = f"/api/v1/me/sessions/{api.stranger_sid}"
+    refused = await api.client.delete(url, headers=bearer(api.access))
+    assert (refused.status_code, refused.json()["error"]["code"]) == (404, "NOT_FOUND")
+    listed = await api.client.get("/api/v1/me/sessions", headers=bearer(api.access))
+    assert str(api.stranger_sid) not in {s["id"] for s in listed.json()["data"]}
+    async with api.db.transaction() as session:
+        query = text("SELECT revoked_at FROM sessions WHERE id = :i")
+        assert (await session.execute(query, {"i": api.stranger_sid})).scalar_one() is None

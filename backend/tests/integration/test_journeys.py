@@ -1,5 +1,5 @@
 """Journeys 1 and 2 of spec 30 §30.7 over HTTP, the exit condition of slice 01 (31 §31.6), each
-ending with the log scan of TC-SEC-001.
+ending with the log scan of TC-SEC-001 (and TC-AUTH-013, its chapter 10 twin).
 
 Only what lies outside the process is faked: PostgreSQL is real, SMS go to the sink of 30 §30.3,
 Redis is fakeredis and time is a frozen clock.
