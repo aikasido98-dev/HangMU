@@ -97,3 +97,34 @@ def test_get_config_returns_flags_with_etag_and_304(client: TestClient) -> None:
     assert first.status_code == 200 and first.json()["flags"]["feature.ai.enabled"] is True
     assert "feature.chat.typing.enabled" not in first.json()["flags"]  # [V1]: no flag
     assert (again.status_code, again.content) == (304, b"")
+
+
+def test_version_policy_forces_an_update_below_the_minimum(client: TestClient) -> None:
+    """10 §10.6, NAV-03, DEC-062."""
+    source = client.app.state.config._source  # type: ignore[attr-defined]
+    url = "/api/v1/app/version-policy"
+    with client:
+        source.values |= {"app.min_supported_version.ios": "1.4", "app.latest_version.ios": "1.6.2"}
+        asyncio.run(client.app.state.config.refresh())  # type: ignore[attr-defined]
+        answers = {
+            version: client.get(url, params={"platform": "ios", "app_version": version}).json()
+            for version in ("1.3.9", "1.4.0+77", "1.10")
+        }
+        android = client.get(url, params={"platform": "android", "app_version": "1.0.0"})
+        bad = client.get(url, params={"platform": "ios", "app_version": "v1.4"})
+        source.values["app.min_supported_version.ios"] = "latest"
+        asyncio.run(client.app.state.config.refresh())  # type: ignore[attr-defined]
+        broken = client.get(url, params={"platform": "ios", "app_version": "0.1"})
+    assert {v: a["force_update"] for v, a in answers.items()} == {
+        "1.3.9": True,
+        "1.4.0+77": False,
+        "1.10": False,
+    }
+    assert answers["1.3.9"] | {"force_update": None} == {
+        "min_supported": "1.4",
+        "latest": "1.6.2",
+        "force_update": None,
+    }
+    assert android.json() == {"min_supported": "1.0.0", "latest": "1.0.0", "force_update": False}
+    assert (bad.status_code, bad.json()["error"]["code"]) == (422, "VALIDATION_FAILED")
+    assert broken.json()["force_update"] is False

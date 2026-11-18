@@ -509,6 +509,44 @@ paths:
           $ref: '#/components/responses/RateLimited'
         default:
           $ref: '#/components/responses/Error'
+  /app/version-policy:
+    get:
+      operationId: getAppVersionPolicy
+      tags: [platform]
+      summary: Phiên bản tối thiểu và mới nhất của app (NAV-03)
+      description: >-
+        Bản cài thấp hơn `min_supported` phải cập nhật trước khi dùng tiếp; so theo
+        `major.minor.patch` (DEC-062). Không cần đăng nhập (P-F F.5).
+      x-requirements: [HM-API-207]
+      x-nfr-class: c1
+      x-rate-limit-class: read
+      security: []
+      parameters:
+        - name: platform
+          in: query
+          required: true
+          schema: {type: string, enum: [ios, android]}
+        - name: app_version
+          in: query
+          required: true
+          schema:
+            type: string
+            maxLength: 48
+            pattern: '^[0-9]{1,4}(\.[0-9]{1,4}){0,2}([-+][0-9A-Za-z.-]{1,32})?$'
+      responses:
+        '200':
+          description: Chính sách hiện hành của nền tảng
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionPolicy'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
   /config:
     get:
       operationId: getConfig
@@ -754,6 +792,14 @@ components:
         deletion_scheduled_for:
           type: [string, 'null']
           format: date-time
+    VersionPolicy:
+      type: object
+      additionalProperties: false
+      required: [min_supported, latest, force_update]
+      properties:
+        min_supported: {type: string}
+        latest: {type: string}
+        force_update: {type: boolean}
     SessionList:
       type: object
       additionalProperties: false
