@@ -1,4 +1,5 @@
-"""REST endpoints of spec 10 §10.6: OTP start, resend and verify; refresh; logout; sessions.
+"""REST endpoints of spec 10 §10.6: OTP start, resend and verify; refresh; logout; sessions;
+onboarding identity; the account screen.
 
 Start and resend are anonymous commands with an Idempotency-Key scoped to ``X-Installation-Id``
 (ASM-390); the body's ``installation_id`` must match it. Limits and invite checks live in OtpService
@@ -8,6 +9,7 @@ Verify is naturally idempotent (a used code is refused) and counted in the ``aut
 
 from __future__ import annotations
 
+from dataclasses import asdict
 from datetime import date
 from typing import Annotated, Literal
 from uuid import UUID
@@ -21,6 +23,7 @@ from app.core.errors import AppError, CoreError
 from app.core.idempotency import IdempotencyKey, IdempotencyStore, idempotency_key, store_of
 from app.core.ratelimit import Bucket, LimitClass, RateLimiter, caller_subject, limit_class_of
 
+from .account import AccountService
 from .guard import Caller, Guard, scoped
 from .login import PER_IP_DEVICE, LoginService, VerifyRequest
 from .onboarding import OnboardingService
@@ -204,6 +207,14 @@ async def logout(
 
 
 Member = Annotated[Caller, Depends(scoped("user"))]
+Holder = Annotated[Caller, Depends(scoped("user", "limited.suspended", "limited.deletion"))]
+
+
+@router.get("/me/account", openapi_extra=limit_class_of(LimitClass.READ))
+async def my_account(request: Request, caller: Holder) -> dict[str, object]:
+    """AUTH-10: the owner's number and birth date, half hidden; status; deletion date."""
+    service: AccountService = request.app.state.accounts
+    return asdict(await service.get(caller.user_id))
 
 
 @router.get("/me/sessions", openapi_extra=limit_class_of(LimitClass.SOC))

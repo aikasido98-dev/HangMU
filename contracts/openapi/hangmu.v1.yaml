@@ -165,6 +165,29 @@ paths:
           $ref: '#/components/responses/RateLimited'
         default:
           $ref: '#/components/responses/Error'
+  /me/account:
+    get:
+      operationId: readMyAccount
+      tags: [auth]
+      summary: Màn Tài khoản (AUTH-10), số điện thoại và ngày sinh đã che
+      x-requirements: [HM-AUTH-010]
+      x-nfr-class: c1
+      x-rate-limit-class: read
+      security: [{userBearer: []}]
+      responses:
+        '200':
+          description: Chỉ chủ tài khoản đọc được; không trả số hay ngày sinh đầy đủ
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
   /me/sessions:
     get:
       operationId: listMySessions
@@ -714,6 +737,23 @@ components:
             status:
               type: string
               enum: [pending_verification, active, restricted, suspended]
+    Account:
+      type: object
+      additionalProperties: false
+      required: [phone_masked, birth_date_masked, status, deletion_scheduled_for]
+      properties:
+        phone_masked:
+          type: [string, 'null']
+          description: Giữ đầu số và ba số cuối, ví dụ `+84 91* *** 678`
+        birth_date_masked:
+          type: [string, 'null']
+          description: Chỉ giữ năm, ví dụ `**/**/1995`
+        status:
+          type: string
+          enum: [pending_verification, active, restricted, suspended, deleted]
+        deletion_scheduled_for:
+          type: [string, 'null']
+          format: date-time
     SessionList:
       type: object
       additionalProperties: false
