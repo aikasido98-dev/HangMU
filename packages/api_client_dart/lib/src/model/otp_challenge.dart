@@ -7,7 +7,7 @@ import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:equatable/src/equatable_utils.dart';
 
-part 'inline_object.g.dart';
+part 'otp_challenge.g.dart';
 
 
 @CopyWith()
@@ -17,9 +17,9 @@ part 'inline_object.g.dart';
   disallowUnrecognizedKeys: false,
   explicitToJson: true,
 )
-class InlineObject {
-  /// Returns a new [InlineObject] instance.
-  InlineObject({
+class OtpChallenge {
+  /// Returns a new [OtpChallenge] instance.
+  OtpChallenge({
 
     required  this.challengeId,
 
@@ -54,7 +54,7 @@ class InlineObject {
 
     bool operator ==(Object other) {
       return identical(this, other) ||
-      other is InlineObject &&
+      other is OtpChallenge &&
       runtimeType == other.runtimeType &&
       equals(
         [
@@ -75,9 +75,9 @@ class InlineObject {
         resendAfterSeconds,
     ],);
 
-  factory InlineObject.fromJson(Map<String, dynamic> json) => _$InlineObjectFromJson(json);
+  factory OtpChallenge.fromJson(Map<String, dynamic> json) => _$OtpChallengeFromJson(json);
 
-  Map<String, dynamic> toJson() => _$InlineObjectToJson(this);
+  Map<String, dynamic> toJson() => _$OtpChallengeToJson(this);
 
   @override
   String toString() {

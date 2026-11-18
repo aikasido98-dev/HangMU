@@ -856,13 +856,15 @@ components:
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required: [challenge_id, resend_after_seconds]
-            properties:
-              challenge_id: {type: string, format: uuid}
-              resend_after_seconds: {type: integer, minimum: 0}
+            $ref: '#/components/schemas/OtpChallenge'
   schemas:
+    OtpChallenge:
+      type: object
+      additionalProperties: false
+      required: [challenge_id, resend_after_seconds]
+      properties:
+        challenge_id: {type: string, format: uuid}
+        resend_after_seconds: {type: integer, minimum: 0}
     OtpStart:
       type: object
       additionalProperties: false

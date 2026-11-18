@@ -13,8 +13,8 @@ import 'package:hangmu_api/src/model/account.dart';
 import 'package:hangmu_api/src/model/confirm_owner200_response.dart';
 import 'package:hangmu_api/src/model/confirm_owner_request.dart';
 import 'package:hangmu_api/src/model/error_envelope.dart';
-import 'package:hangmu_api/src/model/inline_object.dart';
 import 'package:hangmu_api/src/model/logged_in.dart';
+import 'package:hangmu_api/src/model/otp_challenge.dart';
 import 'package:hangmu_api/src/model/otp_resend.dart';
 import 'package:hangmu_api/src/model/otp_start.dart';
 import 'package:hangmu_api/src/model/otp_verify.dart';
@@ -552,9 +552,9 @@ _responseData = rawData == null ? null : deserialize<TokenPair, TokenPair>(rawDa
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [InlineObject] as data
+  /// Returns a [Future] containing a [Response] with a [OtpChallenge] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<InlineObject>> resendOtp({ 
+  Future<Response<OtpChallenge>> resendOtp({ 
     required String idempotencyKey,
     required String xInstallationId,
     required OtpResend otpResend,
@@ -607,11 +607,11 @@ _responseData = rawData == null ? null : deserialize<TokenPair, TokenPair>(rawDa
       onReceiveProgress: onReceiveProgress,
     );
 
-    InlineObject? _responseData;
+    OtpChallenge? _responseData;
 
     try {
 final rawData = _response.data;
-_responseData = rawData == null ? null : deserialize<InlineObject, InlineObject>(rawData, 'InlineObject', growable: true);
+_responseData = rawData == null ? null : deserialize<OtpChallenge, OtpChallenge>(rawData, 'OtpChallenge', growable: true);
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -623,7 +623,7 @@ _responseData = rawData == null ? null : deserialize<InlineObject, InlineObject>
       );
     }
 
-    return Response<InlineObject>(
+    return Response<OtpChallenge>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -749,9 +749,9 @@ _responseData = rawData == null ? null : deserialize<SetMyIdentity200Response, S
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [InlineObject] as data
+  /// Returns a [Future] containing a [Response] with a [OtpChallenge] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<InlineObject>> startOtp({ 
+  Future<Response<OtpChallenge>> startOtp({ 
     required String idempotencyKey,
     required String xInstallationId,
     required OtpStart otpStart,
@@ -804,11 +804,11 @@ _responseData = rawData == null ? null : deserialize<SetMyIdentity200Response, S
       onReceiveProgress: onReceiveProgress,
     );
 
-    InlineObject? _responseData;
+    OtpChallenge? _responseData;
 
     try {
 final rawData = _response.data;
-_responseData = rawData == null ? null : deserialize<InlineObject, InlineObject>(rawData, 'InlineObject', growable: true);
+_responseData = rawData == null ? null : deserialize<OtpChallenge, OtpChallenge>(rawData, 'OtpChallenge', growable: true);
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -820,7 +820,7 @@ _responseData = rawData == null ? null : deserialize<InlineObject, InlineObject>
       );
     }
 
-    return Response<InlineObject>(
+    return Response<OtpChallenge>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

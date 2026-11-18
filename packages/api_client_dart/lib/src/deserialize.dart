@@ -10,13 +10,13 @@ import 'package:hangmu_api/src/model/error.dart';
 import 'package:hangmu_api/src/model/error_details.dart';
 import 'package:hangmu_api/src/model/error_envelope.dart';
 import 'package:hangmu_api/src/model/field_error.dart';
-import 'package:hangmu_api/src/model/inline_object.dart';
 import 'package:hangmu_api/src/model/logged_in.dart';
 import 'package:hangmu_api/src/model/logged_in_user.dart';
 import 'package:hangmu_api/src/model/me.dart';
 import 'package:hangmu_api/src/model/my_consents200_response.dart';
 import 'package:hangmu_api/src/model/my_consents200_response_data_inner.dart';
 import 'package:hangmu_api/src/model/nickname_availability200_response.dart';
+import 'package:hangmu_api/src/model/otp_challenge.dart';
 import 'package:hangmu_api/src/model/otp_resend.dart';
 import 'package:hangmu_api/src/model/otp_start.dart';
 import 'package:hangmu_api/src/model/otp_verify.dart';
@@ -80,8 +80,6 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ErrorEnvelope.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'FieldError':
           return FieldError.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'InlineObject':
-          return InlineObject.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'LimitClass':
           
           
@@ -97,6 +95,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return MyConsents200ResponseDataInner.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'NicknameAvailability200Response':
           return NicknameAvailability200Response.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'OtpChallenge':
+          return OtpChallenge.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'OtpResend':
           return OtpResend.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'OtpStart':

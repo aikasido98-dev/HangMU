@@ -28,7 +28,6 @@ lib/src/model/error_code.dart
 lib/src/model/error_details.dart
 lib/src/model/error_envelope.dart
 lib/src/model/field_error.dart
-lib/src/model/inline_object.dart
 lib/src/model/limit_class.dart
 lib/src/model/logged_in.dart
 lib/src/model/logged_in_user.dart
@@ -36,6 +35,7 @@ lib/src/model/me.dart
 lib/src/model/my_consents200_response.dart
 lib/src/model/my_consents200_response_data_inner.dart
 lib/src/model/nickname_availability200_response.dart
+lib/src/model/otp_challenge.dart
 lib/src/model/otp_resend.dart
 lib/src/model/otp_start.dart
 lib/src/model/otp_verify.dart
