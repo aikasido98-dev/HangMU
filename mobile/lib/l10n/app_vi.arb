@@ -98,5 +98,22 @@
     "description": "AUTH-13, 10 §10.5"
   },
   "ownerMine": "Đây là tài khoản của tôi",
-  "ownerNotMine": "Không phải tôi"
+  "ownerNotMine": "Không phải tôi",
+  "accountTitle": "Tài khoản",
+  "phoneNumber": "Số điện thoại",
+  "sessionsTitle": "Phiên và thiết bị",
+  "thisDevice": "Thiết bị này",
+  "lastActive": "Hoạt động {when}",
+  "@lastActive": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "signOut": "Đăng xuất",
+  "signOutOthers": "Đăng xuất các thiết bị khác",
+  "confirmSignOutOne": "Đăng xuất thiết bị này khỏi tài khoản?",
+  "confirmSignOutOthers": "Đăng xuất mọi thiết bị khác?",
+  "cancel": "Hủy"
 }

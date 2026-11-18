@@ -103,7 +103,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.text('Tiếp tục'));
     await tester.pumpAndSettle();
-    expect(find.text('home'), findsOneWidget);
+    expect(find.text('Mạng xã hội'), findsOneWidget); // the home header (HM-LEGAL-009)
   });
 
   testWidgets('AUTH-13: "Không phải tôi" opens a new account at AUTH-08', (tester) async {

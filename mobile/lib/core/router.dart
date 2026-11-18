@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../features/account/presentation/account_screen.dart';
+import '../features/account/presentation/sessions_screen.dart';
 import '../features/auth/application/session.dart';
 import '../features/auth/presentation/otp_screen.dart';
 import '../features/auth/presentation/phone_screen.dart';
@@ -10,6 +12,7 @@ import '../features/auth/presentation/welcome_screen.dart';
 import '../features/onboarding/presentation/consents_screen.dart';
 import '../features/onboarding/presentation/identity_screen.dart';
 import '../features/onboarding/presentation/nickname_screen.dart';
+import '../features/home/home_screen.dart';
 import '../features/onboarding/presentation/owner_screen.dart';
 
 part 'router.g.dart';
@@ -18,6 +21,9 @@ part 'router.g.dart';
 String? redirectFor(Stage stage, String location) {
   if (stage == Stage.signedOut) {
     return location == '/welcome' || location.startsWith('/auth/') ? null : '/welcome';
+  }
+  if (stage == Stage.home && location.startsWith('/account')) {
+    return null;
   }
   final target = switch (stage) {
     Stage.home => '/home',
@@ -62,7 +68,12 @@ GoRouter router(Ref ref) {
         path: '/onboarding/:step',
         builder: (context, state) => StepPlaceholder(state.pathParameters['step']!),
       ),
-      GoRoute(path: '/home', builder: (context, state) => const StepPlaceholder('home')),
+      GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
+      GoRoute(path: '/account', builder: (context, state) => const AccountScreen()),
+      GoRoute(
+        path: '/account/sessions',
+        builder: (context, state) => const SessionsScreen(),
+      ),
     ],
   );
 }
