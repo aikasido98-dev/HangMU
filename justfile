@@ -75,5 +75,13 @@ register:
 trace:
     uv run hangmu-trace register --check
 
+# Regenerate the API clients from contracts/openapi (needs Java 21; packages/ is never edited by hand)
+gen:
+    uv run hangmu-dev gen
+
+# The committed API clients match contracts/openapi (needs Java 21)
+check-client:
+    uv run hangmu-dev gen --check
+
 # Every PR gate implemented so far (spec 03 §3.9)
-check: lint typecheck test-unit test-int trace
+check: lint typecheck test-unit test-int trace check-client

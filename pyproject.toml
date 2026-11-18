@@ -1,7 +1,7 @@
 # Virtual uv workspace (no package at the root). One lockfile (uv.lock) and one .venv for
 # backend and Python tools (P-L ADR-001, ADR-002). Members are added as they are created.
 [tool.uv.workspace]
-members = ["backend", "tools/test_sinks", "tools/trace"]
+members = ["backend", "tools/devtools", "tools/test_sinks", "tools/trace"]
 
 [dependency-groups]
 dev = [
@@ -32,7 +32,7 @@ ignore = ["PLR2004", "S101", "RUF001", "RUF002", "RUF003"]
 "time.time".msg = "read time through app.core.clock.Clock (spec 03 §3.5, 30 §30.3)"
 
 [tool.ruff.lint.isort]
-known-first-party = ["app", "hangmu_test_sinks", "hangmu_trace"]
+known-first-party = ["app", "hangmu_devtools", "hangmu_test_sinks", "hangmu_trace"]
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S", "PLR0913", "PLC0415"]
@@ -43,18 +43,20 @@ known-first-party = ["app", "hangmu_test_sinks", "hangmu_trace"]
 "backend/app/core/clock.py" = ["TID251"]
 # Developer tool that runs `git log` with fixed arguments.
 "tools/trace/src/hangmu_trace/commits.py" = ["S603", "S607"]
+# Developer tool that runs the Java, OpenAPI Generator and Flutter it located itself.
+"tools/devtools/src/hangmu_devtools/__main__.py" = ["S603"]
 
 [tool.mypy]
 strict = true
 python_version = "3.14"
 warn_unreachable = true
-mypy_path = ["tools/trace/src", "tools/test_sinks/src", "backend"]
-packages = ["hangmu_trace", "hangmu_test_sinks", "app"]
+mypy_path = ["tools/trace/src", "tools/test_sinks/src", "tools/devtools/src", "backend"]
+packages = ["hangmu_trace", "hangmu_test_sinks", "hangmu_devtools", "app"]
 plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
 addopts = "-ra --strict-markers --import-mode=importlib"
-testpaths = ["tools/trace/tests", "tools/test_sinks/tests", "backend/tests"]
+testpaths = ["tools/trace/tests", "tools/test_sinks/tests", "tools/devtools/tests", "backend/tests"]
 pythonpath = ["backend"]
 xfail_strict = true
 markers = ["integration: needs PostgreSQL (TEST_DATABASE_URL or local binaries)"]

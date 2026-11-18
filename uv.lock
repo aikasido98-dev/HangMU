@@ -5,6 +5,7 @@ requires-python = "==3.14.*"
 [manifest]
 members = [
     "hangmu-backend",
+    "hangmu-devtools",
     "hangmu-test-sinks",
     "hangmu-trace",
 ]
@@ -512,6 +513,11 @@ requires-dist = [
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0.40" },
     { name = "uvicorn", specifier = ">=0.34" },
 ]
+
+[[package]]
+name = "hangmu-devtools"
+version = "0.1.0"
+source = { editable = "tools/devtools" }
 
 [[package]]
 name = "hangmu-test-sinks"

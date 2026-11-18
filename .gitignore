@@ -38,6 +38,9 @@ coverage/
 .flutter-plugins-dependencies
 .fvm/flutter_sdk
 mobile/build/
+# build_runner output of the generated client (just check-mobile makes it)
+packages/api_client_dart/**/*.g.dart
+packages/api_client_dart/pubspec.lock
 mobile/ios/Pods/
 mobile/ios/.symlinks/
 mobile/android/.gradle/
