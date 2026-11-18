@@ -207,7 +207,7 @@ class OtpService:
         )
 
     async def _invite(self, code: str, phone: str) -> UUID:
-        code_hash = self._keys.phone.digest("invite", code.strip().upper())
+        code_hash = self.invite_hash(code)
         now = self._clock.now()
         async with self._db.transaction() as session:
             invite = (await session.execute(_INVITE, {"code": code_hash, "now": now})).scalar()
@@ -357,6 +357,10 @@ class OtpService:
     def phone_of(self, challenge_id: UUID, phone_enc: str) -> str:
         """The number of a challenge (kept encrypted for its 24 hours, ASM-392)."""
         return self._keys.fields.decrypt(phone_enc, context=f"otp_challenges.phone:{challenge_id}")
+
+    def invite_hash(self, code: str) -> str:
+        """How a beta invite code is stored and looked up (case and spaces do not count)."""
+        return self._keys.phone.digest("invite", code.strip().upper())
 
     def review_hmac(self, code: str) -> str:
         return self._keys.otp.digest("review_code", code)
