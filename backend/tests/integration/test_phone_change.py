@@ -109,3 +109,41 @@ async def test_step_1_sends_one_code_to_each_number(api: SimpleNamespace) -> Non
     ids = await change(api, "0912 345 678")
     assert ids["new"] != ids["old"]
     assert len(await api.code(NEW)) == len(await api.code(OLD)) == 6
+
+
+@pytest.mark.anyio
+async def test_tc_auth_011_both_codes_change_the_number_and_end_other_sessions(
+    api: SimpleNamespace,
+) -> None:
+    ids = await change(api, "0912 345 678")
+    right = {"new": await api.code(NEW), "old": await api.code(OLD)}
+    wrong = right | {"old": "000000" if right["old"] != "000000" else "111111"}
+    missed = await api.client.post(
+        VERIFY, json={"challenge_ids": ids, "codes": wrong}, headers=api.auth()
+    )
+    assert (missed.status_code, missed.json()["error"]["code"]) == (400, "AUTH_OTP_INVALID")
+    done = await api.client.post(
+        VERIFY, json={"challenge_ids": ids, "codes": right}, headers=api.auth()
+    )
+    assert (done.status_code, done.content) == (204, b"")
+    assert await api.rows("SELECT phone_e164 FROM users WHERE id = :m") == [(NEW,)]
+    ended = await api.rows(
+        "SELECT revoke_reason FROM sessions WHERE user_id = :m AND revoked_at IS NOT NULL"
+    )
+    assert ended == [("phone_changed",)]
+    events = await api.rows("SELECT event_type FROM outbox_events WHERE aggregate_id = :m")
+    assert ("user.phone_changed",) in events
+
+
+@pytest.mark.anyio
+async def test_tc_auth_011_a_number_of_another_account_gets_the_generic_refusal(
+    api: SimpleNamespace,
+) -> None:
+    ids = await change(api, TAKEN)
+    codes = {"new": await api.code(TAKEN), "old": await api.code(OLD)}
+    refused = await api.client.post(
+        VERIFY, json={"challenge_ids": ids, "codes": codes}, headers=api.auth()
+    )
+    assert (refused.status_code, refused.json()["error"]["code"]) == (422, "AUTH_PHONE_INVALID")
+    assert await api.rows("SELECT phone_e164 FROM users WHERE id = :m") == [(OLD,)]
+    assert await api.rows("SELECT id FROM sessions WHERE revoked_at IS NOT NULL") == []

@@ -236,6 +236,46 @@ paths:
           $ref: '#/components/responses/RateLimited'
         default:
           $ref: '#/components/responses/Error'
+  /me/phone-change/verify:
+    post:
+      operationId: verifyPhoneChange
+      tags: [auth]
+      summary: Đổi số điện thoại, bước 2 (AUTH-14)
+      description: >-
+        Cần đúng cả hai mã; mã sai không làm mất mã kia. Thành công thì số đổi, mọi phiên khác bị
+        thu hồi (`phone_changed`) và mọi thiết bị nhận thông báo Security. Số mới đã thuộc tài
+        khoản khác → 422 `AUTH_PHONE_INVALID`, không có thay đổi nào.
+      x-requirements: [HM-AUTH-015]
+      x-nfr-class: c2
+      x-rate-limit-class: otp
+      security: [{userBearer: []}]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [challenge_ids, codes]
+              properties:
+                challenge_ids:
+                  $ref: '#/components/schemas/PhoneChangePair'
+                codes:
+                  type: object
+                  additionalProperties: false
+                  required: [new, old]
+                  properties:
+                    new: {type: string, pattern: '^[0-9]{4,8}$'}
+                    old: {type: string, pattern: '^[0-9]{4,8}$'}
+      responses:
+        '204':
+          description: Đã đổi số
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
   /me/sessions:
     get:
       operationId: listMySessions

@@ -346,6 +346,27 @@ class PhoneChangeIn(BaseModel):
     new_phone: str = Field(min_length=1, max_length=32)
 
 
+class ChallengePair(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    new: UUID
+    old: UUID
+
+
+class CodePair(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    new: str = Field(pattern=r"^[0-9]{4,8}$")
+    old: str = Field(pattern=r"^[0-9]{4,8}$")
+
+
+class PhoneChangeVerifyIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    challenge_ids: ChallengePair
+    codes: CodePair
+
+
 @router.post("/me/phone-change", openapi_extra=limit_class_of(LimitClass.OTP))
 async def start_phone_change(
     body: PhoneChangeIn, request: Request, caller: Member, store: Store, ident: Key
@@ -362,3 +383,24 @@ async def start_phone_change(
         }
 
     return await store.execute(ident, 200, work)
+
+
+@router.post(
+    "/me/phone-change/verify", status_code=204, openapi_extra=limit_class_of(LimitClass.OTP)
+)
+async def verify_phone_change(
+    body: PhoneChangeVerifyIn, request: Request, caller: Member, store: Store, ident: Key
+) -> Response:
+    """AUTH-14 step 2: both codes; then every other session ends (TC-AUTH-011)."""
+    service: PhoneChange = request.app.state.phone_change
+    guard: Guard = request.app.state.guard
+    revoked: list[UUID] = []
+
+    async def work(_: AsyncSession) -> None:
+        pair = (body.challenge_ids.new, body.challenge_ids.old)
+        codes = (body.codes.new, body.codes.old)
+        revoked.extend(await service.verify((caller.user_id, caller.session_id), pair, codes))
+
+    done = await store.execute(ident, 204, work)
+    await guard.forget(revoked)
+    return Response(status_code=204) if done.status_code == 204 else done
