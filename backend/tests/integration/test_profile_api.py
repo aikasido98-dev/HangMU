@@ -134,3 +134,19 @@ async def test_a_suspended_account_reads_me_but_cannot_write(api: SimpleNamespac
         "/me", json={"nickname": "Quy.Do"}, headers=auth | {"If-Match": '"v0"'}
     )
     assert (write.status_code, write.json()["error"]["code"]) == (403, "SCOPE_INSUFFICIENT")
+
+
+@pytest.mark.anyio
+async def test_a_session_waiting_for_auth_13_only_reads_me(api: SimpleNamespace) -> None:
+    auth = await api.bearer("pending.owner_check")
+    me = await api.client.get("/me", headers=auth)
+    assert (me.status_code, me.json()["next_step"]) == (200, "confirm_owner")
+    write = await api.client.patch(
+        "/me", json={"nickname": "Quy.Do"}, headers=auth | {"If-Match": '"v0"'}
+    )
+    consent = await api.client.put(
+        "/me/consents/analytics",
+        json={"action": "grant", "document_version": "1.0", "surface": "AUTH-09"},
+        headers=auth | {"Idempotency-Key": str(uuid4())},
+    )
+    assert [response.status_code for response in (write, consent)] == [403, 403]

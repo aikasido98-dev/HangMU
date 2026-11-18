@@ -27,7 +27,7 @@ from app.core.ratelimit import Bucket, LimitClass, Rule
 from .activation import Activation
 from .otp import ACTIVE_THIS_MONTH, BETA_FULL, INVITE_INVALID, WAITLIST, AuthDeps, OtpService
 from .sessions import Device, Login, SessionService
-from .tokens import TokenSigner
+from .tokens import OWNER_CHECK, TokenSigner
 
 OTP_INVALID = register_error("AUTH_OTP_INVALID", HTTPStatus.BAD_REQUEST)
 OTP_LOCKED = register_error("AUTH_OTP_LOCKED", HTTPStatus.TOO_MANY_REQUESTS)
@@ -46,8 +46,9 @@ _USER = text(
     "SELECT id, status, age_band, birth_date_enc, deletion_scheduled_for, guardian_pending_lock,"
     " last_active_at FROM users WHERE phone_e164 = :phone AND status <> 'deleted' FOR UPDATE"
 )
-_USED_HERE = text(
-    "SELECT EXISTS (SELECT 1 FROM sessions WHERE user_id = :user AND installation_id = :inst)"
+_USED_HERE = text(  # a session that never got past AUTH-13 does not count (ASM-399)
+    "SELECT EXISTS (SELECT 1 FROM sessions WHERE user_id = :user AND installation_id = :inst"
+    " AND scope <> 'pending.owner_check')"
 )
 _NEW_USER = text(
     "INSERT INTO users (id, phone_e164, status, created_at, last_active_at)"
@@ -168,8 +169,11 @@ class LoginService:
             user = (await session.execute(_USER, {"phone": phone})).one()
         elif await self._recycled(session, user, request.installation_id):
             next_step = "confirm_owner"
-        await session.execute(_SEEN, {"id": user.id, "now": now})
-        scope = "pending" if next_step == "confirm_owner" else scope_of(user)
+        if next_step == "confirm_owner":  # the account stays idle until its owner answers
+            scope = OWNER_CHECK
+        else:
+            await session.execute(_SEEN, {"id": user.id, "now": now})
+            scope = scope_of(user)
         if next_step == "none":
             next_step = await self._activation.next_step(session, user)
         login = Login(user.id, scope, request.installation_id, request.device, request.ip)

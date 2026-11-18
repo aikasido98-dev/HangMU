@@ -219,12 +219,20 @@ async def test_a_superseded_or_foreign_challenge_is_refused(env: SimpleNamespace
 async def test_ac_auth_13_an_idle_number_on_a_new_device_asks_who_owns_it(
     env: SimpleNamespace,
 ) -> None:
-    await add_user(env, last_active_at=T0 - timedelta(days=120))
+    idle_since = T0 - timedelta(days=120)
+    owner = await add_user(env, last_active_at=idle_since)
     challenge_id, code, installation = await challenge(env, invite=None)
     logged_in = await verify(env, challenge_id, code, installation)
     assert logged_in.next_step == "confirm_owner"
     claims = jwt.decode(logged_in.access_token, options={"verify_signature": False})
-    assert claims["scope"] == "pending"
+    assert claims["scope"] == "pending.owner_check"  # ASM-399
+    env.clock.advance(timedelta(seconds=60))
+    started = await env.otp.start(OtpRequest(PHONE, installation, "203.0.113.7", None))
+    code = (await env.sink.get("/test/sms/otp", params={"to": PHONE})).json()["code"]
+    again = await verify(env, started.challenge_id, code, installation)
+    assert again.next_step == "confirm_owner"  # no answer yet: the same device is asked again
+    (row,) = await sql(env, "SELECT last_active_at FROM users WHERE id = :i", i=owner)
+    assert row.last_active_at == idle_since
 
 
 @pytest.mark.anyio

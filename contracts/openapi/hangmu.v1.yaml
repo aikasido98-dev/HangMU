@@ -952,7 +952,7 @@ components:
         nickname: {type: [string, 'null']}
         avatar_preset: {type: [string, 'null']}
         version: {type: integer, minimum: 0}
-        next_step: {type: string, enum: [dob, guardian, consents, nickname, none]}
+        next_step: {type: string, enum: [dob, guardian, consents, nickname, confirm_owner, none]}
     ClientConfig:
       type: object
       additionalProperties: false

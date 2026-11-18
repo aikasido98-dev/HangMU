@@ -31,7 +31,10 @@ from app.core.settings import Settings
 _log = logging.getLogger("hangmu.auth.tokens")
 
 AUDIENCE = "hangmu.app"  # staff tokens use the admin audience of 19_ADM
-SCOPES = frozenset({"pending", "user", "limited.suspended", "limited.deletion", "guardian"})
+OWNER_CHECK = "pending.owner_check"  # AUTH-13 not answered yet: only GET /me, the answer, logout
+SCOPES = frozenset(
+    {"pending", "user", "limited.suspended", "limited.deletion", "guardian", OWNER_CHECK}
+)
 AGE_BANDS = frozenset({"unknown", "under_13", "13_15", "16_17", "18_plus"})  # 22.2, DEC-060
 _CLAIMS = ["sub", "sid", "scope", "aud", "exp", "age_band"]
 

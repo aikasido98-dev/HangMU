@@ -31,6 +31,7 @@ from .otp import PHONE_INVALID, OtpRequest, OtpService
 from .phone import normalize_vn_mobile
 from .refresh import RefreshService
 from .sessions import Device, SessionService
+from .tokens import OWNER_CHECK
 
 router = APIRouter(prefix="/api/v1")
 
@@ -194,7 +195,8 @@ async def refresh(
 async def logout(
     request: Request,
     caller: Annotated[
-        Caller, Depends(scoped("user", "pending", "limited.suspended", "limited.deletion"))
+        Caller,
+        Depends(scoped("user", "pending", "limited.suspended", "limited.deletion", OWNER_CHECK)),
     ],
 ) -> Response:
     sessions: SessionService = request.app.state.sessions

@@ -132,3 +132,19 @@ async def test_unknown_expired_and_dead_session_tokens_are_refused(env: SimpleNa
     assert await refused(env, env.issued[0].refresh_token) == "AUTH_REFRESH_INVALID"
     env.clock.advance(timedelta(days=60))
     assert await refused(env, env.issued[1].refresh_token) == "AUTH_SESSION_REVOKED"  # 91 days
+
+
+@pytest.mark.anyio
+async def test_refreshing_never_answers_auth_13(env: SimpleNamespace) -> None:
+    """A session waiting for the owner's answer keeps its scope (ASM-399)."""
+    async with env.db.transaction() as session:
+        await session.execute(
+            text("UPDATE users SET status = 'active' WHERE id = :i"), {"i": env.user}
+        )
+        await session.execute(
+            text("UPDATE sessions SET scope = 'pending.owner_check' WHERE id = :s"),
+            {"s": env.issued[0].session_id},
+        )
+    pair = await env.service.refresh(env.issued[0].refresh_token, None)
+    claims = jwt.decode(pair.access_token, options={"verify_signature": False})
+    assert claims["scope"] == "pending.owner_check"

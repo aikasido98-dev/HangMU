@@ -27,11 +27,11 @@ from .guard import Guard
 from .login import scope_of
 from .otp import AuthDeps
 from .sessions import SessionService
-from .tokens import TokenSigner, new_refresh_token, refresh_token_hash
+from .tokens import OWNER_CHECK, TokenSigner, new_refresh_token, refresh_token_hash
 
 _TOKEN = text(
     "SELECT t.id, t.session_id, t.family_id, t.used_at, t.expires_at, t.grace_enc, s.user_id,"
-    " s.revoked_at, s.absolute_expires_at FROM refresh_tokens t JOIN sessions s"
+    " s.scope, s.revoked_at, s.absolute_expires_at FROM refresh_tokens t JOIN sessions s"
     " ON s.id = t.session_id WHERE t.token_hash = :hash FOR UPDATE OF t"
 )
 _USER = text(
@@ -103,7 +103,7 @@ class RefreshService:
     async def _rotate(self, session: AsyncSession, row: Any) -> Refreshed:
         now = self._deps.clock.now()
         user = (await session.execute(_USER, {"id": row.user_id})).one()
-        scope = scope_of(user)
+        scope = OWNER_CHECK if row.scope == OWNER_CHECK else scope_of(user)  # ASM-399
         new_id, (token, token_hash) = uuid7(), new_refresh_token()
         ttl = timedelta(days=int(self._deps.config.value("auth.refresh_token.ttl_days")))
         await session.execute(

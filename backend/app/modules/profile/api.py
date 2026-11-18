@@ -7,6 +7,7 @@ is pending it is the AUTH-03 step. ``GET /nicknames/availability`` answers only 
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Request, Response
@@ -15,12 +16,14 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.core.concurrency import etag, if_match_version
 from app.core.ratelimit import LimitClass, limit_class_of
 from app.modules.auth.guard import Caller, scoped
+from app.modules.auth.tokens import OWNER_CHECK
 
 from .service import Me, ProfileChange, ProfileService
 
 router = APIRouter(prefix="/api/v1")
 Reader = Annotated[
-    Caller, Depends(scoped("pending", "user", "limited.suspended", "limited.deletion"))
+    Caller,
+    Depends(scoped("pending", "user", "limited.suspended", "limited.deletion", OWNER_CHECK)),
 ]
 Writer = Annotated[Caller, Depends(scoped("pending", "user"))]
 
@@ -51,7 +54,10 @@ def as_json(me: Me, response: Response) -> dict[str, object]:
 
 @router.get("/me", openapi_extra=limit_class_of(LimitClass.READ))
 async def read_me(request: Request, response: Response, caller: Reader) -> dict[str, object]:
-    return as_json(await profiles_of(request).me(caller.user_id), response)
+    me = await profiles_of(request).me(caller.user_id)
+    if caller.claims.scope == OWNER_CHECK:  # AUTH-13 shows this nickname and avatar (ASM-399)
+        me = replace(me, next_step="confirm_owner")
+    return as_json(me, response)
 
 
 @router.patch("/me", openapi_extra=limit_class_of(LimitClass.SOC))
