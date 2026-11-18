@@ -78,6 +78,10 @@ def client() -> TestClient:
     async def ai(_: Annotated[None, Depends(require_feature("feature.ai.enabled"))]) -> str:
         return "on"
 
+    @app.get("/api/v1/test/ping")
+    async def ping() -> str:
+        return "pong"
+
     return TestClient(app)
 
 
@@ -128,3 +132,27 @@ def test_version_policy_forces_an_update_below_the_minimum(client: TestClient) -
     assert android.json() == {"min_supported": "1.0.0", "latest": "1.0.0", "force_update": False}
     assert (bad.status_code, bad.json()["error"]["code"]) == (422, "VALIDATION_FAILED")
     assert broken.json()["force_update"] is False
+
+
+def test_hm_api_207_an_app_below_the_minimum_gets_426(client: TestClient) -> None:
+    source = client.app.state.config._source  # type: ignore[attr-defined]
+    old = {"X-Platform": "android", "X-App-Version": "1.9.9"}
+    with client:
+        source.values["app.min_supported_version.android"] = "2.0"
+        asyncio.run(client.app.state.config.refresh())  # type: ignore[attr-defined]
+        refused = client.get("/api/v1/test/ping", headers=old)
+        allowed = [
+            client.get(
+                "/api/v1/app/version-policy?platform=android&app_version=1.9.9", headers=old
+            ),
+            client.get("/api/v1/config", headers=old),
+            client.get("/api/v1/test/ping", headers=old | {"X-App-Version": "2.0.0"}),
+            client.get("/api/v1/test/ping", headers=old | {"X-Platform": "ios"}),
+            client.get("/api/v1/test/ping"),  # admin web and tools send no X-Platform
+        ]
+    assert (refused.status_code, refused.json()["error"]["code"]) == (
+        426,
+        "APP_VERSION_UNSUPPORTED",
+    )
+    assert refused.json()["error"]["details"] == {"min_supported": "2.0"}
+    assert [response.status_code for response in allowed] == [200] * 5

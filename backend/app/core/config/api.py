@@ -1,6 +1,6 @@
 """Public configuration for clients (P-F F.5): evaluated flags at ``GET /api/v1/config`` (spec 03
 §3.7, HM-API-213) and the app version policy at ``GET /api/v1/app/version-policy`` (10 §10.6,
-DEC-062).
+DEC-062), which ``require_supported_app`` enforces on every other call (HM-API-207).
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query, Request, Response
 
+from app.core.errors import AppError, CoreError
 from app.core.ratelimit import LimitClass, limit_class_of
 
 from .service import ConfigService
@@ -21,6 +22,7 @@ router = APIRouter(prefix="/api/v1")
 _log = logging.getLogger("hangmu.config")
 APP_VERSION = r"^[0-9]{1,4}(\.[0-9]{1,4}){0,2}([-+][0-9A-Za-z.-]{1,32})?$"
 _NUMBERS = re.compile(r"[0-9]+")
+NAV_03 = frozenset({"/api/v1/app/version-policy", "/api/v1/config"})  # what the update screen needs
 
 
 def version_key(version: str) -> tuple[int, int, int] | None:
@@ -58,3 +60,21 @@ async def version_policy(
         _log.error("app.min_supported_version is unreadable", extra={"platform": platform})
     force = floor is not None and installed is not None and installed < floor
     return {"min_supported": minimum, "latest": latest, "force_update": force}
+
+
+async def require_supported_app(request: Request) -> None:
+    """HM-API-207: a mobile app below ``app.min_supported_version.<platform>`` gets 426 except on
+    the reads NAV-03 needs. Callers without ``X-Platform`` (admin web, tools) are not checked."""
+    platform, version = request.headers.get("x-platform"), request.headers.get("x-app-version")
+    path = request.url.path
+    if platform not in ("ios", "android") or version is None or not path.startswith("/api/v1/"):
+        return
+    config: ConfigService = request.app.state.config
+    minimum = str(config.value(f"app.min_supported_version.{platform}"))
+    floor, installed = version_key(minimum), version_key(version)
+    if path not in NAV_03 and floor is not None and installed is not None and installed < floor:
+        raise AppError(
+            CoreError.APP_VERSION_UNSUPPORTED,
+            "the installed app is older than the supported minimum",
+            details={"min_supported": minimum},
+        )

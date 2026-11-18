@@ -24,6 +24,7 @@ from redis.backoff import NoBackoff
 
 from .core.clock import SystemClock
 from .core.config import ConfigService, DbConfigSource, MemoryConfigSource, Registry
+from .core.config.api import require_supported_app
 from .core.config.api import router as config_router
 from .core.crypto import key_material
 from .core.db import Database
@@ -156,7 +157,7 @@ def create_app(settings: Settings | None = None, *, redis: Redis | None = None) 
         redoc_url=None,
         openapi_url=None,
         lifespan=lifespan,
-        dependencies=[Depends(enforce_rate_limit)],
+        dependencies=[Depends(enforce_rate_limit), Depends(require_supported_app)],
         telemetry=NATIVE_TELEMETRY_OFF,
     )
     app.state.settings = settings
