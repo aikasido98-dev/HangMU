@@ -16,5 +16,22 @@
   "communityStandards": "Tiêu chuẩn cộng đồng",
   "updateTitle": "Cần cập nhật ứng dụng",
   "updateBody": "Bản ứng dụng này đã cũ. Vui lòng cập nhật để tiếp tục.",
-  "update": "Cập nhật"
+  "update": "Cập nhật",
+  "phoneTitle": "Số điện thoại",
+  "phoneLabel": "Số di động",
+  "inviteLabel": "Mã mời (nếu có)",
+  "getCode": "Nhận mã",
+  "phoneInvalid": "Số di động Việt Nam chưa đúng",
+  "inviteInvalid": "Mã mời không đúng hoặc đã hết lượt",
+  "betaFull": "Bản thử nghiệm đã đủ người. Số của bạn đã vào danh sách chờ.",
+  "tooFast": "Bạn thao tác hơi nhanh. Thử lại sau {seconds} giây.",
+  "@tooFast": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "networkError": "Không kết nối được. Thử lại nhé.",
+  "comingNext": "Bước này sẽ có ở bản tiếp theo."
 }

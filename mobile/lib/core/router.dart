@@ -1,13 +1,49 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../features/auth/application/session.dart';
+import '../features/auth/presentation/phone_screen.dart';
+import '../features/auth/presentation/step_placeholder.dart';
 import '../features/auth/presentation/welcome_screen.dart';
 
 part 'router.g.dart';
 
+/// Where a stage belongs; null when [location] is already right (the redirect guard of ADR-008).
+String? redirectFor(Stage stage, String location) {
+  if (stage == Stage.signedOut) {
+    return location == '/welcome' || location.startsWith('/auth/') ? null : '/welcome';
+  }
+  final target = switch (stage) {
+    Stage.home => '/home',
+    Stage.confirmOwner => '/onboarding/confirm_owner',
+    _ => '/onboarding/${stage.name}',
+  };
+  return location == target ? null : target;
+}
+
 /// go_router (ADR-008); the five-tab StatefulShellRoute arrives with the home of slice 04.
 @Riverpod(keepAlive: true)
-GoRouter router(Ref ref) => GoRouter(
-  initialLocation: '/welcome',
-  routes: [GoRoute(path: '/welcome', builder: (context, state) => const WelcomeScreen())],
-);
+GoRouter router(Ref ref) {
+  final changes = ValueNotifier(0);
+  ref
+    ..listen(sessionProvider, (_, _) => changes.value++)
+    ..onDispose(changes.dispose);
+  return GoRouter(
+    initialLocation: '/welcome',
+    refreshListenable: changes,
+    redirect: (context, state) => redirectFor(ref.read(sessionProvider), state.matchedLocation),
+    routes: [
+      GoRoute(
+        path: '/welcome',
+        builder: (context, state) => WelcomeScreen(onStart: () => context.push('/auth/phone')),
+      ),
+      GoRoute(path: '/auth/phone', builder: (context, state) => const PhoneScreen()),
+      GoRoute(
+        path: '/onboarding/:step',
+        builder: (context, state) => StepPlaceholder(state.pathParameters['step']!),
+      ),
+      GoRoute(path: '/home', builder: (context, state) => const StepPlaceholder('home')),
+    ],
+  );
+}
