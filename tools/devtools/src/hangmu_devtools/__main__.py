@@ -1,4 +1,5 @@
-"""``hangmu-dev gen [--check]`` (just gen, just check-client).
+"""``hangmu-dev gen [--check]`` and ``hangmu-dev mobile-check`` (just gen, just check-client,
+just check-mobile).
 
 gen: the Dart client in ``packages/api_client_dart`` is regenerated from the OpenAPI contract with
 OpenAPI Generator ``dart-dio`` (P-L ADR-008); nobody edits it by hand. ``--check`` regenerates into
@@ -16,11 +17,12 @@ import sys
 import tempfile
 from pathlib import Path
 
-from .toolchain import ToolMissingError, java, openapi_generator
+from .toolchain import ToolMissingError, flutter, java, openapi_generator
 
 ROOT = Path(__file__).resolve().parents[4]
 CONTRACT = ROOT / "contracts" / "openapi" / "hangmu.v1.yaml"
 DART_CLIENT = ROOT / "packages" / "api_client_dart"
+MOBILE = ROOT / "mobile"
 DART_OPTIONS = ",".join(
     [
         "pubName=hangmu_api",
@@ -96,14 +98,26 @@ def gen(check: bool) -> int:
     return 0
 
 
+def mobile_check() -> int:
+    sdk = flutter()
+    dart = sdk.with_name("dart.bat" if sdk.suffix == ".bat" else "dart")
+    for package in (DART_CLIENT, MOBILE):
+        _run(sdk, "pub", "get", cwd=package)
+        _run(dart, "run", "build_runner", "build", cwd=package)
+    _run(sdk, "analyze", "--fatal-infos", cwd=MOBILE)
+    _run(sdk, "test", cwd=MOBILE)
+    return 0
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="hangmu-dev")
     commands = parser.add_subparsers(dest="command", required=True)
     gen_parser = commands.add_parser("gen", help="regenerate the API clients from the contract")
     gen_parser.add_argument("--check", action="store_true", help="fail when they are stale")
+    commands.add_parser("mobile-check", help="codegen, analyze and test the Flutter app")
     args = parser.parse_args()
     try:
-        code = gen(args.check)
+        code = gen(args.check) if args.command == "gen" else mobile_check()
     except ToolMissingError as missing:
         print(missing, file=sys.stderr)
         code = 2

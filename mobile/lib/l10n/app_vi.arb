@@ -1,0 +1,17 @@
+{
+  "@@locale": "vi",
+  "appName": "Hang MU",
+  "appKind": "Mạng xã hội",
+  "@appKind": {
+    "description": "HM-LEGAL-009: dòng ngay dưới tên app, cỡ chữ bằng 2/3"
+  },
+  "welcomeLine": "Nơi fan bàn chuyện bóng đá và cùng dự đoán từng trận.",
+  "notAffiliated": "Ứng dụng cộng đồng người hâm mộ, không liên kết với Manchester United",
+  "@notAffiliated": {
+    "description": "AUTH-01, bắt buộc theo 10 §10.5"
+  },
+  "start": "Bắt đầu",
+  "terms": "Điều khoản",
+  "privacy": "Quyền riêng tư",
+  "communityStandards": "Tiêu chuẩn cộng đồng"
+}

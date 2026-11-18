@@ -83,5 +83,9 @@ gen:
 check-client:
     uv run hangmu-dev gen --check
 
+# Mobile gate: code generation, flutter analyze and flutter test of mobile/ (Flutter from ADR-001)
+check-mobile:
+    uv run hangmu-dev mobile-check
+
 # Every PR gate implemented so far (spec 03 §3.9)
-check: lint typecheck test-unit test-int trace check-client
+check: lint typecheck test-unit test-int trace check-client check-mobile
