@@ -11,37 +11,33 @@ has been idle ``auth.recycled_number.inactive_days`` and never used this install
 
 from __future__ import annotations
 
-import hmac
 from dataclasses import dataclass
 from datetime import timedelta
-from http import HTTPStatus
 from typing import Any
 from uuid import UUID, uuid7
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.errors import AppError, register_error
+from app.core.errors import AppError
 from app.core.ratelimit import Bucket, LimitClass, Rule
 
 from .activation import Activation
-from .otp import ACTIVE_THIS_MONTH, BETA_FULL, INVITE_INVALID, WAITLIST, AuthDeps, OtpService
+from .otp import (
+    ACTIVE_THIS_MONTH,
+    BETA_FULL,
+    INVITE_INVALID,
+    OTP_INVALID,
+    WAITLIST,
+    AuthDeps,
+    OtpService,
+)
 from .sessions import Device, Login, SessionService
 from .tokens import OWNER_CHECK, TokenSigner
-
-OTP_INVALID = register_error("AUTH_OTP_INVALID", HTTPStatus.BAD_REQUEST)
-OTP_LOCKED = register_error("AUTH_OTP_LOCKED", HTTPStatus.TOO_MANY_REQUESTS)
 
 PER_IDENTIFIER = Rule("ratelimit.auth.per_identifier_per_hour", timedelta(hours=1))
 PER_IP_DEVICE = Rule("ratelimit.auth.per_ip_device_per_hour", timedelta(hours=1))
 
-_CHALLENGE = text(
-    "SELECT id, phone_hash, phone_enc, purpose, code_hmac, attempts, status, invite_id,"
-    " installation_id, expires_at FROM otp_challenges WHERE id = :id"
-)
-_LOCK = text("SELECT status, attempts FROM otp_challenges WHERE id = :id FOR UPDATE")
-_ATTEMPT = text("UPDATE otp_challenges SET attempts = :attempts, status = :status WHERE id = :id")
-_VERIFIED = text("UPDATE otp_challenges SET status = 'verified', verified_at = :now WHERE id = :id")
 _USER = text(
     "SELECT id, status, age_band, birth_date_enc, deletion_scheduled_for, guardian_pending_lock,"
     " last_active_at FROM users WHERE phone_e164 = :phone AND status <> 'deleted' FOR UPDATE"
@@ -97,14 +93,12 @@ class LoginService:
         self._sessions, self._activation = SessionService(deps), Activation(deps)
 
     async def verify(self, request: VerifyRequest) -> LoggedIn:
-        deps = self._deps
-        async with deps.db.transaction() as session:
-            challenge = (await session.execute(_CHALLENGE, {"id": request.challenge_id})).first()
+        challenge = await self._otp.challenge(request.challenge_id)
         if challenge is None or challenge.installation_id != request.installation_id:
             raise AppError(OTP_INVALID, "no such challenge for this installation")
         await self._limit(challenge.phone_hash, request)
-        async with deps.db.transaction() as session:  # committed even when the code is wrong
-            refused = await self._check(session, challenge, request.code)
+        async with self._deps.db.transaction() as session:  # committed even when the code is wrong
+            refused = await self._otp.check(session, challenge, request.code, "login")
             outcome = refused or await self._login(session, challenge, request)
         if isinstance(outcome, AppError):
             raise outcome
@@ -124,38 +118,11 @@ class LoginService:
             ],
         )
 
-    async def _check(self, session: AsyncSession, challenge: Any, code: str) -> AppError | None:
-        """None when the code is right; the error to raise after commit otherwise."""
-        current = (await session.execute(_LOCK, {"id": challenge.id})).one()
-        if current.status == "locked":
-            return AppError(OTP_LOCKED, "too many wrong codes")
-        if current.status != "pending" or challenge.purpose != "login":
-            return AppError(OTP_INVALID, "challenge is not pending")
-        if self._deps.clock.now() >= challenge.expires_at:
-            await session.execute(
-                _ATTEMPT, {"id": challenge.id, "attempts": current.attempts, "status": "expired"}
-            )
-            return AppError(OTP_INVALID, "challenge expired")
-        expected = self._otp.code_hmac(challenge.id, code)
-        if hmac.compare_digest(expected, challenge.code_hmac):
-            return None
-        attempts, limit = (
-            current.attempts + 1,
-            int(self._deps.config.value("auth.otp.max_attempts")),
-        )
-        status = "locked" if attempts >= limit else "pending"
-        await session.execute(
-            _ATTEMPT, {"id": challenge.id, "attempts": attempts, "status": status}
-        )
-        if status == "locked":
-            return AppError(OTP_LOCKED, "too many wrong codes")
-        return AppError(OTP_INVALID, "wrong code", details={"attempts_left": limit - attempts})
-
     async def _login(
         self, session: AsyncSession, challenge: Any, request: VerifyRequest
     ) -> AppError | LoggedIn:
         now = self._deps.clock.now()
-        await session.execute(_VERIFIED, {"id": challenge.id, "now": now})
+        await self._otp.use(session, challenge.id)
         phone = self._otp.phone_of(challenge.id, challenge.phone_enc)
         user = (await session.execute(_USER, {"phone": phone})).first()
         next_step = "none"

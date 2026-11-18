@@ -12,14 +12,17 @@ Codes are kept as HMAC with the pepper, bound to the challenge (HM-AUTH-004, HM-
 
 from __future__ import annotations
 
+import hmac
 import math
 import secrets
 from dataclasses import dataclass
 from datetime import timedelta
 from http import HTTPStatus
+from typing import Any
 from uuid import UUID, uuid7
 
 from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.clock import Clock
 from app.core.config import ConfigService
@@ -33,6 +36,8 @@ from .sms import SentSms, SmsError, SmsSender
 PHONE_INVALID = register_error("AUTH_PHONE_INVALID", HTTPStatus.UNPROCESSABLE_CONTENT)
 INVITE_INVALID = register_error("AUTH_INVITE_INVALID", HTTPStatus.UNPROCESSABLE_CONTENT)
 BETA_FULL = register_error("AUTH_BETA_FULL", HTTPStatus.FORBIDDEN)
+OTP_INVALID = register_error("AUTH_OTP_INVALID", HTTPStatus.BAD_REQUEST)
+OTP_LOCKED = register_error("AUTH_OTP_LOCKED", HTTPStatus.TOO_MANY_REQUESTS)
 RESEND_TOO_SOON = register_error("AUTH_OTP_RESEND_TOO_SOON", HTTPStatus.TOO_MANY_REQUESTS)
 
 # One unaccented GSM-7 segment, no personal data (HM-AUTH-007, 10 §10.10).
@@ -63,6 +68,13 @@ _CHALLENGE = text(
     "SELECT id, phone_hash, phone_enc, purpose, invite_id, installation_id, sent_via,"
     " provider_message_id, status, created_at FROM otp_challenges WHERE id = :id"
 )
+_TO_CHECK = text(
+    "SELECT id, phone_hash, phone_enc, purpose, code_hmac, attempts, status, invite_id,"
+    " installation_id, expires_at FROM otp_challenges WHERE id = :id"
+)
+_LOCK = text("SELECT status, attempts FROM otp_challenges WHERE id = :id FOR UPDATE")
+_ATTEMPT = text("UPDATE otp_challenges SET attempts = :attempts, status = :status WHERE id = :id")
+_VERIFIED = text("UPDATE otp_challenges SET status = 'verified', verified_at = :now WHERE id = :id")
 _INVITE = text(
     "SELECT id FROM beta_invites WHERE code_hash = :code AND used_count < max_uses"
     " AND (expires_at IS NULL OR expires_at > :now)"
@@ -221,6 +233,43 @@ class OtpService:
             )
         cooldown = int(self._config.value("auth.otp.resend_cooldown_seconds"))
         return StartedChallenge(challenge_id, cooldown)
+
+    async def challenge(self, challenge_id: UUID) -> Any:
+        """A challenge as ``check`` needs it, or None."""
+        async with self._db.transaction() as session:
+            return (await session.execute(_TO_CHECK, {"id": challenge_id})).first()
+
+    async def check(
+        self, session: AsyncSession, challenge: Any, code: str, purpose: str
+    ) -> AppError | None:
+        """None when the code is right (``use`` then spends the challenge); otherwise the error
+        to raise once the attempt is committed. At ``auth.otp.max_attempts`` wrong codes the
+        challenge locks; expired, used, superseded or other-purpose ones are AUTH_OTP_INVALID."""
+        current = (await session.execute(_LOCK, {"id": challenge.id})).one()
+        if current.status == "locked":
+            return AppError(OTP_LOCKED, "too many wrong codes")
+        if current.status != "pending" or challenge.purpose != purpose:
+            return AppError(OTP_INVALID, "challenge is not pending")
+        if self._clock.now() >= challenge.expires_at:
+            await session.execute(
+                _ATTEMPT, {"id": challenge.id, "attempts": current.attempts, "status": "expired"}
+            )
+            return AppError(OTP_INVALID, "challenge expired")
+        if hmac.compare_digest(self.code_hmac(challenge.id, code), challenge.code_hmac):
+            return None
+        attempts = current.attempts + 1
+        limit = int(self._config.value("auth.otp.max_attempts"))
+        status = "locked" if attempts >= limit else "pending"
+        await session.execute(
+            _ATTEMPT, {"id": challenge.id, "attempts": attempts, "status": status}
+        )
+        if status == "locked":
+            return AppError(OTP_LOCKED, "too many wrong codes")
+        return AppError(OTP_INVALID, "wrong code", details={"attempts_left": limit - attempts})
+
+    async def use(self, session: AsyncSession, challenge_id: UUID) -> None:
+        """A checked code works once (AC-AUTH-02)."""
+        await session.execute(_VERIFIED, {"id": challenge_id, "now": self._clock.now()})
 
     def phone_of(self, challenge_id: UUID, phone_enc: str) -> str:
         """The number of a challenge (kept encrypted for its 24 hours, ASM-392)."""
