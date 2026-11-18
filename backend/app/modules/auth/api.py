@@ -1,5 +1,5 @@
 """REST endpoints of spec 10 §10.6: OTP start, resend and verify; refresh; logout; sessions;
-onboarding identity; the account screen.
+onboarding identity; the account screen; the AUTH-13 answer; the phone change of AUTH-14.
 
 Start and resend are anonymous commands with an Idempotency-Key scoped to ``X-Installation-Id``
 (ASM-390); the body's ``installation_id`` must match it. Limits and invite checks live in OtpService
@@ -30,6 +30,7 @@ from .onboarding import OnboardingService
 from .otp import PHONE_INVALID, OtpRequest, OtpService
 from .owner import OwnerConfirmation
 from .phone import normalize_vn_mobile
+from .phone_change import PhoneChange
 from .refresh import RefreshService
 from .sessions import Device, SessionService
 from .tokens import OWNER_CHECK
@@ -113,6 +114,19 @@ def _installation(request: Request, declared: UUID | None = None) -> UUID:
     return installation
 
 
+def _vn_mobile(request: Request, raw: str, field: str) -> str:
+    phone = normalize_vn_mobile(
+        raw, request.app.state.config.value("auth.phone.vn_mobile_prefixes")
+    )
+    if phone is None:
+        raise AppError(
+            PHONE_INVALID,
+            "not a Vietnamese mobile number",
+            details={"fields": [{"field": field, "code": "INVALID"}]},
+        )
+    return phone
+
+
 def _ip(request: Request) -> str | None:
     return request.client.host if request.client else None
 
@@ -122,14 +136,7 @@ async def start_otp(
     body: OtpStartIn, request: Request, otp: Otp, store: Store, ident: Key
 ) -> JSONResponse:
     installation = _installation(request, body.installation_id)
-    prefixes = request.app.state.config.value("auth.phone.vn_mobile_prefixes")
-    phone = normalize_vn_mobile(body.phone, prefixes)
-    if phone is None:
-        raise AppError(
-            PHONE_INVALID,
-            "not a Vietnamese mobile number",
-            details={"fields": [{"field": "phone", "code": "INVALID"}]},
-        )
+    phone = _vn_mobile(request, body.phone, "phone")
     otp_request = OtpRequest(phone, installation, _ip(request), body.invite_code)
 
     async def work(_: AsyncSession) -> dict[str, object]:
@@ -329,5 +336,29 @@ async def onboarding_identity(
     async def work(_: AsyncSession) -> dict[str, object]:
         done = await service.identity(caller.user_id, body.full_name, body.birth_date)
         return {"next_step": done.next_step}
+
+    return await store.execute(ident, 200, work)
+
+
+class PhoneChangeIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    new_phone: str = Field(min_length=1, max_length=32)
+
+
+@router.post("/me/phone-change", openapi_extra=limit_class_of(LimitClass.OTP))
+async def start_phone_change(
+    body: PhoneChangeIn, request: Request, caller: Member, store: Store, ident: Key
+) -> JSONResponse:
+    """AUTH-14 step 1: a code to the new number and one to the current number (ASM-401)."""
+    phone = _vn_mobile(request, body.new_phone, "new_phone")
+    service: PhoneChange = request.app.state.phone_change
+
+    async def work(_: AsyncSession) -> dict[str, object]:
+        started = await service.start((caller.user_id, caller.session_id), phone, _ip(request))
+        return {
+            "challenge_ids": {"new": started.new, "old": started.old},
+            "resend_after_seconds": started.resend_after_seconds,
+        }
 
     return await store.execute(ident, 200, work)

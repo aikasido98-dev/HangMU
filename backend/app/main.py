@@ -49,6 +49,7 @@ from .modules.auth.login import LoginService
 from .modules.auth.onboarding import OnboardingService
 from .modules.auth.otp import AuthDeps, OtpService
 from .modules.auth.owner import OwnerConfirmation
+from .modules.auth.phone_change import PhoneChange
 from .modules.auth.refresh import RefreshService
 from .modules.auth.sessions import SessionService
 from .modules.auth.sms import SMS_TIMEOUT, sms_sender_for
@@ -91,7 +92,7 @@ def _attach_commands(app: FastAPI, database: Database | None, http: httpx2.Async
     app.state.otp = app.state.login = app.state.guard = app.state.idempotency = None
     app.state.identify = app.state.refresh = app.state.sessions = app.state.onboarding = None
     app.state.consents = app.state.profiles = app.state.accounts = None
-    app.state.owner_confirmation = None
+    app.state.owner_confirmation = app.state.phone_change = None
     if database is None:
         return
     settings, registry, config = app.state.settings, app.state.registry, app.state.config
@@ -119,6 +120,7 @@ def _attach_commands(app: FastAPI, database: Database | None, http: httpx2.Async
     app.state.onboarding = OnboardingService(deps)
     app.state.accounts = AccountService(deps)
     app.state.owner_confirmation = OwnerConfirmation(deps)
+    app.state.phone_change = PhoneChange(deps, app.state.otp)
     app.state.consents = ConsentService(database, SystemClock())
     app.state.profiles = ProfileService(deps)
 

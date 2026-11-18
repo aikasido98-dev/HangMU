@@ -191,6 +191,51 @@ paths:
           $ref: '#/components/responses/RateLimited'
         default:
           $ref: '#/components/responses/Error'
+  /me/phone-change:
+    post:
+      operationId: startPhoneChange
+      tags: [auth]
+      summary: Đổi số điện thoại, bước 1 (AUTH-14)
+      description: >-
+        Gửi một mã tới số mới và một mã tới số hiện tại, cả hai gắn với thiết bị đang gọi. Số mới
+        đã thuộc tài khoản khác chỉ bị phát hiện ở bước 2 và nhận thông điệp chung (TC-AUTH-011).
+        Không còn dùng được số cũ thì đổi qua hỗ trợ (19_ADM). ASM-401.
+      x-requirements: [HM-AUTH-015]
+      x-nfr-class: c3
+      x-rate-limit-class: otp
+      security: [{userBearer: []}]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [new_phone]
+              properties:
+                new_phone: {type: string, minLength: 1, maxLength: 32}
+      responses:
+        '200':
+          description: Đã gửi hai mã
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [challenge_ids, resend_after_seconds]
+                properties:
+                  challenge_ids:
+                    $ref: '#/components/schemas/PhoneChangePair'
+                  resend_after_seconds: {type: integer, minimum: 0}
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
   /me/sessions:
     get:
       operationId: listMySessions
@@ -854,6 +899,13 @@ components:
         min_supported: {type: string}
         latest: {type: string}
         force_update: {type: boolean}
+    PhoneChangePair:
+      type: object
+      additionalProperties: false
+      required: [new, old]
+      properties:
+        new: {type: string, format: uuid}
+        old: {type: string, format: uuid}
     SessionList:
       type: object
       additionalProperties: false
