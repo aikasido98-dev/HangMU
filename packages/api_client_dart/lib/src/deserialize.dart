@@ -10,6 +10,8 @@ import 'package:hangmu_api/src/model/error.dart';
 import 'package:hangmu_api/src/model/error_details.dart';
 import 'package:hangmu_api/src/model/error_envelope.dart';
 import 'package:hangmu_api/src/model/field_error.dart';
+import 'package:hangmu_api/src/model/field_visibility.dart';
+import 'package:hangmu_api/src/model/field_visibility_patch.dart';
 import 'package:hangmu_api/src/model/logged_in.dart';
 import 'package:hangmu_api/src/model/logged_in_user.dart';
 import 'package:hangmu_api/src/model/me.dart';
@@ -22,6 +24,7 @@ import 'package:hangmu_api/src/model/otp_start.dart';
 import 'package:hangmu_api/src/model/otp_verify.dart';
 import 'package:hangmu_api/src/model/otp_verify_device.dart';
 import 'package:hangmu_api/src/model/phone_change_pair.dart';
+import 'package:hangmu_api/src/model/profile_counts.dart';
 import 'package:hangmu_api/src/model/refresh_request.dart';
 import 'package:hangmu_api/src/model/session_list.dart';
 import 'package:hangmu_api/src/model/session_list_data_inner.dart';
@@ -80,6 +83,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ErrorEnvelope.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'FieldError':
           return FieldError.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'FieldVisibility':
+          return FieldVisibility.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'FieldVisibilityPatch':
+          return FieldVisibilityPatch.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'LimitClass':
           
           
@@ -107,6 +114,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return OtpVerifyDevice.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PhoneChangePair':
           return PhoneChangePair.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ProfileCounts':
+          return ProfileCounts.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'RefreshRequest':
           return RefreshRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SessionList':
@@ -131,6 +140,9 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return VerifyPhoneChangeRequestCodes.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'VersionPolicy':
           return VersionPolicy.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'Visibility':
+          
+          
         default:
           RegExpMatch? match;
 

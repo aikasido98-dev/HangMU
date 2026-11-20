@@ -1,5 +1,5 @@
-"""AUTH-03 and nickname changes on PostgreSQL (spec 10 HM-AUTH-009, §10.4; 11 HM-PROF-105–107,
-AC-PROF-13, AC-PROF-15; DEC-061)."""
+"""AUTH-03, nickname changes and the rest of the profile on PostgreSQL (spec 10 HM-AUTH-009,
+§10.4; 11 HM-PROF-001…003, 105–107, 110, AC-PROF-13, AC-PROF-15, TC-PROF-006; DEC-061, DEC-064)."""
 
 import asyncio
 import sys
@@ -21,6 +21,7 @@ from app.core.settings import Settings
 from app.modules.auth.otp import AuthDeps
 from app.modules.privacy.consents import ConsentChange, ConsentService
 from app.modules.profile.service import ProfileChange, ProfileService
+from app.modules.profile.visibility import Level
 
 from .conftest import alembic
 from .test_consents import AUTH_09, add_document
@@ -153,3 +154,65 @@ async def test_ac_prof_15_hm_prof_107_one_change_a_month_and_the_old_name_is_hel
     assert not await env.profiles.available(other, "beta.two")
     env.clock.advance(timedelta(days=31))
     assert await env.profiles.available(other, "beta.two")  # the hold is over
+
+
+@pytest.mark.anyio
+async def test_hm_prof_001_003_optional_fields_are_plain_text_and_can_be_cleared(
+    env: SimpleNamespace,
+) -> None:
+    user = await env.member("Quy.Do")
+    sent = {
+        "bio": " "
+        + chr(0x202E)
+        + "Fan"
+        + chr(0x202C)
+        + " từ\tthời ông nội\r\n\r\n\r\n\r\nVẫn vậy ",
+        "favorite_player_text": "Số 7\như cấu",
+        "fan_since_year": 1999,
+    }
+    me = await env.profiles.update(user, 1, ProfileChange(fields=sent))
+    assert me.fields == {
+        "bio": "Fan từ thời ông nội\n\nVẫn vậy",
+        "favorite_player_text": "Số 7 hư cấu",
+        "favorite_era_text": None,
+        "favorite_topics_text": None,
+        "fan_since_year": 1999,
+    }
+    kept = await env.profiles.update(user, 2, ProfileChange(fields={"bio": None}))
+    assert kept.fields["bio"] is None and kept.fields["fan_since_year"] == 1999
+    for name, value, code in (
+        ("bio", "x" * 161, "TOO_LONG"),
+        ("favorite_era_text", "x" * 51, "TOO_LONG"),
+        ("fan_since_year", 1899, "OUT_OF_RANGE"),
+        ("fan_since_year", 2027, "OUT_OF_RANGE"),  # the year after now in Vietnam
+    ):
+        error = await refused(env.profiles.update(user, 3, ProfileChange(fields={name: value})))
+        assert error.details == {"fields": [{"field": name, "code": code}]}
+    blank = await env.profiles.update(user, 3, ProfileChange(fields={"bio": "  \n "}))
+    assert blank.fields["bio"] is None  # an empty value clears
+
+
+@pytest.mark.anyio
+async def test_hm_prof_110_new_profiles_start_at_the_defaults_of_their_age_band(
+    env: SimpleNamespace,
+) -> None:
+    adult = await env.member("Adult.Fan")
+    assert set((await env.profiles.me(adult)).visibility.values()) == {Level.PUBLIC}
+    teen = await env.account("16_17")
+    assert set((await env.profiles.me(teen)).visibility.values()) == {Level.FOLLOWERS}
+    me = await env.profiles.update(teen, 0, ProfileChange("Teen.Fan"))
+    assert set(me.visibility.values()) == {Level.FOLLOWERS}
+    assert (me.followers, me.following, me.nickname_changeable_at) == (0, 0, None)
+
+
+@pytest.mark.anyio
+async def test_tc_prof_006_two_writes_on_the_same_version_one_wins(env: SimpleNamespace) -> None:
+    user = await env.member("Quy.Do")
+    results = await asyncio.gather(
+        env.profiles.update(user, 1, ProfileChange(fields={"bio": "Một"})),
+        env.profiles.update(user, 1, ProfileChange(fields={"bio": "Hai"})),
+        return_exceptions=True,
+    )
+    errors = [r for r in results if isinstance(r, AppError)]
+    assert len(errors) == 1 and errors[0].code == "PRECONDITION_FAILED"
+    assert (await env.profiles.me(user)).version == 2

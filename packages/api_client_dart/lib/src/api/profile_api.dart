@@ -103,8 +103,8 @@ _responseData = rawData == null ? null : deserialize<NicknameAvailability200Resp
     );
   }
 
-  /// Tài khoản và hồ sơ tối thiểu của tôi, kèm bước onboarding tiếp theo
-  /// 
+  /// Hồ sơ của tôi kèm mức hiển thị, bộ đếm và bước onboarding tiếp theo (PROF-01)
+  /// Phiên chờ câu trả lời AUTH-13 (&#x60;pending.owner_check&#x60;) chỉ nhận các trường bắt buộc, vì người giữ máy có thể không phải chủ tài khoản (ASM-399).
   ///
   /// Parameters:
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -179,8 +179,8 @@ _responseData = rawData == null ? null : deserialize<Me, Me>(rawData, 'Me', grow
     );
   }
 
-  /// Đặt hoặc đổi nickname, avatar có sẵn (AUTH-03, PROF-04)
-  /// Khi tài khoản còn &#x60;pending&#x60;, lần ghi đầu là bước AUTH-03: cần xong AUTH-08 và AUTH-09 (hoặc luồng phụ huynh), rồi tài khoản chuyển &#x60;active&#x60; trong cùng transaction; client gọi &#x60;POST /auth/refresh&#x60; để nhận scope &#x60;user&#x60;. Đổi nickname: lần đổi sau phải cách &#x60;prof.nickname.change_per_days&#x60; ngày, sớm hơn thì 429 &#x60;NICKNAME_CHANGE_TOO_SOON&#x60; kèm &#x60;Retry-After&#x60;; tên cũ được giữ cho chủ cũ (DEC-061, ASM-395).
+  /// Sửa hồ sơ và mức hiển thị (AUTH-03, PROF-03, PRIV-01)
+  /// JSON Merge Patch: trường vắng giữ nguyên, &#x60;null&#x60; xóa trường tùy chọn (HM-API-202). Khi tài khoản còn &#x60;pending&#x60;, lần ghi đầu là bước AUTH-03: cần xong AUTH-08 và AUTH-09 (hoặc luồng phụ huynh), rồi tài khoản chuyển &#x60;active&#x60; trong cùng transaction; client gọi &#x60;POST /auth/refresh&#x60; để nhận scope &#x60;user&#x60;. Đổi nickname: lần đổi sau phải cách &#x60;prof.nickname.change_per_days&#x60; ngày, sớm hơn thì 429 &#x60;NICKNAME_CHANGE_TOO_SOON&#x60; kèm &#x60;Retry-After&#x60;; tên cũ được giữ cho chủ cũ (DEC-061, ASM-395). Chữ được chuẩn hóa (NFC, bỏ ký tự điều khiển và bidi), độ dài theo &#x60;prof.bio.max_chars&#x60;, &#x60;prof.favorite_text.max_chars&#x60;; &#x60;fan_since_year&#x60; từ &#x60;prof.fan_since.min_year&#x60; tới năm hiện tại (DEC-064 mục 6). Hồ sơ mới nhận mức hiển thị mặc định theo nhóm tuổi (DEC-064 mục 1).
   ///
   /// Parameters:
   /// * [ifMatch] - ETag đã đọc; thiếu → 428, lệch → 412 kèm current_version (HM-API-213)

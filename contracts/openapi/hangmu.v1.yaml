@@ -554,8 +554,11 @@ paths:
     get:
       operationId: readMe
       tags: [profile]
-      summary: Tài khoản và hồ sơ tối thiểu của tôi, kèm bước onboarding tiếp theo
-      x-requirements: [HM-AUTH-009, HM-PROF-001]
+      summary: Hồ sơ của tôi kèm mức hiển thị, bộ đếm và bước onboarding tiếp theo (PROF-01)
+      description: >-
+        Phiên chờ câu trả lời AUTH-13 (`pending.owner_check`) chỉ nhận các trường bắt buộc, vì
+        người giữ máy có thể không phải chủ tài khoản (ASM-399).
+      x-requirements: [HM-AUTH-009, HM-PROF-001, HM-PROF-101, HM-PROF-103, HM-PROF-205]
       x-nfr-class: c1
       x-rate-limit-class: read
       security: [{userBearer: []}]
@@ -577,14 +580,20 @@ paths:
     patch:
       operationId: updateMe
       tags: [profile]
-      summary: Đặt hoặc đổi nickname, avatar có sẵn (AUTH-03, PROF-04)
+      summary: Sửa hồ sơ và mức hiển thị (AUTH-03, PROF-03, PRIV-01)
       description: >-
-        Khi tài khoản còn `pending`, lần ghi đầu là bước AUTH-03: cần xong AUTH-08 và AUTH-09
-        (hoặc luồng phụ huynh), rồi tài khoản chuyển `active` trong cùng transaction; client gọi
+        JSON Merge Patch: trường vắng giữ nguyên, `null` xóa trường tùy chọn (HM-API-202). Khi tài
+        khoản còn `pending`, lần ghi đầu là bước AUTH-03: cần xong AUTH-08 và AUTH-09 (hoặc luồng
+        phụ huynh), rồi tài khoản chuyển `active` trong cùng transaction; client gọi
         `POST /auth/refresh` để nhận scope `user`. Đổi nickname: lần đổi sau phải cách
         `prof.nickname.change_per_days` ngày, sớm hơn thì 429 `NICKNAME_CHANGE_TOO_SOON` kèm
-        `Retry-After`; tên cũ được giữ cho chủ cũ (DEC-061, ASM-395).
-      x-requirements: [HM-AUTH-009, HM-PROF-105, HM-PROF-106, HM-PROF-107]
+        `Retry-After`; tên cũ được giữ cho chủ cũ (DEC-061, ASM-395). Chữ được chuẩn hóa (NFC, bỏ
+        ký tự điều khiển và bidi), độ dài theo `prof.bio.max_chars`, `prof.favorite_text.max_chars`;
+        `fan_since_year` từ `prof.fan_since.min_year` tới năm hiện tại (DEC-064 mục 6). Hồ sơ mới
+        nhận mức hiển thị mặc định theo nhóm tuổi (DEC-064 mục 1).
+      x-requirements:
+        [HM-AUTH-009, HM-PROF-001, HM-PROF-003, HM-PROF-101, HM-PROF-105, HM-PROF-106,
+         HM-PROF-107, HM-PROF-110]
       x-nfr-class: c2
       x-rate-limit-class: soc
       security: [{userBearer: []}]
@@ -600,6 +609,12 @@ paths:
               properties:
                 nickname: {type: string, minLength: 1, maxLength: 100}
                 avatar_preset: {type: string, minLength: 1, maxLength: 64}
+                bio: {type: [string, 'null'], maxLength: 2000}
+                favorite_player_text: {type: [string, 'null'], maxLength: 500}
+                favorite_era_text: {type: [string, 'null'], maxLength: 500}
+                favorite_topics_text: {type: [string, 'null'], maxLength: 500}
+                fan_since_year: {type: [integer, 'null'], minimum: 1, maximum: 9999}
+                field_visibility: {$ref: '#/components/schemas/FieldVisibilityPatch'}
       responses:
         '200':
           description: Hồ sơ sau khi ghi
@@ -1092,6 +1107,57 @@ components:
         avatar_preset: {type: [string, 'null']}
         version: {type: integer, minimum: 0}
         next_step: {type: string, enum: [dob, guardian, consents, nickname, confirm_owner, none]}
+        bio: {type: [string, 'null']}
+        favorite_player_text: {type: [string, 'null']}
+        favorite_era_text: {type: [string, 'null']}
+        favorite_topics_text: {type: [string, 'null']}
+        fan_since_year: {type: [integer, 'null']}
+        field_visibility: {$ref: '#/components/schemas/FieldVisibility'}
+        counts: {$ref: '#/components/schemas/ProfileCounts'}
+        nickname_changeable_at:
+          type: [string, 'null']
+          format: date-time
+          description: Lần đổi nickname sớm nhất; `null` khi đổi được ngay (HM-PROF-107)
+    Visibility:
+      type: string
+      description: >-
+        `public` mọi người đã đăng nhập, `followers` người đang theo dõi mình, `private` chỉ mình
+        tôi (HM-PROF-101)
+      enum: [public, followers, private]
+    FieldVisibility:
+      type: object
+      additionalProperties: false
+      description: Mức hiển thị của từng trường tùy chọn, danh sách theo dõi và thống kê dự đoán
+      required:
+        [bio, favorite_player_text, favorite_era_text, favorite_topics_text, fan_since_year,
+         follow_lists, prediction_stats]
+      properties:
+        bio: {$ref: '#/components/schemas/Visibility'}
+        favorite_player_text: {$ref: '#/components/schemas/Visibility'}
+        favorite_era_text: {$ref: '#/components/schemas/Visibility'}
+        favorite_topics_text: {$ref: '#/components/schemas/Visibility'}
+        fan_since_year: {$ref: '#/components/schemas/Visibility'}
+        follow_lists: {$ref: '#/components/schemas/Visibility'}
+        prediction_stats: {$ref: '#/components/schemas/Visibility'}
+    FieldVisibilityPatch:
+      type: object
+      additionalProperties: false
+      description: Chỉ các khóa cần đổi
+      properties:
+        bio: {$ref: '#/components/schemas/Visibility'}
+        favorite_player_text: {$ref: '#/components/schemas/Visibility'}
+        favorite_era_text: {$ref: '#/components/schemas/Visibility'}
+        favorite_topics_text: {$ref: '#/components/schemas/Visibility'}
+        fan_since_year: {$ref: '#/components/schemas/Visibility'}
+        follow_lists: {$ref: '#/components/schemas/Visibility'}
+        prediction_stats: {$ref: '#/components/schemas/Visibility'}
+    ProfileCounts:
+      type: object
+      additionalProperties: false
+      required: [followers, following]
+      properties:
+        followers: {type: integer, minimum: 0}
+        following: {type: integer, minimum: 0}
     ClientConfig:
       type: object
       additionalProperties: false

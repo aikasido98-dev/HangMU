@@ -86,8 +86,8 @@ Class | Method | HTTP request | Description
 [*PrivacyApi*](doc/PrivacyApi.md) | [**currentLegalDocuments**](doc/PrivacyApi.md#currentlegaldocuments) | **GET** /legal/documents/current | Văn bản pháp lý hiện hành
 [*PrivacyApi*](doc/PrivacyApi.md) | [**myConsents**](doc/PrivacyApi.md#myconsents) | **GET** /me/consents | Trạng thái đồng ý của tôi (bản ghi mới nhất theo loại)
 [*ProfileApi*](doc/ProfileApi.md) | [**nicknameAvailability**](doc/ProfileApi.md#nicknameavailability) | **GET** /nicknames/availability | Nickname còn dùng được không (chỉ có hoặc không, không nêu lý do)
-[*ProfileApi*](doc/ProfileApi.md) | [**readMe**](doc/ProfileApi.md#readme) | **GET** /me | Tài khoản và hồ sơ tối thiểu của tôi, kèm bước onboarding tiếp theo
-[*ProfileApi*](doc/ProfileApi.md) | [**updateMe**](doc/ProfileApi.md#updateme) | **PATCH** /me | Đặt hoặc đổi nickname, avatar có sẵn (AUTH-03, PROF-04)
+[*ProfileApi*](doc/ProfileApi.md) | [**readMe**](doc/ProfileApi.md#readme) | **GET** /me | Hồ sơ của tôi kèm mức hiển thị, bộ đếm và bước onboarding tiếp theo (PROF-01)
+[*ProfileApi*](doc/ProfileApi.md) | [**updateMe**](doc/ProfileApi.md#updateme) | **PATCH** /me | Sửa hồ sơ và mức hiển thị (AUTH-03, PROF-03, PRIV-01)
 
 
 ## Documentation For Models
@@ -105,6 +105,8 @@ Class | Method | HTTP request | Description
  - [ErrorDetails](doc/ErrorDetails.md)
  - [ErrorEnvelope](doc/ErrorEnvelope.md)
  - [FieldError](doc/FieldError.md)
+ - [FieldVisibility](doc/FieldVisibility.md)
+ - [FieldVisibilityPatch](doc/FieldVisibilityPatch.md)
  - [LimitClass](doc/LimitClass.md)
  - [LoggedIn](doc/LoggedIn.md)
  - [LoggedInUser](doc/LoggedInUser.md)
@@ -118,6 +120,7 @@ Class | Method | HTTP request | Description
  - [OtpVerify](doc/OtpVerify.md)
  - [OtpVerifyDevice](doc/OtpVerifyDevice.md)
  - [PhoneChangePair](doc/PhoneChangePair.md)
+ - [ProfileCounts](doc/ProfileCounts.md)
  - [RefreshRequest](doc/RefreshRequest.md)
  - [SessionList](doc/SessionList.md)
  - [SessionListDataInner](doc/SessionListDataInner.md)
@@ -130,6 +133,7 @@ Class | Method | HTTP request | Description
  - [VerifyPhoneChangeRequest](doc/VerifyPhoneChangeRequest.md)
  - [VerifyPhoneChangeRequestCodes](doc/VerifyPhoneChangeRequestCodes.md)
  - [VersionPolicy](doc/VersionPolicy.md)
+ - [Visibility](doc/Visibility.md)
 
 
 ## Documentation For Authorization

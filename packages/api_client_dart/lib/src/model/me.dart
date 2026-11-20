@@ -3,6 +3,8 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:hangmu_api/src/model/field_visibility.dart';
+import 'package:hangmu_api/src/model/profile_counts.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:equatable/src/equatable_utils.dart';
@@ -32,6 +34,22 @@ class Me {
     required  this.version,
 
     required  this.nextStep,
+
+     this.bio,
+
+     this.favoritePlayerText,
+
+     this.favoriteEraText,
+
+     this.favoriteTopicsText,
+
+     this.fanSinceYear,
+
+     this.fieldVisibility,
+
+     this.counts,
+
+     this.nicknameChangeableAt,
   });
 
   @JsonKey(
@@ -107,6 +125,103 @@ class Me {
 
 
 
+  @JsonKey(
+    
+    name: r'bio',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? bio;
+
+
+
+  @JsonKey(
+    
+    name: r'favorite_player_text',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? favoritePlayerText;
+
+
+
+  @JsonKey(
+    
+    name: r'favorite_era_text',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? favoriteEraText;
+
+
+
+  @JsonKey(
+    
+    name: r'favorite_topics_text',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? favoriteTopicsText;
+
+
+
+  @JsonKey(
+    
+    name: r'fan_since_year',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? fanSinceYear;
+
+
+
+  @JsonKey(
+    
+    name: r'field_visibility',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final FieldVisibility? fieldVisibility;
+
+
+
+  @JsonKey(
+    
+    name: r'counts',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final ProfileCounts? counts;
+
+
+
+      /// Lần đổi nickname sớm nhất; `null` khi đổi được ngay (HM-PROF-107)
+  @JsonKey(
+    
+    name: r'nickname_changeable_at',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final DateTime? nicknameChangeableAt;
+
+
+
 
     bool operator ==(Object other) {
       return identical(this, other) ||
@@ -120,6 +235,14 @@ class Me {
             avatarPreset,
             version,
             nextStep,
+            bio,
+            favoritePlayerText,
+            favoriteEraText,
+            favoriteTopicsText,
+            fanSinceYear,
+            fieldVisibility,
+            counts,
+            nicknameChangeableAt,
         ],
         [
             other.id,
@@ -128,6 +251,14 @@ class Me {
             other.avatarPreset,
             other.version,
             other.nextStep,
+            other.bio,
+            other.favoritePlayerText,
+            other.favoriteEraText,
+            other.favoriteTopicsText,
+            other.fanSinceYear,
+            other.fieldVisibility,
+            other.counts,
+            other.nicknameChangeableAt,
         ]
       );
     }
@@ -141,6 +272,14 @@ class Me {
         avatarPreset,
         version,
         nextStep,
+        bio,
+        favoritePlayerText,
+        favoriteEraText,
+        favoriteTopicsText,
+        fanSinceYear,
+        fieldVisibility,
+        counts,
+        nicknameChangeableAt,
     ],);
 
   factory Me.fromJson(Map<String, dynamic> json) => _$MeFromJson(json);

@@ -88,12 +88,23 @@ async def test_auth_03_over_http_ends_onboarding(api: SimpleNamespace) -> None:
     )
     assert (done.status_code, done.headers["ETag"]) == (200, '"v1"')
     body = done.json()
+    assert body["counts"] == {"followers": 0, "following": 0} and body["bio"] is None
+    assert set(body["field_visibility"].values()) == {"public"}
+    fields = {"bio": "Fan" + chr(10) + "lâu năm", "fan_since_year": 2001}
+    patch = {"field_visibility": {"bio": "followers"}} | fields
+    edited = await api.client.patch("/me", json=patch, headers=auth | {"If-Match": '"v1"'})
+    assert edited.json()["field_visibility"]["bio"] == "followers"
+    assert {key: edited.json()[key] for key in fields} == fields
+    wrong = await api.client.patch(
+        "/me", json={"field_visibility": {"bio": "friends"}}, headers=auth | {"If-Match": '"v2"'}
+    )
+    assert (wrong.status_code, wrong.json()["error"]["code"]) == (422, "VALIDATION_FAILED")
     assert (body["status"], body["nickname"], body["next_step"]) == ("active", "Quy.Do", "none")
     assert body["avatar_preset"].startswith("avatar-")
     again = await api.client.patch(
         "/me", json={"avatar_preset": "avatar-03"}, headers=auth | {"If-Match": '"v0"'}
     )
-    assert (again.status_code, again.json()["error"]["details"]) == (412, {"current_version": 1})
+    assert (again.status_code, again.json()["error"]["details"]) == (412, {"current_version": 2})
 
 
 @pytest.mark.anyio
@@ -121,7 +132,7 @@ async def test_availability_and_refusals_say_no_more_than_needed(api: SimpleName
     assert short.json()["error"]["details"] == {
         "fields": [{"field": "nickname", "code": "TOO_SHORT"}]
     }
-    for bad in ({"bio": "Fan từ 1999"}, {"avatar_preset": "my-photo"}):
+    for bad in ({"photo": "me.jpg"}, {"avatar_preset": "my-photo"}, {"bio": "x" * 161}):
         refused = await api.client.patch("/me", json=bad | {"nickname": "quy_do"}, headers=write)
         assert (refused.status_code, refused.json()["error"]["code"]) == (422, "VALIDATION_FAILED")
 
@@ -141,6 +152,7 @@ async def test_a_session_waiting_for_auth_13_only_reads_me(api: SimpleNamespace)
     auth = await api.bearer("pending.owner_check")
     me = await api.client.get("/me", headers=auth)
     assert (me.status_code, me.json()["next_step"]) == (200, "confirm_owner")
+    assert set(me.json()) == {"id", "status", "nickname", "avatar_preset", "version", "next_step"}
     write = await api.client.patch(
         "/me", json={"nickname": "Quy.Do"}, headers=auth | {"If-Match": '"v0"'}
     )

@@ -28,6 +28,8 @@ lib/src/model/error_code.dart
 lib/src/model/error_details.dart
 lib/src/model/error_envelope.dart
 lib/src/model/field_error.dart
+lib/src/model/field_visibility.dart
+lib/src/model/field_visibility_patch.dart
 lib/src/model/limit_class.dart
 lib/src/model/logged_in.dart
 lib/src/model/logged_in_user.dart
@@ -41,6 +43,7 @@ lib/src/model/otp_start.dart
 lib/src/model/otp_verify.dart
 lib/src/model/otp_verify_device.dart
 lib/src/model/phone_change_pair.dart
+lib/src/model/profile_counts.dart
 lib/src/model/refresh_request.dart
 lib/src/model/session_list.dart
 lib/src/model/session_list_data_inner.dart
@@ -53,4 +56,5 @@ lib/src/model/update_me_request.dart
 lib/src/model/verify_phone_change_request.dart
 lib/src/model/verify_phone_change_request_codes.dart
 lib/src/model/version_policy.dart
+lib/src/model/visibility.dart
 pubspec.yaml

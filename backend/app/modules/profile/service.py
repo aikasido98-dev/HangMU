@@ -1,17 +1,23 @@
-"""The caller's profile for AUTH-03 and later edits: nickname and preset avatar (spec 11, DEC-061).
+"""The caller's profile: ``GET /me`` and ``PATCH /me`` (spec 11 §11.6, 10 AUTH-03; DEC-061,
+DEC-064).
 
 Writes carry If-Match (HM-API-213); version 0 means there is no profile yet. While the account
 is pending, writing the profile is the AUTH-03 step: it needs the earlier steps done
 (HM-AUTH-009) and activates the account in the same transaction. Afterwards a nickname change
 waits ``prof.nickname.change_per_days`` after the previous change, the first choice not counting,
 and holds the old name ``prof.nickname.release_days`` for its owner (HM-PROF-107).
-Availability answers only yes or no, never why (11 §11.3 rule 4).
+
+Optional fields follow JSON Merge Patch: absent keeps, ``null`` clears (HM-API-202). A new profile
+starts at the visibility defaults of its age band (DEC-064 item 1). Availability answers only yes
+or no, never why (11 §11.3 rule 4).
 """
 
 from __future__ import annotations
 
+import json
 import math
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from http import HTTPStatus
 from typing import Any
@@ -24,15 +30,19 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.concurrency import stale_version
 from app.core.errors import AppError, CoreError, register_error
 from app.modules.auth.activation import Activation
+from app.modules.auth.onboarding import VIETNAM
 from app.modules.auth.otp import AuthDeps
 
+from .fields import MULTILINE, TEXT_LIMITS, clean
 from .nickname import display_form, has_press_word, is_reserved, normal_form, problem_of
+from .visibility import FIELDS, Level, defaults, loaded, stored
 
 UNAVAILABLE = register_error("NICKNAME_UNAVAILABLE", HTTPStatus.CONFLICT)
 CHANGE_TOO_SOON = register_error("NICKNAME_CHANGE_TOO_SOON", HTTPStatus.TOO_MANY_REQUESTS)
 
 _USER = "SELECT id, status, age_band, birth_date_enc FROM users WHERE id = :id"
 _PROFILE = "SELECT * FROM user_profiles WHERE user_id = :id"
+_COUNTS = text("SELECT followers_count, following_count FROM profile_counters WHERE user_id = :id")
 _FREE = text(
     "SELECT NOT EXISTS (SELECT 1 FROM user_profiles WHERE nickname_normalized = :n"
     " AND user_id <> :id) AND NOT EXISTS (SELECT 1 FROM nickname_reservations"
@@ -40,13 +50,22 @@ _FREE = text(
     " OR (held_until > :now AND released_by <> :id)))"
 )
 _CREATE = text(
-    "INSERT INTO user_profiles (user_id, nickname, nickname_normalized, avatar_preset, version,"
-    " created_at, updated_at) VALUES (:id, :nickname, :normal, :avatar, 1, :now, :now)"
+    "INSERT INTO user_profiles (user_id, nickname, nickname_normalized, avatar_preset, bio,"
+    " favorite_player_text, favorite_era_text, favorite_topics_text, fan_since_year,"
+    " field_visibility, follow_lists_visibility, pred_stats_visibility, version, created_at,"
+    " updated_at) VALUES (:id, :nickname, :normal, :avatar, :bio, :favorite_player_text,"
+    " :favorite_era_text, :favorite_topics_text, :fan_since_year,"
+    " CAST(:field_visibility AS jsonb), :follow_lists, :prediction_stats, 1, :now, :now)"
 )
+_COUNTERS = text("INSERT INTO profile_counters (user_id) VALUES (:id) ON CONFLICT DO NOTHING")
 _UPDATE = text(
     "UPDATE user_profiles SET nickname = :nickname, nickname_normalized = :normal,"
-    " avatar_preset = :avatar, nickname_changed_at = :changed, version = version + 1,"
-    " updated_at = :now WHERE user_id = :id"
+    " avatar_preset = :avatar, bio = :bio, favorite_player_text = :favorite_player_text,"
+    " favorite_era_text = :favorite_era_text, favorite_topics_text = :favorite_topics_text,"
+    " fan_since_year = :fan_since_year, field_visibility = CAST(:field_visibility AS jsonb),"
+    " follow_lists_visibility = :follow_lists, pred_stats_visibility = :prediction_stats,"
+    " nickname_changed_at = :changed, version = version + 1, updated_at = :now"
+    " WHERE user_id = :id"
 )
 _HOLD = text(
     "INSERT INTO nickname_reservations (nickname_normalized, reason, held_until, released_by)"
@@ -63,6 +82,8 @@ _RECLAIM = text(
 class ProfileChange:
     nickname: str | None = None
     avatar_preset: str | None = None
+    fields: Mapping[str, Any] = field(default_factory=dict)  # keys sent; None clears
+    visibility: Mapping[str, Level] = field(default_factory=dict)  # switches sent
 
 
 @dataclass(frozen=True, slots=True)
@@ -73,13 +94,18 @@ class Me:
     avatar_preset: str | None
     version: int  # 0 until the profile exists
     next_step: str
+    fields: dict[str, Any]
+    visibility: dict[str, Level]
+    followers: int = 0
+    following: int = 0
+    nickname_changeable_at: datetime | None = None
 
 
-def _field(field: str, code: str) -> AppError:
+def _field(name: str, code: str) -> AppError:
     return AppError(
         CoreError.VALIDATION_FAILED,
         "profile field refused",
-        details={"fields": [{"field": field, "code": code}]},
+        details={"fields": [{"field": name, "code": code}]},
     )
 
 
@@ -97,14 +123,34 @@ class ProfileService:
     async def _me(self, session: AsyncSession, user_id: UUID) -> Me:
         user = (await session.execute(text(_USER), {"id": user_id})).one()
         profile = (await session.execute(text(_PROFILE), {"id": user_id})).first()
+        step = await self._activation.next_step(session, user)
+        if profile is None:
+            empty = dict.fromkeys(FIELDS)
+            return Me(user_id, user.status, None, None, 0, step, empty, defaults(user.age_band))
+        counts = (await session.execute(_COUNTS, {"id": user_id})).first()
         return Me(
             user_id,
             user.status,
-            profile.nickname if profile else None,
-            profile.avatar_preset if profile else None,
-            profile.version if profile else 0,
-            await self._activation.next_step(session, user),
+            profile.nickname,
+            profile.avatar_preset,
+            profile.version,
+            step,
+            {name: getattr(profile, name) for name in FIELDS},
+            loaded(
+                profile.field_visibility,
+                profile.follow_lists_visibility,
+                profile.pred_stats_visibility,
+            ),
+            counts.followers_count if counts else 0,
+            counts.following_count if counts else 0,
+            self._changeable_at(profile.nickname_changed_at),
         )
+
+    def _changeable_at(self, changed_at: datetime | None) -> datetime | None:
+        if changed_at is None:  # the first choice does not count (DEC-061 item 4)
+            return None
+        at = changed_at + timedelta(days=self._int("prof.nickname.change_per_days"))
+        return at if at > self._deps.clock.now() else None
 
     async def available(self, user_id: UUID, raw: str) -> bool:
         nickname = display_form(raw)
@@ -160,21 +206,53 @@ class ProfileService:
         avatar = avatar or presets[user_id.int % len(presets)]
         if avatar not in presets:
             raise _field("avatar_preset", "INVALID")
+        values = {name: getattr(profile, name) for name in FIELDS} if profile else {}
+        values |= self._fields(change.fields, now)
+        before = (
+            loaded(
+                profile.field_visibility,
+                profile.follow_lists_visibility,
+                profile.pred_stats_visibility,
+            )
+            if profile
+            else defaults(user.age_band)
+        )
+        levels = before | dict(change.visibility)
         params = {
             "id": user_id,
             "nickname": nickname,
             "normal": normal,
             "avatar": avatar,
             "now": now,
-        }
+            "field_visibility": json.dumps(stored(levels)),
+            "follow_lists": levels["follow_lists"].value,
+            "prediction_stats": levels["prediction_stats"].value,
+        } | {name: values.get(name) for name in FIELDS}
         if profile is None:
             await session.execute(_CREATE, params)
+            await session.execute(_COUNTERS, {"id": user_id})
         else:
             changed = changed or profile.nickname_changed_at
             await session.execute(_UPDATE, params | {"changed": changed})
         if onboarding:
             await self._activation.activate(session, user_id)
         return await self._me(session, user_id)
+
+    def _fields(self, sent: Mapping[str, Any], now: datetime) -> dict[str, Any]:
+        """Checked values of the optional fields in the request (DEC-064 item 6)."""
+        values: dict[str, Any] = {}
+        for name, raw in sent.items():
+            if name == "fan_since_year":
+                first, last = self._int("prof.fan_since.min_year"), now.astimezone(VIETNAM).year
+                if raw is not None and not first <= raw <= last:
+                    raise _field(name, "OUT_OF_RANGE")
+                values[name] = raw
+                continue
+            value = None if raw is None else clean(raw, multiline=name in MULTILINE)
+            if value is not None and len(value) > self._int(TEXT_LIMITS[name]):
+                raise _field(name, "TOO_LONG")
+            values[name] = value
+        return values
 
     async def _nickname(
         self,
