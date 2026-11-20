@@ -11,6 +11,7 @@ from uuid import UUID, uuid7
 import pytest
 
 from app.core.ratelimit import Bucket, LimitClass
+from app.modules.profile.views import ProfileViews, PublicCards
 from app.modules.profile.visibility import Level
 
 from .people import world
@@ -121,6 +122,35 @@ async def test_22_5_adults_never_open_profiles_of_members_under_16(w: SimpleName
     assert (await look(w, adult, child)).status_code == 404
     assert (await look(w, teen, child)).status_code == 200
     assert (await look(w, child, adult)).status_code == 200
+
+
+class FakeRedis:
+    def __init__(self) -> None:
+        self.store: dict[str, str] = {}
+
+    async def get(self, key: str) -> str | None:
+        return self.store.get(key)
+
+    async def set(self, key: str, value: str, ex: int) -> None:
+        self.store[key] = value
+
+
+@pytest.mark.anyio
+async def test_only_the_view_of_others_is_cached_and_a_new_version_changes_the_key(
+    w: SimpleNamespace,
+) -> None:
+    redis = FakeRedis()
+    w.app.state.views = ProfileViews(w.db, PublicCards(redis, w.app.state.config))  # type: ignore[arg-type]
+    owner = await w.member(bio="Một", levels={"fan_since_year": Level.FOLLOWERS})
+    viewer, fan = await w.member(), await w.member()
+    await w.follow(fan, owner)
+    await look(w, fan, owner)  # follower view: never cached
+    assert redis.store == {}
+    await look(w, viewer, owner)
+    assert list(redis.store) == [f"user:pub:{owner}:v1"]
+    await w.sql("UPDATE user_profiles SET bio = 'Hai', version = 2 WHERE user_id = :i", i=owner)
+    assert (await look(w, viewer, owner)).json()["bio"] == "Hai"
+    assert f"user:pub:{owner}:v2" in redis.store
 
 
 class RecordingLimiter:

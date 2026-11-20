@@ -46,6 +46,7 @@ api.idempotency.ttl_hours: {type: int}
 api.page.default_limit: {type: int}
 api.page.max_size: {type: int}
 beta.invite_only: {type: bool}
+cache.profile.ttl_seconds: {type: int}
 beta.max_active_users: {type: int}
 config.cache.max_stale_seconds: {type: int}
 config.refresh_interval_seconds: {type: int}

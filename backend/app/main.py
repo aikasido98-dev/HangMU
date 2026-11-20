@@ -58,7 +58,7 @@ from .modules.privacy.api import router as privacy_router
 from .modules.privacy.consents import ConsentService
 from .modules.profile.api import router as profile_router
 from .modules.profile.service import ProfileService
-from .modules.profile.views import ProfileViews
+from .modules.profile.views import ProfileViews, PublicCards
 
 _log = logging.getLogger("hangmu.app")
 
@@ -124,7 +124,7 @@ def _attach_commands(app: FastAPI, database: Database | None, http: httpx2.Async
     app.state.phone_change = PhoneChange(deps, app.state.otp)
     app.state.consents = ConsentService(database, clock)
     app.state.profiles = ProfileService(deps)
-    app.state.views = ProfileViews(database)
+    app.state.views = ProfileViews(database, PublicCards(app.state.redis, config))
 
 
 def _attach_probes(app: FastAPI, database: Database | None) -> None:

@@ -8,23 +8,33 @@ so the answer never shows a visibility level or, through the defaults, an age ba
 3, a deliberate deviation from P-F HM-API-202). Full name, birth date, phone number and age never
 leave the server (HM-PROF-104).
 
-Visibility is decided on live data on every request, so following someone shows their
-``followers`` fields at once (AC-PROF-11).
+Visibility is decided on live data first; only then is the part an ``other`` viewer sees read from
+``user:pub:{id}:v{version}`` (``cache.profile.ttl_seconds``). A profile write raises the version,
+so the key changes; counts and ``relationship`` are read on every request and never cached; the
+follower and own views are never cached, so following someone shows their ``followers`` fields at
+once (AC-PROF-11). Redis errors fall back to the database.
 """
 
 from __future__ import annotations
 
+import json
+import logging
 from dataclasses import dataclass
 from typing import Any
 from uuid import UUID
 
+from redis.asyncio import Redis
+from redis.exceptions import RedisError
 from sqlalchemy import text
 
+from app.core.config import ConfigService
 from app.core.db import Database
 from app.core.errors import AppError, CoreError
 
 from .access import MINORS, VIEWER_BAND, VISIBLE
 from .visibility import FIELDS, Relationship, loaded, project, sees
+
+_log = logging.getLogger("hangmu.profile")
 
 _SUBJECT = text(
     f"SELECT p.version, ({VISIBLE}) AS visible,"  # noqa: S608 (constant fragment)
@@ -60,9 +70,39 @@ class View:
     followed_by_owner: bool
 
 
+class PublicCards:
+    """The ``other`` view of a profile in Redis (P-G G.8)."""
+
+    def __init__(self, redis: Redis | None, config: ConfigService) -> None:
+        self._redis, self._config = redis, config
+
+    @staticmethod
+    def key(owner: UUID, version: int) -> str:
+        return f"user:pub:{owner}:v{version}"
+
+    async def get(self, owner: UUID, version: int) -> dict[str, Any] | None:
+        if self._redis is None:
+            return None
+        try:
+            raw = await self._redis.get(self.key(owner, version))
+        except RedisError as exc:
+            _log.warning("profile cache unavailable: %s", type(exc).__name__)
+            return None
+        return None if raw is None else dict(json.loads(raw))
+
+    async def put(self, owner: UUID, version: int, card: dict[str, Any]) -> None:
+        if self._redis is None:
+            return
+        ttl = int(self._config.value("cache.profile.ttl_seconds"))
+        try:
+            await self._redis.set(self.key(owner, version), json.dumps(card), ex=ttl)
+        except RedisError as exc:
+            _log.warning("profile cache unavailable: %s", type(exc).__name__)
+
+
 class ProfileViews:
-    def __init__(self, db: Database) -> None:
-        self._db = db
+    def __init__(self, db: Database, cards: PublicCards) -> None:
+        self._db, self._cards = db, cards
 
     async def view(self, viewer: UUID, owner: UUID) -> View:
         async with self._db.transaction() as session:
@@ -75,8 +115,14 @@ class ProfileViews:
                 relationship = Relationship.SELF
             else:
                 relationship = Relationship.FOLLOWER if row.following else Relationship.OTHER
-            stored = (await session.execute(_CARD, {"owner": owner})).one()
-            card = _card(stored, relationship)
+            card = None
+            if relationship is Relationship.OTHER:
+                card = await self._cards.get(owner, row.version)
+            if card is None:
+                stored = (await session.execute(_CARD, {"owner": owner})).one()
+                card = _card(stored, relationship)
+                if relationship is Relationship.OTHER:
+                    await self._cards.put(owner, row.version, card)
         mutual = viewer != owner
         return View(
             owner,
