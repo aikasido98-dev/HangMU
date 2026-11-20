@@ -57,8 +57,9 @@ def test_tc_prof_001_switches_without_a_field_follow_the_same_levels() -> None:
 
 def test_hm_prof_110_members_under_18_start_at_followers_adults_at_public() -> None:
     assert defaults("18_plus") == dict.fromkeys(SWITCHES, Level.PUBLIC)
+    lists_and_stats = {"follow_lists": Level.PUBLIC, "prediction_stats": Level.PUBLIC}
     for band in ("under_13", "13_15", "16_17", "unknown"):
-        assert defaults(band) == dict.fromkeys(SWITCHES, Level.FOLLOWERS)
+        assert defaults(band) == dict.fromkeys(FIELDS, Level.FOLLOWERS) | lists_and_stats
 
 
 def test_levels_round_trip_through_the_stored_form() -> None:

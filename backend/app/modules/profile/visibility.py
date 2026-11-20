@@ -46,11 +46,16 @@ def sees(relationship: Relationship, level: Level) -> bool:
 
 
 def defaults(age_band: str) -> dict[str, Level]:
-    """Levels of a new profile: ``public`` from 18; ``followers`` below 18 and, to be safe, when the
-    band is unknown (DEC-005, HM-PROF-110, 22.5). They are written once and never relaxed by a
-    birthday (HM-MINR-002)."""
+    """Levels of a new profile (DEC-064 item 1): the five optional fields start ``public`` from 18
+    and ``followers`` below 18 or when the band is unknown (DEC-005, HM-PROF-110, 22.5); follow
+    lists and prediction stats start ``public`` for everyone (HM-PROF-203, HM-PROF-103), since a
+    default that depended on age would show through whether the list opens. Written once; a
+    birthday never relaxes them (HM-MINR-002)."""
     level = Level.PUBLIC if age_band == "18_plus" else Level.FOLLOWERS
-    return dict.fromkeys(SWITCHES, level)
+    return dict.fromkeys(FIELDS, level) | {
+        "follow_lists": Level.PUBLIC,
+        "prediction_stats": Level.PUBLIC,
+    }
 
 
 def project(

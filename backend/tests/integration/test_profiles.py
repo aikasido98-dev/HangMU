@@ -11,6 +11,7 @@ from uuid import UUID, uuid7
 
 import pytest
 from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError
 
 from app.core.clock import FrozenClock
 from app.core.config import ConfigService, MemoryConfigSource, Registry
@@ -21,7 +22,7 @@ from app.core.settings import Settings
 from app.modules.auth.otp import AuthDeps
 from app.modules.privacy.consents import ConsentChange, ConsentService
 from app.modules.profile.service import ProfileChange, ProfileService
-from app.modules.profile.visibility import Level
+from app.modules.profile.visibility import FIELDS, Level
 
 from .conftest import alembic
 from .test_consents import AUTH_09, add_document
@@ -40,7 +41,8 @@ def anyio_backend() -> tuple[str, dict[str, Any]]:
 async def env(fresh_database: str) -> AsyncIterator[SimpleNamespace]:
     alembic(fresh_database, "upgrade", "head")
     db, clock = Database(fresh_database), FrozenClock(T0)
-    config = ConfigService(REGISTRY, MemoryConfigSource(), clock)
+    source = MemoryConfigSource()
+    config = ConfigService(REGISTRY, source, clock)
     await config.start()
     deps = AuthDeps(db, key_material(Settings(app_env="ci")), config, clock)
     consents = ConsentService(db, clock)
@@ -70,7 +72,14 @@ async def env(fresh_database: str) -> AsyncIterator[SimpleNamespace]:
 
     profiles = ProfileService(deps)
     yield SimpleNamespace(
-        db=db, clock=clock, profiles=profiles, consents=consents, account=account, member=member
+        db=db,
+        clock=clock,
+        config=config,
+        source=source,
+        profiles=profiles,
+        consents=consents,
+        account=account,
+        member=member,
     )
     await db.dispose()
 
@@ -202,9 +211,13 @@ async def test_hm_prof_110_new_profiles_start_at_the_defaults_of_their_age_band(
     adult = await env.member("Adult.Fan")
     assert set((await env.profiles.me(adult)).visibility.values()) == {Level.PUBLIC}
     teen = await env.account("16_17")
-    assert set((await env.profiles.me(teen)).visibility.values()) == {Level.FOLLOWERS}
+    expected = dict.fromkeys(FIELDS, Level.FOLLOWERS) | {
+        "follow_lists": Level.PUBLIC,  # one default for every age, so it never tells the age
+        "prediction_stats": Level.PUBLIC,
+    }
+    assert (await env.profiles.me(teen)).visibility == expected
     me = await env.profiles.update(teen, 0, ProfileChange("Teen.Fan"))
-    assert set(me.visibility.values()) == {Level.FOLLOWERS}
+    assert me.visibility == expected
     assert (me.followers, me.following, me.nickname_changeable_at) == (0, 0, None)
 
 
@@ -258,3 +271,12 @@ async def test_tc_prof_006_two_writes_on_the_same_version_one_wins(env: SimpleNa
     errors = [r for r in results if isinstance(r, AppError)]
     assert len(errors) == 1 and errors[0].code == "PRECONDITION_FAILED"
     assert (await env.profiles.me(user)).version == 2
+
+
+@pytest.mark.anyio
+async def test_only_a_nickname_clash_reads_as_nickname_unavailable(env: SimpleNamespace) -> None:
+    user = await env.member("Quy.Do")
+    env.source.values["prof.bio.max_chars"] = 5000  # above the column's ceiling (DEC-064 item 6)
+    await env.config.refresh()
+    with pytest.raises(IntegrityError):  # a server fault, never a nickname message
+        await env.profiles.update(user, 1, ProfileChange(fields={"bio": "x" * 1500}))

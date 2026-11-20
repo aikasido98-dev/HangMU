@@ -104,6 +104,12 @@ class Me:
     nickname_changeable_at: datetime | None = None
 
 
+def _constraint(error: IntegrityError) -> str | None:
+    """Name of the violated constraint, from the driver's diagnostics."""
+    diag = getattr(error.orig, "diag", None)
+    return getattr(diag, "constraint_name", None)
+
+
 def _field(name: str, code: str) -> AppError:
     return AppError(
         CoreError.VALIDATION_FAILED,
@@ -184,14 +190,19 @@ class ProfileService:
         try:
             async with self._deps.db.transaction() as session:
                 return await self._update(session, user_id, expected_version, change)
-        except IntegrityError as clash:  # someone else took the name since the check
+        except IntegrityError as clash:
+            if _constraint(clash) != "uq_user_profiles_nickname":
+                raise
+            # someone else took the name since the check
             raise AppError(UNAVAILABLE, "nickname not available") from clash
 
     async def _update(
         self, session: AsyncSession, user_id: UUID, expected: int, change: ProfileChange
     ) -> Me:
         now = self._deps.clock.now()
-        user = (await session.execute(text(_USER + " FOR UPDATE"), {"id": user_id})).one()
+        # FOR NO KEY UPDATE lets a follow written meanwhile take its FK lock (DEC-064 item 4)
+        locked = text(_USER + " FOR NO KEY UPDATE")
+        user = (await session.execute(locked, {"id": user_id})).one()
         onboarding = user.status == "pending_verification"
         if onboarding and await self._activation.next_step(session, user) != "nickname":
             raise AppError(CoreError.STATE_TRANSITION_INVALID, "earlier onboarding steps first")
