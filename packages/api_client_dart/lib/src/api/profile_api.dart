@@ -12,6 +12,7 @@ import 'package:dio/dio.dart';
 import 'package:hangmu_api/src/model/error_envelope.dart';
 import 'package:hangmu_api/src/model/me.dart';
 import 'package:hangmu_api/src/model/nickname_availability200_response.dart';
+import 'package:hangmu_api/src/model/profile.dart';
 import 'package:hangmu_api/src/model/update_me_request.dart';
 
 class ProfileApi {
@@ -168,6 +169,84 @@ _responseData = rawData == null ? null : deserialize<Me, Me>(rawData, 'Me', grow
     }
 
     return Response<Me>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Hồ sơ người khác theo mức hiển thị (PROF-02)
+  /// Trường tùy chọn chỉ có mặt khi người xem được thấy và trường có giá trị; trường bị ẩn và trường trống đều vắng mặt, để không lộ mức hiển thị hay nhóm tuổi (DEC-064 mục 3). Hồ sơ ẩn với người xem (tài khoản không hoạt động, đang chờ xóa, quan hệ chặn, người lớn xem trẻ dưới 16 tuổi…) trả 404 &#x60;NOT_FOUND&#x60;, không nói lý do (11 §11.3 mục 2, DEC-064 mục 2). Mỗi lần gọi đếm vào &#x60;ratelimit.read.per_minute&#x60; và &#x60;sec.abuse.profile_views_per_hour&#x60;.
+  ///
+  /// Parameters:
+  /// * [userId] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [Profile] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<Profile>> readProfile({ 
+    required String userId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/users/{user_id}'.replaceAll('{' r'user_id' '}', userId.toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'userBearer',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    Profile? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<Profile, Profile>(rawData, 'Profile', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<Profile>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

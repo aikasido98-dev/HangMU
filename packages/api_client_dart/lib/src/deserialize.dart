@@ -24,8 +24,10 @@ import 'package:hangmu_api/src/model/otp_start.dart';
 import 'package:hangmu_api/src/model/otp_verify.dart';
 import 'package:hangmu_api/src/model/otp_verify_device.dart';
 import 'package:hangmu_api/src/model/phone_change_pair.dart';
+import 'package:hangmu_api/src/model/profile.dart';
 import 'package:hangmu_api/src/model/profile_counts.dart';
 import 'package:hangmu_api/src/model/refresh_request.dart';
+import 'package:hangmu_api/src/model/relationship.dart';
 import 'package:hangmu_api/src/model/session_list.dart';
 import 'package:hangmu_api/src/model/session_list_data_inner.dart';
 import 'package:hangmu_api/src/model/set_my_identity200_response.dart';
@@ -114,10 +116,14 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return OtpVerifyDevice.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PhoneChangePair':
           return PhoneChangePair.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'Profile':
+          return Profile.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ProfileCounts':
           return ProfileCounts.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'RefreshRequest':
           return RefreshRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'Relationship':
+          return Relationship.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SessionList':
           return SessionList.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SessionListDataInner':

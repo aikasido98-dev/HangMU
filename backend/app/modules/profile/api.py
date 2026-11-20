@@ -9,17 +9,28 @@ AUTH-03 step. ``GET /nicknames/availability`` answers only yes or no.
 from __future__ import annotations
 
 from dataclasses import replace
+from datetime import timedelta
 from typing import Annotated, Any
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.concurrency import etag, if_match_version
-from app.core.ratelimit import LimitClass, limit_class_of
+from app.core.ratelimit import (
+    STATE_KEY,
+    Bucket,
+    LimitClass,
+    RateLimiter,
+    Rule,
+    caller_subject,
+    limit_class_of,
+)
 from app.modules.auth.guard import Caller, scoped
 from app.modules.auth.tokens import OWNER_CHECK
 
 from .service import Me, ProfileChange, ProfileService
+from .views import ProfileViews
 from .visibility import FIELDS, Level
 
 router = APIRouter(prefix="/api/v1")
@@ -28,6 +39,26 @@ Reader = Annotated[
     Depends(scoped("pending", "user", "limited.suspended", "limited.deletion", OWNER_CHECK)),
 ]
 Writer = Annotated[Caller, Depends(scoped("pending", "user"))]
+Member = Annotated[Caller, Depends(scoped("user"))]
+
+# Profiles and follow lists count against reads and profile views (11 §11.10, DEC-064 item 9).
+VIEW_RULES = (
+    Rule("ratelimit.read.per_minute", timedelta(minutes=1)),
+    Rule("sec.abuse.profile_views_per_hour", timedelta(hours=1)),
+)
+
+
+async def count_view(request: Request) -> None:
+    limiter: RateLimiter | None = request.app.state.rate_limiter
+    if limiter is None:
+        return
+    buckets = [Bucket(rule, caller_subject(request)) for rule in VIEW_RULES]
+    decision = await limiter.check(LimitClass.PROFILE_VIEW, buckets)
+    if decision is not None:
+        setattr(request.state, STATE_KEY, decision)
+
+
+Viewing = Depends(count_view)
 
 
 class VisibilityIn(BaseModel):
@@ -122,3 +153,19 @@ async def nickname_availability(
     request: Request, caller: Writer, nickname: Annotated[str, Query(min_length=1, max_length=100)]
 ) -> dict[str, bool]:
     return {"available": await profiles_of(request).available(caller.user_id, nickname)}
+
+
+@router.get(
+    "/users/{user_id}",
+    openapi_extra=limit_class_of(LimitClass.PROFILE_VIEW),
+    dependencies=[Viewing],
+)
+async def read_profile(user_id: UUID, request: Request, caller: Member) -> dict[str, Any]:
+    views: ProfileViews = request.app.state.views
+    view = await views.view(caller.user_id, user_id)
+    return {
+        "id": view.owner,
+        **view.card,
+        "counts": {"followers": view.followers, "following": view.following},
+        "relationship": {"following": view.follows_owner, "followed_by": view.followed_by_owner},
+    }

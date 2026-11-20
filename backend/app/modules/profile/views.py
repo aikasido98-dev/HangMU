@@ -1,0 +1,101 @@
+"""Another member's profile: ``GET /users/{id}`` (spec 11 §11.3 rules 1–3, §11.6, HM-PROF-102,
+HM-PROF-104, HM-PROF-205; 22.5; DEC-064 items 2, 3 and 8).
+
+A hidden profile (``access.VISIBLE``) answers 404 with one message through one code path. Otherwise
+the viewer gets the nickname, the avatar, the counts, ``relationship`` and the optional fields its
+relationship may see **and that hold a value**: a hidden field and an empty one are both left out,
+so the answer never shows a visibility level or, through the defaults, an age band (DEC-064 item
+3, a deliberate deviation from P-F HM-API-202). Full name, birth date, phone number and age never
+leave the server (HM-PROF-104).
+
+Visibility is decided on live data on every request, so following someone shows their
+``followers`` fields at once (AC-PROF-11).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any
+from uuid import UUID
+
+from sqlalchemy import text
+
+from app.core.db import Database
+from app.core.errors import AppError, CoreError
+
+from .access import MINORS, VIEWER_BAND, VISIBLE
+from .visibility import FIELDS, Relationship, loaded, project, sees
+
+_SUBJECT = text(
+    f"SELECT p.version, ({VISIBLE}) AS visible,"  # noqa: S608 (constant fragment)
+    " coalesce(c.followers_count, 0) AS followers,"
+    " coalesce(c.following_count, 0) AS following_count,"
+    " EXISTS (SELECT 1 FROM follows f WHERE f.follower_id = :viewer AND f.followee_id = u.id)"
+    "   AS following,"
+    " EXISTS (SELECT 1 FROM follows f WHERE f.follower_id = u.id AND f.followee_id = :viewer)"
+    "   AS followed_by"
+    " FROM users u JOIN user_profiles p ON p.user_id = u.id"
+    " LEFT JOIN profile_counters c ON c.user_id = u.id WHERE u.id = :owner"
+)
+_CARD = text(
+    "SELECT nickname, avatar_preset, bio, favorite_player_text, favorite_era_text,"
+    " favorite_topics_text, fan_since_year, field_visibility, follow_lists_visibility,"
+    " pred_stats_visibility FROM user_profiles WHERE user_id = :owner"
+)
+
+
+def missing() -> AppError:
+    """The one answer for a profile the viewer may not open (03 §3.2.1: no 403, no reason)."""
+    return AppError(CoreError.NOT_FOUND, "profile not found")
+
+
+@dataclass(frozen=True, slots=True)
+class View:
+    owner: UUID
+    card: dict[str, Any]  # nickname, avatar_preset, shown fields, follow_lists_visible
+    followers: int
+    following: int
+    relationship: Relationship
+    follows_owner: bool
+    followed_by_owner: bool
+
+
+class ProfileViews:
+    def __init__(self, db: Database) -> None:
+        self._db = db
+
+    async def view(self, viewer: UUID, owner: UUID) -> View:
+        async with self._db.transaction() as session:
+            band = (await session.execute(text(VIEWER_BAND), {"viewer": viewer})).scalar_one()
+            params = {"viewer": viewer, "owner": owner, "viewer_minor": band in MINORS}
+            row = (await session.execute(_SUBJECT, params)).first()
+            if row is None or not (row.visible or viewer == owner):
+                raise missing()
+            if viewer == owner:
+                relationship = Relationship.SELF
+            else:
+                relationship = Relationship.FOLLOWER if row.following else Relationship.OTHER
+            stored = (await session.execute(_CARD, {"owner": owner})).one()
+            card = _card(stored, relationship)
+        mutual = viewer != owner
+        return View(
+            owner,
+            card,
+            row.followers,
+            row.following_count,
+            relationship,
+            mutual and row.following,
+            mutual and row.followed_by,
+        )
+
+
+def _card(row: Any, relationship: Relationship) -> dict[str, Any]:
+    levels = loaded(row.field_visibility, row.follow_lists_visibility, row.pred_stats_visibility)
+    values = {name: getattr(row, name) for name in FIELDS}
+    shown = project(values, levels, relationship)
+    return {
+        "nickname": row.nickname,
+        "avatar_preset": row.avatar_preset,
+        **{name: value for name, value in shown.items() if value is not None},
+        "follow_lists_visible": sees(relationship, levels["follow_lists"]),
+    }

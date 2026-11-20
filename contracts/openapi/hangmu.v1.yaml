@@ -657,6 +657,34 @@ paths:
           $ref: '#/components/responses/RateLimited'
         default:
           $ref: '#/components/responses/Error'
+  /users/{user_id}:
+    get:
+      operationId: readProfile
+      tags: [profile]
+      summary: Hồ sơ người khác theo mức hiển thị (PROF-02)
+      description: >-
+        Trường tùy chọn chỉ có mặt khi người xem được thấy và trường có giá trị; trường bị ẩn và
+        trường trống đều vắng mặt, để không lộ mức hiển thị hay nhóm tuổi (DEC-064 mục 3). Hồ sơ
+        ẩn với người xem (tài khoản không hoạt động, đang chờ xóa, quan hệ chặn, người lớn xem trẻ
+        dưới 16 tuổi…) trả 404 `NOT_FOUND`, không nói lý do (11 §11.3 mục 2, DEC-064 mục 2). Mỗi
+        lần gọi đếm vào `ratelimit.read.per_minute` và `sec.abuse.profile_views_per_hour`.
+      x-requirements:
+        [HM-PROF-101, HM-PROF-102, HM-PROF-104, HM-PROF-110, HM-PROF-202, HM-PROF-205]
+      x-nfr-class: c1
+      x-rate-limit-class: profile_view
+      security: [{userBearer: []}]
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          description: Hồ sơ đã áp mức hiển thị
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Profile'}
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
   /app/version-policy:
     get:
       operationId: getAppVersionPolicy
@@ -811,6 +839,11 @@ components:
       in: header
       required: false
       schema: {type: string}
+    UserId:
+      name: user_id
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
     Cursor:
       name: cursor
       in: query
@@ -1151,6 +1184,34 @@ components:
         fan_since_year: {$ref: '#/components/schemas/Visibility'}
         follow_lists: {$ref: '#/components/schemas/Visibility'}
         prediction_stats: {$ref: '#/components/schemas/Visibility'}
+    Profile:
+      type: object
+      additionalProperties: false
+      description: >-
+        Không bao giờ có họ tên, ngày sinh, số điện thoại, tuổi hay nhóm tuổi (HM-PROF-104,
+        TC-PROF-002)
+      required: [id, nickname, avatar_preset, follow_lists_visible, counts, relationship]
+      properties:
+        id: {type: string, format: uuid}
+        nickname: {type: string}
+        avatar_preset: {type: string}
+        bio: {type: string}
+        favorite_player_text: {type: string}
+        favorite_era_text: {type: string}
+        favorite_topics_text: {type: string}
+        fan_since_year: {type: integer}
+        follow_lists_visible:
+          type: boolean
+          description: Người xem mở được danh sách người theo dõi và đang theo dõi
+        counts: {$ref: '#/components/schemas/ProfileCounts'}
+        relationship: {$ref: '#/components/schemas/Relationship'}
+    Relationship:
+      type: object
+      additionalProperties: false
+      required: [following, followed_by]
+      properties:
+        following: {type: boolean, description: Người xem đang theo dõi người này}
+        followed_by: {type: boolean, description: Người này đang theo dõi người xem}
     ProfileCounts:
       type: object
       additionalProperties: false

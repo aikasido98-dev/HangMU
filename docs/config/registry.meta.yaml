@@ -71,6 +71,7 @@ prof.nickname.reserved:  # DEC-061: system names; club, player and staff names a
   {type: "list[str]", review: "DEC-061: admin bổ sung tên CLB, cầu thủ, HLV, nhân sự, cơ quan báo chí qua ADM-08"}
 prof.nickname_check.rate_per_minute: {type: int}
 qa.test_hooks.allowed_envs: {type: "list[str]"}
+sec.abuse.profile_views_per_hour: {type: int}
 
 # Rate limits of spec 03 §3.2.3 (values checked against the chapter table, DEC-059)
 ratelimit.admin.per_minute: {type: int}

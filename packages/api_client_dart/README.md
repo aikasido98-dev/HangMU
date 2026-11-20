@@ -87,6 +87,7 @@ Class | Method | HTTP request | Description
 [*PrivacyApi*](doc/PrivacyApi.md) | [**myConsents**](doc/PrivacyApi.md#myconsents) | **GET** /me/consents | Trạng thái đồng ý của tôi (bản ghi mới nhất theo loại)
 [*ProfileApi*](doc/ProfileApi.md) | [**nicknameAvailability**](doc/ProfileApi.md#nicknameavailability) | **GET** /nicknames/availability | Nickname còn dùng được không (chỉ có hoặc không, không nêu lý do)
 [*ProfileApi*](doc/ProfileApi.md) | [**readMe**](doc/ProfileApi.md#readme) | **GET** /me | Hồ sơ của tôi kèm mức hiển thị, bộ đếm và bước onboarding tiếp theo (PROF-01)
+[*ProfileApi*](doc/ProfileApi.md) | [**readProfile**](doc/ProfileApi.md#readprofile) | **GET** /users/{user_id} | Hồ sơ người khác theo mức hiển thị (PROF-02)
 [*ProfileApi*](doc/ProfileApi.md) | [**updateMe**](doc/ProfileApi.md#updateme) | **PATCH** /me | Sửa hồ sơ và mức hiển thị (AUTH-03, PROF-03, PRIV-01)
 
 
@@ -120,8 +121,10 @@ Class | Method | HTTP request | Description
  - [OtpVerify](doc/OtpVerify.md)
  - [OtpVerifyDevice](doc/OtpVerifyDevice.md)
  - [PhoneChangePair](doc/PhoneChangePair.md)
+ - [Profile](doc/Profile.md)
  - [ProfileCounts](doc/ProfileCounts.md)
  - [RefreshRequest](doc/RefreshRequest.md)
+ - [Relationship](doc/Relationship.md)
  - [SessionList](doc/SessionList.md)
  - [SessionListDataInner](doc/SessionListDataInner.md)
  - [SetMyIdentity200Response](doc/SetMyIdentity200Response.md)
