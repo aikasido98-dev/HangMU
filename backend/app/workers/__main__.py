@@ -13,6 +13,7 @@ from app.core.logging import configure_logging
 from app.core.settings import get_settings
 from app.core.telemetry import configure_telemetry, observe_database
 from app.modules.auth.purge import AccountPurge
+from app.modules.profile.counters import CounterReconciliation
 
 from .runtime import Job, relay_for, run_scheduler, run_worker
 
@@ -43,6 +44,7 @@ async def _main(role: str) -> None:
                 ("pending_accounts", purge.pending_accounts),
                 ("otp_challenges", purge.otp_challenges),
                 ("sms_volume", purge.sms_volume),
+                ("profile_counters", CounterReconciliation(db, clock).run),  # nightly, from 02:00
             )
             await run_scheduler(db, clock, relay, stop, jobs)
     finally:
