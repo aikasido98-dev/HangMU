@@ -11,6 +11,7 @@
 # flag:    release | gate | kill_switch (P-L §L.6). Gates fail closed; kill switches keep the last
 #          known value when the config source is lost (ASM-386)
 # review:  open question for the PO/Tech Lead (DEC-058, DEC-059)
+# client:  true: GET /config sends the value to the apps, which must not hard-code it (DEC-064)
 #
 # DEC-060 (APR-003) removed the auth.password.* keys (no passwords, 10 §10.1) and made the
 # duplicate auth keys aliases of the owning chapter's keys.
@@ -54,20 +55,20 @@ feature.release_toggle.max_age_days: {type: int}
 legal.name_denylist.press_terms:  # DEC-061: the words of 11 HM-PROF-106; Compliance extends it
   {type: "list[str]", review: "DEC-061: Compliance bổ sung danh sách qua ADM-08"}
 media.avatar.preset_ids:  # DEC-061: placeholder IDs until the design assets exist
-  {type: "list[str]", review: "DEC-061: thay bằng ID của bộ avatar khi có design assets"}
+  {type: "list[str]", client: true, review: "DEC-061: thay bằng ID của bộ avatar khi có design assets"}
 migration.lock_timeout_seconds: {type: int, parse: leading}
 outbox.max_attempts: {type: int, parse: leading}
 outbox.retention_days: {type: int, parse: leading}
 minr.age.adult_years: {type: int}
 minr.age.self_registration_min_years: {type: int}
 minr.age.teen_min_years: {type: int}
-prof.bio.max_chars: {type: int}
-prof.fan_since.min_year: {type: int}
-prof.favorite_text.max_chars: {type: int}
-prof.follow.max_following: {type: int}
+prof.bio.max_chars: {type: int, client: true}
+prof.fan_since.min_year: {type: int, client: true}
+prof.favorite_text.max_chars: {type: int, client: true}
+prof.follow.max_following: {type: int, client: true}
 prof.nickname.change_per_days: {type: int}
-prof.nickname.max_chars: {type: int}
-prof.nickname.min_chars: {type: int}
+prof.nickname.max_chars: {type: int, client: true}
+prof.nickname.min_chars: {type: int, client: true}
 prof.nickname.release_days: {type: int}
 prof.nickname.reserved:  # DEC-061: system names; club, player and staff names are added by admins
   {type: "list[str]", review: "DEC-061: admin bổ sung tên CLB, cầu thủ, HLV, nhân sự, cơ quan báo chí qua ADM-08"}

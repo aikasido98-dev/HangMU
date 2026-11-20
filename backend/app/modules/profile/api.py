@@ -88,6 +88,7 @@ class ProfileIn(BaseModel):
     favorite_topics_text: str | None = Field(default=None, max_length=500)
     fan_since_year: int | None = Field(default=None, ge=1, le=9999)
     field_visibility: VisibilityIn | None = None
+    avatar_media_id: UUID | None = None
 
     def change(self) -> ProfileChange:
         sent = self.model_fields_set
@@ -99,6 +100,7 @@ class ProfileIn(BaseModel):
             self.avatar_preset,
             {name: getattr(self, name) for name in FIELDS if name in sent},
             levels,
+            self.avatar_media_id,
         )
 
 

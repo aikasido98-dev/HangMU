@@ -103,6 +103,18 @@ def test_get_config_returns_flags_with_etag_and_304(client: TestClient) -> None:
     assert (again.status_code, again.content) == (304, b"")
 
 
+def test_get_config_sends_the_limits_apps_must_not_hard_code(client: TestClient) -> None:
+    with client:
+        values = client.get("/api/v1/config").json()["values"]
+    assert values["prof.nickname.min_chars"] == 3 and values["prof.bio.max_chars"] == 160
+    assert (
+        values["prof.favorite_text.max_chars"] == 50 and values["prof.fan_since.min_year"] == 1900
+    )
+    assert values["prof.follow.max_following"] == 5000
+    assert values["media.avatar.preset_ids"][:2] == ["avatar-01", "avatar-02"]
+    assert "auth.otp.length" not in values  # only keys marked `client: true`
+
+
 def test_version_policy_forces_an_update_below_the_minimum(client: TestClient) -> None:
     """10 §10.6, NAV-03, DEC-062."""
     source = client.app.state.config._source  # type: ignore[attr-defined]

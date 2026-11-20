@@ -35,6 +35,7 @@ from app.core.outbox import NewEvent, OutboxWriter
 from app.modules.auth.activation import Activation
 from app.modules.auth.onboarding import VIETNAM
 from app.modules.auth.otp import AuthDeps
+from app.modules.privacy.consents import AGE_RESTRICTED
 
 from .fields import MULTILINE, TEXT_LIMITS, clean
 from .nickname import display_form, has_press_word, is_reserved, normal_form, problem_of
@@ -42,6 +43,7 @@ from .visibility import FIELDS, Level, defaults, loaded, stored
 
 UNAVAILABLE = register_error("NICKNAME_UNAVAILABLE", HTTPStatus.CONFLICT)
 CHANGE_TOO_SOON = register_error("NICKNAME_CHANGE_TOO_SOON", HTTPStatus.TOO_MANY_REQUESTS)
+MEDIA_DISABLED = register_error("MEDIA_DISABLED", HTTPStatus.FORBIDDEN)
 
 _USER = "SELECT id, status, age_band, birth_date_enc FROM users WHERE id = :id"
 _PROFILE = "SELECT * FROM user_profiles WHERE user_id = :id"
@@ -87,6 +89,7 @@ class ProfileChange:
     avatar_preset: str | None = None
     fields: Mapping[str, Any] = field(default_factory=dict)  # keys sent; None clears
     visibility: Mapping[str, Level] = field(default_factory=dict)  # switches sent
+    avatar_media_id: UUID | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -210,6 +213,8 @@ class ProfileService:
         current = profile.version if profile else 0
         if expected != current:
             raise stale_version(current)
+        if change.avatar_media_id is not None:
+            self._uploaded_avatar(user.age_band)
         if change.nickname is not None:
             nickname, normal, changed = await self._nickname(session, user_id, profile, change, now)
         elif profile is not None:
@@ -253,6 +258,15 @@ class ProfileService:
         if onboarding:
             await self._activation.activate(session, user_id)
         return await self._me(session, user_id)
+
+    def _uploaded_avatar(self, age_band: str) -> None:
+        """An uploaded avatar (HM-PROF-109, DEC-064 item 7): the age first (12 R39), then the media
+        flag (TC-PROF-005); until slice 06 no media belongs to the caller, so 404 (12 R29)."""
+        if age_band not in ("16_17", "18_plus"):
+            raise AppError(AGE_RESTRICTED, "members under 16 choose a preset avatar")
+        if not self._deps.config.enabled("feature.comm.media_image.enabled"):
+            raise AppError(MEDIA_DISABLED, "uploaded avatars are off")
+        raise AppError(CoreError.NOT_FOUND, "media not found")
 
     def _fields(self, sent: Mapping[str, Any], now: datetime) -> dict[str, Any]:
         """Checked values of the optional fields in the request (DEC-064 item 6)."""

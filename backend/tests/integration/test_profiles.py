@@ -280,3 +280,34 @@ async def test_only_a_nickname_clash_reads_as_nickname_unavailable(env: SimpleNa
     await env.config.refresh()
     with pytest.raises(IntegrityError):  # a server fault, never a nickname message
         await env.profiles.update(user, 1, ProfileChange(fields={"bio": "x" * 1500}))
+
+
+@pytest.mark.anyio
+async def test_tc_prof_005_uploaded_avatars_wait_for_the_media_flag_and_age(
+    env: SimpleNamespace,
+) -> None:
+    adult = await env.member("Adult.Fan")
+    photo = uuid7()
+    env.source.values["feature.comm.media_image.enabled"] = False
+    await env.config.refresh()
+    off = await refused(env.profiles.update(adult, 1, ProfileChange(avatar_media_id=photo)))
+    assert (off.code, int(off.status)) == ("MEDIA_DISABLED", 403)
+    preset = await env.profiles.update(adult, 1, ProfileChange(avatar_preset="avatar-05"))
+    assert preset.avatar_preset == "avatar-05"  # presets keep working
+    child = uuid7()
+    async with env.db.transaction() as session:
+        await session.execute(
+            text(
+                "INSERT INTO users (id, status, age_band, birth_date_enc, created_at)"
+                " VALUES (:i, 'active', '13_15', 'sealed', :t)"
+            ),
+            {"i": child, "t": T0},
+        )
+    young = await refused(
+        env.profiles.update(child, 0, ProfileChange("Be.Na", avatar_media_id=photo))
+    )
+    assert young.code == "MINR_AGE_RESTRICTED"  # the age comes before the flag (12 R39)
+    env.source.values["feature.comm.media_image.enabled"] = True
+    await env.config.refresh()
+    on = await refused(env.profiles.update(adult, 2, ProfileChange(avatar_media_id=photo)))
+    assert (on.code, int(on.status)) == ("NOT_FOUND", 404)  # no media belongs to anyone yet

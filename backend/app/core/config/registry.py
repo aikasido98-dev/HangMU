@@ -141,6 +141,8 @@ class Registry:
                 raise RegistryError(f"{key}: flag must be one of {FLAG_KINDS}")
             if meta.get("flag") and meta["type"] != "bool":
                 raise RegistryError(f"{key}: flags are booleans")
+            if meta.get("client") not in (None, True) or (meta.get("client") and meta.get("flag")):
+                raise RegistryError(f"{key}: client is true or absent, and flags go out as flags")
             raw = str(raw_doc[key].get("value", ""))
             entries[key] = Entry(
                 key=key,
@@ -168,3 +170,7 @@ class Registry:
 
     def flags(self) -> list[Entry]:
         return [e for e in self.entries() if e.flag]
+
+    def client_values(self) -> list[Entry]:
+        """Parameters the apps read instead of hard-coding them (``client: true``, DEC-064)."""
+        return [e for e in self.entries() if e.meta.get("client")]

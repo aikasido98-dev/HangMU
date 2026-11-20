@@ -138,8 +138,12 @@ class ConfigService:
         return bool(self.value(flag))
 
     def client_config(self) -> dict[str, Any]:
-        """Evaluated flags for GET /api/v1/config; clients only hide UI (spec 03 §3.7)."""
-        return {"flags": {e.key: self.enabled(e.key) for e in self._registry.flags()}}
+        """GET /api/v1/config: evaluated flags, which clients use only to hide UI (spec 03 §3.7),
+        and the parameters marked for clients, such as field limits (P-F F.7, DEC-064 item 10)."""
+        return {
+            "flags": {e.key: self.enabled(e.key) for e in self._registry.flags()},
+            "values": {e.key: self.value(e.key) for e in self._registry.client_values()},
+        }
 
 
 def require_feature(flag: str) -> Callable[[Request], Awaitable[None]]:

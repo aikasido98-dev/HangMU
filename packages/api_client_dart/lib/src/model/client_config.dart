@@ -22,6 +22,8 @@ class ClientConfig {
   ClientConfig({
 
     required  this.flags,
+
+    required  this.values,
   });
 
       /// Key flag (feature.*, ops.*, …) → bật/tắt đã đánh giá cho môi trường
@@ -37,6 +39,19 @@ class ClientConfig {
 
 
 
+      /// Tham số app phải đọc thay vì hard-code (khóa `client: true` của registry.meta.yaml, DEC-064 mục 10), ví dụ `prof.bio.max_chars` (số nguyên), `media.avatar.preset_ids` (danh sách chuỗi)
+  @JsonKey(
+    
+    name: r'values',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final Map<String, Object?> values;
+
+
+
 
     bool operator ==(Object other) {
       return identical(this, other) ||
@@ -45,9 +60,11 @@ class ClientConfig {
       equals(
         [
             flags,
+            values,
         ],
         [
             other.flags,
+            other.values,
         ]
       );
     }
@@ -56,6 +73,7 @@ class ClientConfig {
     @override
     int get hashCode => runtimeType.hashCode ^ mapPropsToHashCode([
         flags,
+        values,
     ],);
 
   factory ClientConfig.fromJson(Map<String, dynamic> json) => _$ClientConfigFromJson(json);

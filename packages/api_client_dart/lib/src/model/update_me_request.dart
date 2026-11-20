@@ -37,6 +37,8 @@ class UpdateMeRequest {
      this.fanSinceYear,
 
      this.fieldVisibility,
+
+     this.avatarMediaId,
   });
 
   @JsonKey(
@@ -137,6 +139,19 @@ class UpdateMeRequest {
 
 
 
+      /// Ảnh đã tải lên (HM-PROF-109). Dưới 16 tuổi: 403 `MINR_AGE_RESTRICTED`; flag `feature.comm.media_image.enabled` tắt: 403 `MEDIA_DISABLED`; ảnh không thuộc người gọi: 404 (DEC-064 mục 7)
+  @JsonKey(
+    
+    name: r'avatar_media_id',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? avatarMediaId;
+
+
+
 
     bool operator ==(Object other) {
       return identical(this, other) ||
@@ -152,6 +167,7 @@ class UpdateMeRequest {
             favoriteTopicsText,
             fanSinceYear,
             fieldVisibility,
+            avatarMediaId,
         ],
         [
             other.nickname,
@@ -162,6 +178,7 @@ class UpdateMeRequest {
             other.favoriteTopicsText,
             other.fanSinceYear,
             other.fieldVisibility,
+            other.avatarMediaId,
         ]
       );
     }
@@ -177,6 +194,7 @@ class UpdateMeRequest {
         favoriteTopicsText,
         fanSinceYear,
         fieldVisibility,
+        avatarMediaId,
     ],);
 
   factory UpdateMeRequest.fromJson(Map<String, dynamic> json) => _$UpdateMeRequestFromJson(json);

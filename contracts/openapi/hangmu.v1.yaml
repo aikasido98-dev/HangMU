@@ -615,6 +615,13 @@ paths:
                 favorite_topics_text: {type: [string, 'null'], maxLength: 500}
                 fan_since_year: {type: [integer, 'null'], minimum: 1, maximum: 9999}
                 field_visibility: {$ref: '#/components/schemas/FieldVisibilityPatch'}
+                avatar_media_id:
+                  type: [string, 'null']
+                  format: uuid
+                  description: >-
+                    Ảnh đã tải lên (HM-PROF-109). Dưới 16 tuổi: 403 `MINR_AGE_RESTRICTED`; flag
+                    `feature.comm.media_image.enabled` tắt: 403 `MEDIA_DISABLED`; ảnh không thuộc
+                    người gọi: 404 (DEC-064 mục 7)
       responses:
         '200':
           description: Hồ sơ sau khi ghi
@@ -1222,6 +1229,7 @@ components:
         - NICKNAME_UNAVAILABLE
         - NICKNAME_CHANGE_TOO_SOON
         - PROF_FOLLOW_LIMIT
+        - MEDIA_DISABLED
     Me:
       type: object
       additionalProperties: false
@@ -1334,12 +1342,19 @@ components:
     ClientConfig:
       type: object
       additionalProperties: false
-      required: [flags]
+      required: [flags, values]
       properties:
         flags:
           type: object
           description: Key flag (feature.*, ops.*, …) → bật/tắt đã đánh giá cho môi trường
           additionalProperties: {type: boolean}
+        values:
+          type: object
+          description: >-
+            Tham số app phải đọc thay vì hard-code (khóa `client: true` của registry.meta.yaml,
+            DEC-064 mục 10), ví dụ `prof.bio.max_chars` (số nguyên), `media.avatar.preset_ids`
+            (danh sách chuỗi)
+          additionalProperties: {}
     CursorPage:
       type: object
       required: [data, next_cursor, has_more]
