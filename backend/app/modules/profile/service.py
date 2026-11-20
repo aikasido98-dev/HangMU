@@ -8,8 +8,9 @@ waits ``prof.nickname.change_per_days`` after the previous change, the first cho
 and holds the old name ``prof.nickname.release_days`` for its owner (HM-PROF-107).
 
 Optional fields follow JSON Merge Patch: absent keeps, ``null`` clears (HM-API-202). A new profile
-starts at the visibility defaults of its age band (DEC-064 item 1). Availability answers only yes
-or no, never why (11 §11.3 rule 4).
+starts at the visibility defaults of its age band (DEC-064 item 1); changing a level is audited as
+``profile.visibility_changed`` (P-G G.7). Every write raises the version and emits
+``profile.updated``. Availability answers only yes or no, never why (11 §11.3 rule 4).
 """
 
 from __future__ import annotations
@@ -27,8 +28,10 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.audit import Actor, AuditEntry, AuditWriter
 from app.core.concurrency import stale_version
 from app.core.errors import AppError, CoreError, register_error
+from app.core.outbox import NewEvent, OutboxWriter
 from app.modules.auth.activation import Activation
 from app.modules.auth.onboarding import VIETNAM
 from app.modules.auth.otp import AuthDeps
@@ -112,6 +115,7 @@ def _field(name: str, code: str) -> AppError:
 class ProfileService:
     def __init__(self, deps: AuthDeps) -> None:
         self._deps, self._activation = deps, Activation(deps)
+        self._audit, self._outbox = AuditWriter(deps.clock), OutboxWriter(deps.clock)
 
     def _int(self, key: str) -> int:
         return int(self._deps.config.value(key))
@@ -234,6 +238,7 @@ class ProfileService:
         else:
             changed = changed or profile.nickname_changed_at
             await session.execute(_UPDATE, params | {"changed": changed})
+        await self._record(session, user_id, current + 1, before, levels)
         if onboarding:
             await self._activation.activate(session, user_id)
         return await self._me(session, user_id)
@@ -253,6 +258,34 @@ class ProfileService:
                 raise _field(name, "TOO_LONG")
             values[name] = value
         return values
+
+    async def _record(
+        self,
+        session: AsyncSession,
+        user_id: UUID,
+        version: int,
+        before: Mapping[str, Level],
+        after: Mapping[str, Level],
+    ) -> None:
+        moved = {
+            key: {"from": before[key], "to": after[key]}
+            for key in after
+            if before[key] != after[key]
+        }
+        if moved:
+            entry = AuditEntry(
+                "profile.visibility_changed",
+                Actor("user", user_id),
+                target_type="user",
+                target_id=str(user_id),
+                changes=moved,
+            )
+            await self._audit.record(session, entry)
+        payload = {"user_id": user_id, "version": version}
+        dedupe = f"profile.updated:{user_id}:{version}"
+        await self._outbox.add(
+            session, NewEvent("profile.updated", "user", user_id, payload, dedupe)
+        )
 
     async def _nickname(
         self,

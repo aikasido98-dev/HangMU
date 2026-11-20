@@ -112,7 +112,10 @@ async def test_hm_auth_009_the_nickname_ends_onboarding_and_activates(
             await session.execute(text("SELECT event_type, dedupe_key FROM outbox_events"))
         ).all()
     assert [tuple(row) for row in audit] == [("auth.activated", user)]
-    assert [tuple(row) for row in events] == [("user.registered", f"user.registered:{user}")]
+    assert sorted(tuple(row) for row in events) == [
+        ("profile.updated", f"profile.updated:{user}:1"),
+        ("user.registered", f"user.registered:{user}"),
+    ]
     stale = await refused(env.profiles.update(user, 0, ProfileChange(avatar_preset="avatar-02")))
     assert (stale.code, stale.details) == ("PRECONDITION_FAILED", {"current_version": 1})
 
@@ -203,6 +206,45 @@ async def test_hm_prof_110_new_profiles_start_at_the_defaults_of_their_age_band(
     me = await env.profiles.update(teen, 0, ProfileChange("Teen.Fan"))
     assert set(me.visibility.values()) == {Level.FOLLOWERS}
     assert (me.followers, me.following, me.nickname_changeable_at) == (0, 0, None)
+
+
+@pytest.mark.anyio
+async def test_visibility_changes_are_audited_and_every_write_emits_an_event(
+    env: SimpleNamespace,
+) -> None:
+    user = await env.member("Quy.Do")
+    levels = {"bio": Level.PRIVATE, "follow_lists": Level.FOLLOWERS, "fan_since_year": Level.PUBLIC}
+    me = await env.profiles.update(user, 1, ProfileChange(visibility=levels))
+    assert me.visibility["bio"] == Level.PRIVATE and me.visibility["follow_lists"] == "followers"
+    await env.profiles.update(user, 2, ProfileChange(fields={"bio": "Mới"}))
+    async with env.db.transaction() as session:
+        audit = (
+            (
+                await session.execute(
+                    text(
+                        "SELECT changes FROM audit_logs WHERE action = 'profile.visibility_changed'"
+                    )
+                )
+            )
+            .scalars()
+            .all()
+        )
+        events = (
+            (
+                await session.execute(
+                    text("SELECT payload FROM outbox_events WHERE event_type = 'profile.updated'")
+                )
+            )
+            .scalars()
+            .all()
+        )
+    assert audit == [
+        {
+            "bio": {"from": "public", "to": "private"},
+            "follow_lists": {"from": "public", "to": "followers"},
+        }
+    ]
+    assert sorted(event["version"] for event in events) == [1, 2, 3]
 
 
 @pytest.mark.anyio
