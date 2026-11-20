@@ -26,6 +26,14 @@ void main() {
     );
   });
 
+  testWidgets('DEC-052: one dark theme, deep red buttons with white text', (tester) async {
+    await tester.pumpWidget(appWhere(mustUpdate: false));
+    await tester.pumpAndSettle();
+    final theme = Theme.of(tester.element(find.text('Bắt đầu')));
+    expect(theme.brightness, Brightness.dark);
+    expect(theme.colorScheme.onPrimary, Colors.white);
+  });
+
   testWidgets('HM-LEGAL-009 puts "Mạng xã hội" under the name at 2/3 of its size', (tester) async {
     await tester.pumpWidget(appWhere(mustUpdate: false));
     await tester.pumpAndSettle();

@@ -7,14 +7,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hangmu/app.dart';
+import 'package:hangmu/core/limits.dart';
 import 'package:hangmu/core/providers.dart';
 import 'package:hangmu/features/auth/application/session.dart';
 import 'package:hangmu/features/startup/version_gate.dart';
 import 'package:hangmu_api/hangmu_api.dart';
 
+import 'support/limits.dart';
+
 /// Profile and AUTH-13 endpoints; "Quy.Do" belongs to someone else.
 class FakeProfile implements HttpClientAdapter {
   final decisions = <String>[];
+  final checked = <String>[];
   bool newAccount = false;
 
   ResponseBody reply(int status, Object body) => ResponseBody.fromString(
@@ -41,6 +45,7 @@ class FakeProfile implements HttpClientAdapter {
     final sent = options.data is String ? jsonDecode(options.data as String) as Map : {};
     switch ((options.method, options.path)) {
       case ('GET', '/nicknames/availability'):
+        checked.add(options.queryParameters['nickname'] as String);
         return reply(200, {'available': options.queryParameters['nickname'] != 'Quy.Do'});
       case ('PATCH', '/me') when sent['nickname'] == 'Quy.Do':
         return reply(409, {
@@ -76,6 +81,7 @@ Future<FakeProfile> openAt(WidgetTester tester, String step) async {
       startupProvider.overrideWith((ref) async {}),
       apiProvider.overrideWith((ref) async => HangmuApi(dio: dio, interceptors: const [])),
       refresherProvider.overrideWith((ref) async => (_) async => (access: 'a2', refresh: 'r2')),
+      limitsProvider.overrideWith((ref) async => testLimits),
     ],
   );
   addTearDown(container.dispose);
@@ -104,6 +110,24 @@ void main() {
     await tester.tap(find.text('Tiếp tục'));
     await tester.pumpAndSettle();
     expect(find.text('Mạng xã hội'), findsOneWidget); // the home header (HM-LEGAL-009)
+  });
+
+  testWidgets('AUTH-03 checks nothing while a letter is being composed or below the minimum', (
+    tester,
+  ) async {
+    final fake = await openAt(tester, 'nickname');
+    await tester.showKeyboard(find.byKey(const Key('nickname')));
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(text: 'Quy.Do', composing: TextRange(start: 4, end: 6)),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(fake.checked, isEmpty); // the keyboard is still composing "Do"
+    tester.testTextInput.updateEditingValue(const TextEditingValue(text: 'Qu'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(fake.checked, isEmpty); // below prof.nickname.min_chars
+    tester.testTextInput.updateEditingValue(const TextEditingValue(text: 'Quy.Do'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(fake.checked, ['Quy.Do']);
   });
 
   testWidgets('AUTH-13: "Không phải tôi" opens a new account at AUTH-08', (tester) async {

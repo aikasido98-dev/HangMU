@@ -5,11 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api_failure.dart';
+import '../../../core/limits.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../application/onboarding.dart';
 
-/// AUTH-03 (10 §10.5, 11 HM-PROF-105): the nickname is checked while typing; a taken or refused
-/// one gets up to three free names to pick from. Saving it ends onboarding.
+/// AUTH-03 (10 §10.5, 11 HM-PROF-105): the nickname is checked while typing, but never while the
+/// keyboard is still composing a Vietnamese letter (P-E §E.9), and only from
+/// `prof.nickname.min_chars` (GET /config); a taken or refused one gets up to three free names to
+/// pick from. Saving it ends onboarding.
 class NicknameScreen extends ConsumerStatefulWidget {
   const NicknameScreen({super.key});
 
@@ -25,7 +28,15 @@ class _NicknameScreenState extends ConsumerState<NicknameScreen> {
   List<String> _ideas = const [];
   bool _busy = false;
 
+  String _checked = '';
+
   Onboarding get _onboarding => ref.read(onboardingProvider.notifier);
+
+  @override
+  void initState() {
+    super.initState();
+    _nickname.addListener(_edited);
+  }
 
   @override
   void dispose() {
@@ -34,10 +45,24 @@ class _NicknameScreenState extends ConsumerState<NicknameScreen> {
     super.dispose();
   }
 
+  /// Every change of the field, composing included; a check starts once a word is committed.
+  void _edited() {
+    final value = _nickname.value;
+    if (value.composing.isValid && !value.composing.isCollapsed) {
+      _debounce?.cancel();
+      return;
+    }
+    if (value.text != _checked) {
+      _checked = value.text;
+      _changed(value.text);
+    }
+  }
+
   void _changed(String value) {
     _debounce?.cancel();
     setState(() => _free = null);
-    if (value.trim().length < 3) {
+    final shortest = ref.read(limitsProvider).value?.nicknameMin ?? 1;
+    if (value.trim().length < shortest) {
       return;
     }
     _debounce = Timer(const Duration(milliseconds: 400), () async {
@@ -102,6 +127,7 @@ class _NicknameScreenState extends ConsumerState<NicknameScreen> {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
+    ref.watch(limitsProvider); // loads the minimum before the first check
     return Scaffold(
       appBar: AppBar(title: Text(text.nicknameTitle)),
       body: Padding(
@@ -112,7 +138,6 @@ class _NicknameScreenState extends ConsumerState<NicknameScreen> {
             TextField(
               key: const Key('nickname'),
               controller: _nickname,
-              onChanged: _changed,
               decoration: InputDecoration(
                 labelText: text.nicknameLabel,
                 helperText: _free == true ? text.nicknameFree : text.nicknameHint,
@@ -129,10 +154,7 @@ class _NicknameScreenState extends ConsumerState<NicknameScreen> {
                   for (final idea in _ideas)
                     ActionChip(
                       label: Text(idea),
-                      onPressed: () {
-                        _nickname.text = idea;
-                        _changed(idea);
-                      },
+                      onPressed: () => _nickname.text = idea,
                     ),
                 ],
               ),

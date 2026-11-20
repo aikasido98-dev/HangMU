@@ -7,10 +7,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hangmu/app.dart';
+import 'package:hangmu/core/limits.dart';
 import 'package:hangmu/core/providers.dart';
 import 'package:hangmu/features/auth/application/session.dart';
 import 'package:hangmu/features/startup/version_gate.dart';
 import 'package:hangmu_api/hangmu_api.dart';
+
+import 'support/limits.dart';
 
 /// The documents in force, the consent log, and GET /me naming the nickname step.
 class FakeConsents implements HttpClientAdapter {
@@ -70,6 +73,7 @@ void main() {
         mustUpdateProvider.overrideWith((ref) async => false),
         startupProvider.overrideWith((ref) async {}),
         apiProvider.overrideWith((ref) async => HangmuApi(dio: dio, interceptors: const [])),
+        limitsProvider.overrideWith((ref) async => testLimits),
       ],
     );
     addTearDown(container.dispose);
