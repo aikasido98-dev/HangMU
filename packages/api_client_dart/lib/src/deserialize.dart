@@ -15,6 +15,8 @@ import 'package:hangmu_api/src/model/field_visibility_patch.dart';
 import 'package:hangmu_api/src/model/logged_in.dart';
 import 'package:hangmu_api/src/model/logged_in_user.dart';
 import 'package:hangmu_api/src/model/me.dart';
+import 'package:hangmu_api/src/model/member_page.dart';
+import 'package:hangmu_api/src/model/member_summary.dart';
 import 'package:hangmu_api/src/model/my_consents200_response.dart';
 import 'package:hangmu_api/src/model/my_consents200_response_data_inner.dart';
 import 'package:hangmu_api/src/model/nickname_availability200_response.dart';
@@ -98,6 +100,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return LoggedInUser.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Me':
           return Me.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'MemberPage':
+          return MemberPage.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'MemberSummary':
+          return MemberSummary.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'MyConsents200Response':
           return MyConsents200Response.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'MyConsents200ResponseDataInner':

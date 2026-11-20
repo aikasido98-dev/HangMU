@@ -107,7 +107,7 @@ class ProfileViews:
     async def view(self, viewer: UUID, owner: UUID) -> View:
         async with self._db.transaction() as session:
             band = (await session.execute(text(VIEWER_BAND), {"viewer": viewer})).scalar_one()
-            params = {"viewer": viewer, "owner": owner, "viewer_minor": band in MINORS}
+            params = {"viewer": viewer, "owner": owner, "sees_under_16": band in MINORS}
             row = (await session.execute(_SUBJECT, params)).first()
             if row is None or not (row.visible or viewer == owner):
                 raise missing()

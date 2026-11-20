@@ -34,6 +34,8 @@ lib/src/model/limit_class.dart
 lib/src/model/logged_in.dart
 lib/src/model/logged_in_user.dart
 lib/src/model/me.dart
+lib/src/model/member_page.dart
+lib/src/model/member_summary.dart
 lib/src/model/my_consents200_response.dart
 lib/src/model/my_consents200_response_data_inner.dart
 lib/src/model/nickname_availability200_response.dart

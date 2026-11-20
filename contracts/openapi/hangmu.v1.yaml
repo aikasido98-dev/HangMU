@@ -725,6 +725,58 @@ paths:
           $ref: '#/components/responses/RateLimited'
         default:
           $ref: '#/components/responses/Error'
+  /users/{user_id}/followers:
+    get:
+      operationId: listFollowers
+      tags: [profile]
+      summary: Người theo dõi (PROF-04)
+      description: >-
+        Hồ sơ ẩn với người xem, hoặc mức `follow_lists` không cho người xem, trả 404 `NOT_FOUND`.
+        Bỏ người có hồ sơ ẩn với người xem; riêng danh sách người theo dõi của chính mình vẫn có
+        dòng của trẻ dưới 16 tuổi đang theo dõi mình (DEC-064 mục 3). Mới nhất trước. Mỗi trang
+        đếm vào `sec.abuse.profile_views_per_hour`.
+      x-requirements: [HM-PROF-203, HM-PROF-202, HM-PROF-110]
+      x-nfr-class: c1
+      x-rate-limit-class: profile_view
+      security: [{userBearer: []}]
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Một trang
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MemberPage'}
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
+  /users/{user_id}/following:
+    get:
+      operationId: listFollowing
+      tags: [profile]
+      summary: Đang theo dõi (PROF-04)
+      description: Như `listFollowers`, cho những người mà `user_id` đang theo dõi (DEC-064 mục 3).
+      x-requirements: [HM-PROF-203, HM-PROF-202, HM-PROF-110]
+      x-nfr-class: c1
+      x-rate-limit-class: profile_view
+      security: [{userBearer: []}]
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Một trang
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MemberPage'}
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
   /app/version-policy:
     get:
       operationId: getAppVersionPolicy
@@ -1246,6 +1298,25 @@ components:
           description: Người xem mở được danh sách người theo dõi và đang theo dõi
         counts: {$ref: '#/components/schemas/ProfileCounts'}
         relationship: {$ref: '#/components/schemas/Relationship'}
+    MemberSummary:
+      type: object
+      additionalProperties: false
+      required: [id, nickname, avatar_preset, following]
+      properties:
+        id: {type: string, format: uuid}
+        nickname: {type: string}
+        avatar_preset: {type: string}
+        following: {type: boolean, description: Người xem đang theo dõi người này}
+    MemberPage:
+      type: object
+      additionalProperties: false
+      required: [data, next_cursor, has_more]
+      properties:
+        data:
+          type: array
+          items: {$ref: '#/components/schemas/MemberSummary'}
+        next_cursor: {type: [string, 'null']}
+        has_more: {type: boolean}
     Relationship:
       type: object
       additionalProperties: false

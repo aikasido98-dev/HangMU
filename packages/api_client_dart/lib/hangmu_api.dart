@@ -33,6 +33,8 @@ export 'package:hangmu_api/src/model/limit_class.dart';
 export 'package:hangmu_api/src/model/logged_in.dart';
 export 'package:hangmu_api/src/model/logged_in_user.dart';
 export 'package:hangmu_api/src/model/me.dart';
+export 'package:hangmu_api/src/model/member_page.dart';
+export 'package:hangmu_api/src/model/member_summary.dart';
 export 'package:hangmu_api/src/model/my_consents200_response.dart';
 export 'package:hangmu_api/src/model/my_consents200_response_data_inner.dart';
 export 'package:hangmu_api/src/model/nickname_availability200_response.dart';

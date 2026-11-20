@@ -18,14 +18,15 @@ from __future__ import annotations
 MINORS = frozenset({"under_13", "13_15", "16_17"})
 UNDER_16 = frozenset({"under_13", "13_15"})
 
-# Parameters: :viewer (uuid), :viewer_minor (bool, ``viewer_band in MINORS``).
+# Parameters: :viewer (uuid); :sees_under_16 (bool): ``viewer_band in MINORS``, or true for an
+# adult's own followers list (DEC-064 item 3).
 VISIBLE = (
     "u.status IN ('active', 'restricted') AND u.deletion_scheduled_for IS NULL"
     " AND NOT u.guardian_pending_lock"
     " AND NOT EXISTS (SELECT 1 FROM user_blocks b WHERE b.removed_at IS NULL"
     "   AND ((b.blocker_id = :viewer AND b.blocked_id = u.id)"
     "     OR (b.blocker_id = u.id AND b.blocked_id = :viewer)))"
-    " AND (u.age_band NOT IN ('under_13', '13_15') OR :viewer_minor)"
+    " AND (u.age_band NOT IN ('under_13', '13_15') OR :sees_under_16)"
 )
 VIEWER_BAND = "SELECT age_band FROM users WHERE id = :viewer"
 

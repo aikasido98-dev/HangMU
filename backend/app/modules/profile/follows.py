@@ -146,7 +146,7 @@ class Follows:
         band = (
             await session.execute(text("SELECT age_band FROM users WHERE id = :i"), {"i": follower})
         ).scalar_one()
-        params = {"viewer": follower, "owner": followee, "viewer_minor": band in MINORS}
+        params = {"viewer": follower, "owner": followee, "sees_under_16": band in MINORS}
         row = (await session.execute(_PAIR, params)).first()
         if row is None or not row.visible or not may_follow(row.follower_band, row.followee_band):
             raise missing()

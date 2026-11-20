@@ -58,6 +58,7 @@ from .modules.privacy.api import router as privacy_router
 from .modules.privacy.consents import ConsentService
 from .modules.profile.api import router as profile_router
 from .modules.profile.follows import Follows
+from .modules.profile.lists import FollowLists
 from .modules.profile.service import ProfileService
 from .modules.profile.views import ProfileViews, PublicCards
 
@@ -94,7 +95,7 @@ def _attach_commands(app: FastAPI, database: Database | None, http: httpx2.Async
     app.state.otp = app.state.login = app.state.guard = app.state.idempotency = None
     app.state.identify = app.state.refresh = app.state.sessions = app.state.onboarding = None
     app.state.consents = app.state.profiles = app.state.accounts = None
-    app.state.views = app.state.follows = None
+    app.state.views = app.state.follows = app.state.lists = None
     app.state.owner_confirmation = app.state.phone_change = None
     if database is None:
         return
@@ -127,6 +128,7 @@ def _attach_commands(app: FastAPI, database: Database | None, http: httpx2.Async
     app.state.profiles = ProfileService(deps)
     app.state.views = ProfileViews(database, PublicCards(app.state.redis, config))
     app.state.follows = Follows(database, config, clock)
+    app.state.lists = FollowLists(database, config, app.state.cursors)
 
 
 def _attach_probes(app: FastAPI, database: Database | None) -> None:

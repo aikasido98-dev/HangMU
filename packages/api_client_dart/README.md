@@ -86,6 +86,8 @@ Class | Method | HTTP request | Description
 [*PrivacyApi*](doc/PrivacyApi.md) | [**currentLegalDocuments**](doc/PrivacyApi.md#currentlegaldocuments) | **GET** /legal/documents/current | Văn bản pháp lý hiện hành
 [*PrivacyApi*](doc/PrivacyApi.md) | [**myConsents**](doc/PrivacyApi.md#myconsents) | **GET** /me/consents | Trạng thái đồng ý của tôi (bản ghi mới nhất theo loại)
 [*ProfileApi*](doc/ProfileApi.md) | [**followUser**](doc/ProfileApi.md#followuser) | **PUT** /users/{user_id}/follow | Theo dõi (PROF-02, PROF-04)
+[*ProfileApi*](doc/ProfileApi.md) | [**listFollowers**](doc/ProfileApi.md#listfollowers) | **GET** /users/{user_id}/followers | Người theo dõi (PROF-04)
+[*ProfileApi*](doc/ProfileApi.md) | [**listFollowing**](doc/ProfileApi.md#listfollowing) | **GET** /users/{user_id}/following | Đang theo dõi (PROF-04)
 [*ProfileApi*](doc/ProfileApi.md) | [**nicknameAvailability**](doc/ProfileApi.md#nicknameavailability) | **GET** /nicknames/availability | Nickname còn dùng được không (chỉ có hoặc không, không nêu lý do)
 [*ProfileApi*](doc/ProfileApi.md) | [**readMe**](doc/ProfileApi.md#readme) | **GET** /me | Hồ sơ của tôi kèm mức hiển thị, bộ đếm và bước onboarding tiếp theo (PROF-01)
 [*ProfileApi*](doc/ProfileApi.md) | [**readProfile**](doc/ProfileApi.md#readprofile) | **GET** /users/{user_id} | Hồ sơ người khác theo mức hiển thị (PROF-02)
@@ -114,6 +116,8 @@ Class | Method | HTTP request | Description
  - [LoggedIn](doc/LoggedIn.md)
  - [LoggedInUser](doc/LoggedInUser.md)
  - [Me](doc/Me.md)
+ - [MemberPage](doc/MemberPage.md)
+ - [MemberSummary](doc/MemberSummary.md)
  - [MyConsents200Response](doc/MyConsents200Response.md)
  - [MyConsents200ResponseDataInner](doc/MyConsents200ResponseDataInner.md)
  - [NicknameAvailability200Response](doc/NicknameAvailability200Response.md)

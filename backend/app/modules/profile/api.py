@@ -30,6 +30,7 @@ from app.modules.auth.guard import Caller, scoped
 from app.modules.auth.tokens import OWNER_CHECK
 
 from .follows import Follows
+from .lists import FollowLists
 from .service import Me, ProfileChange, ProfileService
 from .views import ProfileViews
 from .visibility import FIELDS, Level
@@ -191,3 +192,36 @@ async def follow(user_id: UUID, request: Request, caller: Member) -> Response:
 async def unfollow(user_id: UUID, request: Request, caller: Member) -> Response:
     await follows_of(request).unfollow(caller.user_id, user_id)
     return Response(status_code=204)
+
+
+Cursor = Annotated[str | None, Query(max_length=2048)]
+Limit = Annotated[int | None, Query(ge=1)]
+
+
+def lists_of(request: Request) -> FollowLists:
+    lists: FollowLists = request.app.state.lists
+    return lists
+
+
+@router.get(
+    "/users/{user_id}/followers",
+    openapi_extra=limit_class_of(LimitClass.PROFILE_VIEW),
+    dependencies=[Viewing],
+)
+async def followers(
+    user_id: UUID, request: Request, caller: Member, cursor: Cursor = None, limit: Limit = None
+) -> dict[str, Any]:
+    page = await lists_of(request).page(caller.user_id, user_id, "followers", cursor, limit)
+    return page.as_json()
+
+
+@router.get(
+    "/users/{user_id}/following",
+    openapi_extra=limit_class_of(LimitClass.PROFILE_VIEW),
+    dependencies=[Viewing],
+)
+async def following(
+    user_id: UUID, request: Request, caller: Member, cursor: Cursor = None, limit: Limit = None
+) -> dict[str, Any]:
+    page = await lists_of(request).page(caller.user_id, user_id, "following", cursor, limit)
+    return page.as_json()
