@@ -29,6 +29,7 @@ from app.core.ratelimit import (
 from app.modules.auth.guard import Caller, scoped
 from app.modules.auth.tokens import OWNER_CHECK
 
+from .follows import Follows
 from .service import Me, ProfileChange, ProfileService
 from .views import ProfileViews
 from .visibility import FIELDS, Level
@@ -169,3 +170,24 @@ async def read_profile(user_id: UUID, request: Request, caller: Member) -> dict[
         "counts": {"followers": view.followers, "following": view.following},
         "relationship": {"following": view.follows_owner, "followed_by": view.followed_by_owner},
     }
+
+
+def follows_of(request: Request) -> Follows:
+    follows: Follows = request.app.state.follows
+    return follows
+
+
+@router.put(
+    "/users/{user_id}/follow", status_code=204, openapi_extra=limit_class_of(LimitClass.SOC)
+)
+async def follow(user_id: UUID, request: Request, caller: Member) -> Response:
+    await follows_of(request).follow(caller.user_id, user_id)
+    return Response(status_code=204)
+
+
+@router.delete(
+    "/users/{user_id}/follow", status_code=204, openapi_extra=limit_class_of(LimitClass.SOC)
+)
+async def unfollow(user_id: UUID, request: Request, caller: Member) -> Response:
+    await follows_of(request).unfollow(caller.user_id, user_id)
+    return Response(status_code=204)

@@ -85,9 +85,11 @@ Class | Method | HTTP request | Description
 [*PrivacyApi*](doc/PrivacyApi.md) | [**changeMyConsent**](doc/PrivacyApi.md#changemyconsent) | **PUT** /me/consents/{consent_type} | Cấp hoặc rút một đồng ý (AUTH-09, PRIV-03)
 [*PrivacyApi*](doc/PrivacyApi.md) | [**currentLegalDocuments**](doc/PrivacyApi.md#currentlegaldocuments) | **GET** /legal/documents/current | Văn bản pháp lý hiện hành
 [*PrivacyApi*](doc/PrivacyApi.md) | [**myConsents**](doc/PrivacyApi.md#myconsents) | **GET** /me/consents | Trạng thái đồng ý của tôi (bản ghi mới nhất theo loại)
+[*ProfileApi*](doc/ProfileApi.md) | [**followUser**](doc/ProfileApi.md#followuser) | **PUT** /users/{user_id}/follow | Theo dõi (PROF-02, PROF-04)
 [*ProfileApi*](doc/ProfileApi.md) | [**nicknameAvailability**](doc/ProfileApi.md#nicknameavailability) | **GET** /nicknames/availability | Nickname còn dùng được không (chỉ có hoặc không, không nêu lý do)
 [*ProfileApi*](doc/ProfileApi.md) | [**readMe**](doc/ProfileApi.md#readme) | **GET** /me | Hồ sơ của tôi kèm mức hiển thị, bộ đếm và bước onboarding tiếp theo (PROF-01)
 [*ProfileApi*](doc/ProfileApi.md) | [**readProfile**](doc/ProfileApi.md#readprofile) | **GET** /users/{user_id} | Hồ sơ người khác theo mức hiển thị (PROF-02)
+[*ProfileApi*](doc/ProfileApi.md) | [**unfollowUser**](doc/ProfileApi.md#unfollowuser) | **DELETE** /users/{user_id}/follow | Bỏ theo dõi
 [*ProfileApi*](doc/ProfileApi.md) | [**updateMe**](doc/ProfileApi.md#updateme) | **PATCH** /me | Sửa hồ sơ và mức hiển thị (AUTH-03, PROF-03, PRIV-01)
 
 

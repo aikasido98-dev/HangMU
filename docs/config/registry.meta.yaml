@@ -64,6 +64,7 @@ minr.age.teen_min_years: {type: int}
 prof.bio.max_chars: {type: int}
 prof.fan_since.min_year: {type: int}
 prof.favorite_text.max_chars: {type: int}
+prof.follow.max_following: {type: int}
 prof.nickname.change_per_days: {type: int}
 prof.nickname.max_chars: {type: int}
 prof.nickname.min_chars: {type: int}

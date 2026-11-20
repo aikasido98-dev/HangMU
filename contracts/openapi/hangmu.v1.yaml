@@ -685,6 +685,46 @@ paths:
           $ref: '#/components/responses/RateLimited'
         default:
           $ref: '#/components/responses/Error'
+  /users/{user_id}/follow:
+    put:
+      operationId: followUser
+      tags: [profile]
+      summary: Theo dõi (PROF-02, PROF-04)
+      description: >-
+        Tự nhiên idempotent: đã theo dõi thì vẫn 204, không đổi gì (HM-PROF-201). Hồ sơ ẩn với
+        người gọi, hoặc cặp mà 22.5 không cho, trả 404 `NOT_FOUND` như hồ sơ (DEC-064 mục 2, 4).
+        Đủ `prof.follow.max_following` thì 409 `PROF_FOLLOW_LIMIT` kèm `details.max`.
+      x-requirements: [HM-PROF-201, HM-PROF-202, HM-PROF-204]
+      x-nfr-class: c2
+      x-rate-limit-class: soc
+      security: [{userBearer: []}]
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '204':
+          description: Đang theo dõi
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: unfollowUser
+      tags: [profile]
+      summary: Bỏ theo dõi
+      description: Luôn 204, kể cả khi chưa theo dõi hay hồ sơ đã ẩn (HM-PROF-201, DEC-064 mục 4).
+      x-requirements: [HM-PROF-201]
+      x-nfr-class: c2
+      x-rate-limit-class: soc
+      security: [{userBearer: []}]
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '204':
+          description: Không còn theo dõi
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
   /app/version-policy:
     get:
       operationId: getAppVersionPolicy
@@ -1129,6 +1169,7 @@ components:
         - MINR_AGE_RESTRICTED
         - NICKNAME_UNAVAILABLE
         - NICKNAME_CHANGE_TOO_SOON
+        - PROF_FOLLOW_LIMIT
     Me:
       type: object
       additionalProperties: false
