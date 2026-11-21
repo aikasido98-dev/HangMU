@@ -144,5 +144,11 @@
   "followingCount": "{count} đang theo dõi",
   "@followingCount": {"placeholders": {"count": {"type": "String"}}},
   "appVersion": "Phiên bản {version}",
-  "@appVersion": {"placeholders": {"version": {"type": "String"}}}
+  "@appVersion": {"placeholders": {"version": {"type": "String"}}},
+  "levelPublic": "Công khai",
+  "@levelPublic": {"description": "DEC-005: mọi người dùng đã đăng nhập"},
+  "levelFollowers": "Người theo dõi",
+  "levelPrivate": "Chỉ mình tôi",
+  "whoSees": "Ai được xem: {level}",
+  "@whoSees": {"placeholders": {"level": {"type": "String"}}}
 }

@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:hangmu_api/hangmu_api.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -11,4 +12,26 @@ part 'profile.g.dart';
 Future<Me> myProfile(Ref ref) async {
   final api = await ref.watch(apiProvider.future);
   return (await apiCall(() => api.getProfileApi().readMe())).data!;
+}
+
+/// PROF-03 and PRIV-01: one `PATCH /me` with only what changed, under If-Match of the version the
+/// screen loaded (11 §11.6, TC-PROF-006). Sent as a plain map, because JSON Merge Patch clears a
+/// field with `null` and the generated model leaves nulls out (HM-API-202).
+@Riverpod(keepAlive: true)
+class ProfileEditor extends _$ProfileEditor {
+  @override
+  void build() {}
+
+  Future<Me> save(int version, Map<String, Object?> changes) async {
+    final api = await ref.read(apiProvider.future);
+    final saved = await apiCall(
+      () => api.dio.patch<Map<String, Object?>>(
+        '/me',
+        data: changes,
+        options: Options(headers: {'If-Match': '"v$version"'}),
+      ),
+    );
+    ref.invalidate(myProfileProvider);
+    return Me.fromJson(saved.data!);
+  }
 }
