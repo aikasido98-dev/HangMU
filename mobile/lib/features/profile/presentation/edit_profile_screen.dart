@@ -91,7 +91,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       _failure = null;
     });
     try {
-      await ref.read(profileEditorProvider.notifier).save(_me!.version, changes);
+      await ref.read(profileEditorProvider.notifier).save(_me!.version!, changes);
       if (mounted) {
         context.pop();
       }

@@ -23,15 +23,15 @@ class Me {
   /// Returns a new [Me] instance.
   Me({
 
-    required  this.id,
+     this.id,
 
-    required  this.status,
+     this.status,
 
     required  this.nickname,
 
     required  this.avatarPreset,
 
-    required  this.version,
+     this.version,
 
     required  this.nextStep,
 
@@ -55,24 +55,24 @@ class Me {
   @JsonKey(
     
     name: r'id',
-    required: true,
+    required: false,
     includeIfNull: false,
   )
 
 
-  final String id;
+  final String? id;
 
 
 
   @JsonKey(
     
     name: r'status',
-    required: true,
+    required: false,
     includeIfNull: false,
   )
 
 
-  final MeStatusEnum status;
+  final MeStatusEnum? status;
 
 
 
@@ -104,12 +104,12 @@ class Me {
   @JsonKey(
     
     name: r'version',
-    required: true,
+    required: false,
     includeIfNull: false,
   )
 
 
-  final int version;
+  final int? version;
 
 
 

@@ -75,7 +75,7 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
                       : VisibilityPicker(
                           value: levels[key] as String,
                           onChanged: _saving == null
-                              ? (level) => _set(me.version, key, level, text)
+                              ? (level) => _set(me.version!, key, level, text)
                               : null,
                         ),
                 ),

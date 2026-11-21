@@ -335,7 +335,7 @@ _responseData = rawData == null ? null : deserialize<NicknameAvailability200Resp
   }
 
   /// Hồ sơ của tôi kèm mức hiển thị, bộ đếm và bước onboarding tiếp theo (PROF-01)
-  /// Phiên chờ câu trả lời AUTH-13 (&#x60;pending.owner_check&#x60;) chỉ nhận các trường bắt buộc, vì người giữ máy có thể không phải chủ tài khoản (ASM-399).
+  /// Phiên chờ câu trả lời AUTH-13 (&#x60;pending.owner_check&#x60;) chỉ nhận &#x60;nickname&#x60;, &#x60;avatar_preset&#x60;, &#x60;next_step&#x60; và không có ETag, vì người giữ máy có thể không phải chủ tài khoản (ASM-399).
   ///
   /// Parameters:
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation

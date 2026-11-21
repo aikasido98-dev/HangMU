@@ -556,8 +556,9 @@ paths:
       tags: [profile]
       summary: Hồ sơ của tôi kèm mức hiển thị, bộ đếm và bước onboarding tiếp theo (PROF-01)
       description: >-
-        Phiên chờ câu trả lời AUTH-13 (`pending.owner_check`) chỉ nhận các trường bắt buộc, vì
-        người giữ máy có thể không phải chủ tài khoản (ASM-399).
+        Phiên chờ câu trả lời AUTH-13 (`pending.owner_check`) chỉ nhận `nickname`,
+        `avatar_preset`, `next_step` và không có ETag, vì người giữ máy có thể không phải chủ tài
+        khoản (ASM-399).
       x-requirements: [HM-AUTH-009, HM-PROF-001, HM-PROF-101, HM-PROF-103, HM-PROF-205]
       x-nfr-class: c1
       x-rate-limit-class: read
@@ -1233,7 +1234,10 @@ components:
     Me:
       type: object
       additionalProperties: false
-      required: [id, status, nickname, avatar_preset, version, next_step]
+      description: >-
+        Phiên chờ câu trả lời AUTH-13 (`pending.owner_check`) chỉ nhận `nickname`, `avatar_preset`,
+        `next_step`, không có ETag: người giữ số tái cấp có thể không phải chủ tài khoản (ASM-399).
+      required: [nickname, avatar_preset, next_step]
       properties:
         id: {type: string, format: uuid}
         status: {type: string, enum: [pending_verification, active, restricted, suspended]}

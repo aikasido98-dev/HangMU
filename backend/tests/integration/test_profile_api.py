@@ -152,7 +152,8 @@ async def test_a_session_waiting_for_auth_13_only_reads_me(api: SimpleNamespace)
     auth = await api.bearer("pending.owner_check")
     me = await api.client.get("/me", headers=auth)
     assert (me.status_code, me.json()["next_step"]) == (200, "confirm_owner")
-    assert set(me.json()) == {"id", "status", "nickname", "avatar_preset", "version", "next_step"}
+    assert set(me.json()) == {"nickname", "avatar_preset", "next_step"}  # no id, status, version
+    assert "ETag" not in me.headers
     write = await api.client.patch(
         "/me", json={"nickname": "Quy.Do"}, headers=auth | {"If-Match": '"v0"'}
     )

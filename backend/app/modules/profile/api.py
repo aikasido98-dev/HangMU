@@ -8,7 +8,6 @@ AUTH-03 step. ``GET /nicknames/availability`` answers only yes or no.
 
 from __future__ import annotations
 
-from dataclasses import replace
 from datetime import timedelta
 from typing import Annotated, Any
 from uuid import UUID
@@ -109,34 +108,33 @@ def profiles_of(request: Request) -> ProfileService:
     return service
 
 
-def as_json(me: Me, response: Response, *, whole: bool = True) -> dict[str, Any]:
+def as_json(me: Me, response: Response) -> dict[str, Any]:
     response.headers["ETag"] = etag(me.version)
-    minimal: dict[str, Any] = {
+    return {
         "id": me.user_id,
         "status": me.status,
         "nickname": me.nickname,
         "avatar_preset": me.avatar_preset,
         "version": me.version,
         "next_step": me.next_step,
+        **me.fields,
+        "field_visibility": {key: level.value for key, level in me.visibility.items()},
+        "counts": {"followers": me.followers, "following": me.following},
+        "nickname_changeable_at": me.nickname_changeable_at,
     }
-    if not whole:
-        return minimal
-    return (
-        minimal
-        | me.fields
-        | {
-            "field_visibility": {key: level.value for key, level in me.visibility.items()},
-            "counts": {"followers": me.followers, "following": me.following},
-            "nickname_changeable_at": me.nickname_changeable_at,
-        }
-    )
 
 
 @router.get("/me", openapi_extra=limit_class_of(LimitClass.READ))
 async def read_me(request: Request, response: Response, caller: Reader) -> dict[str, Any]:
     me = await profiles_of(request).me(caller.user_id)
-    if caller.claims.scope == OWNER_CHECK:  # AUTH-13 shows only nickname and avatar (ASM-399)
-        return as_json(replace(me, next_step="confirm_owner"), response, whole=False)
+    if caller.claims.scope == OWNER_CHECK:
+        # AUTH-13 shows the nickname and avatar only: the holder of a recycled number may not own
+        # the account, so neither its id, status (a sanction) nor version goes out (ASM-399).
+        return {
+            "nickname": me.nickname,
+            "avatar_preset": me.avatar_preset,
+            "next_step": "confirm_owner",
+        }
     return as_json(me, response)
 
 
