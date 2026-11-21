@@ -4,12 +4,16 @@ import 'providers.dart';
 
 part 'limits.g.dart';
 
-/// Parameters the server sends in `GET /config` `values` (DEC-064 item 10). The app never
-/// hard-codes them (AGENTS.md); the server checks every write anyway.
+/// Parameters the server sends in `GET /config` `values` (DEC-064 item 10), and the evaluated flags,
+/// which only hide UI (spec 03 §3.7). The app never hard-codes them (AGENTS.md); the server checks
+/// every write anyway.
 class Limits {
-  const Limits(this.values);
+  const Limits(this.values, {this.flags = const {}});
 
   final Map<String, Object?> values;
+  final Map<String, bool> flags;
+
+  bool enabled(String flag) => flags[flag] ?? false;
 
   int _int(String key) => (values[key]! as num).toInt();
 
@@ -27,5 +31,5 @@ class Limits {
 Future<Limits> limits(Ref ref) async {
   final api = await ref.watch(apiProvider.future);
   final config = await api.getPlatformApi().getConfig();
-  return Limits(config.data!.values);
+  return Limits(config.data!.values, flags: config.data!.flags);
 }

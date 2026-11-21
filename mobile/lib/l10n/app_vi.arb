@@ -177,5 +177,15 @@
   "followersTab": "Người theo dõi",
   "followingTab": "Đang theo dõi",
   "noFollowers": "Chưa có ai theo dõi.",
-  "noFollowing": "Chưa theo dõi ai."
+  "noFollowing": "Chưa theo dõi ai.",
+  "notSaved": "Chưa lưu được. Thử lại nhé.",
+  "followLists": "Danh sách người theo dõi và đang theo dõi",
+  "predictionStats": "Thống kê dự đoán",
+  "appearance": "Giao diện",
+  "theme": "Chủ đề",
+  "themeDark": "Tối",
+  "textSize": "Cỡ chữ",
+  "textSizeSystem": "Theo cài đặt của máy",
+  "language": "Ngôn ngữ",
+  "vietnamese": "Tiếng Việt"
 }
