@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hangmu_api/hangmu_api.dart' show Profile;
 import 'package:intl/intl.dart';
 
@@ -103,8 +104,20 @@ class _MemberProfileScreenState extends ConsumerState<MemberProfileScreen> {
         Wrap(
           spacing: 16,
           children: [
-            Text(text.followersCount(count.format(member.counts.followers))),
-            Text(text.followingCount(count.format(member.counts.following))),
+            TextButton(
+              key: const Key('followers'),
+              onPressed: member.followListsVisible
+                  ? () => context.push('/u/${member.id}/followers')
+                  : null,
+              child: Text(text.followersCount(count.format(member.counts.followers))),
+            ),
+            TextButton(
+              key: const Key('following'),
+              onPressed: member.followListsVisible
+                  ? () => context.push('/u/${member.id}/following')
+                  : null,
+              child: Text(text.followingCount(count.format(member.counts.following))),
+            ),
           ],
         ),
         const SizedBox(height: 16),

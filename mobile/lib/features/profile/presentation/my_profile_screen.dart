@@ -74,8 +74,16 @@ class MyProfileScreen extends ConsumerWidget {
               Wrap(
                 spacing: 16,
                 children: [
-                  Text(text.followersCount(count.format(me.counts?.followers ?? 0))),
-                  Text(text.followingCount(count.format(me.counts?.following ?? 0))),
+                  TextButton(
+                    key: const Key('followers'),
+                    onPressed: () => context.push('/u/${me.id}/followers'),
+                    child: Text(text.followersCount(count.format(me.counts?.followers ?? 0))),
+                  ),
+                  TextButton(
+                    key: const Key('following'),
+                    onPressed: () => context.push('/u/${me.id}/following'),
+                    child: Text(text.followingCount(count.format(me.counts?.following ?? 0))),
+                  ),
                 ],
               ),
               const SizedBox(height: 16),

@@ -16,6 +16,7 @@ import '../features/onboarding/presentation/identity_screen.dart';
 import '../features/onboarding/presentation/nickname_screen.dart';
 import '../features/onboarding/presentation/owner_screen.dart';
 import '../features/profile/presentation/edit_profile_screen.dart';
+import '../features/profile/presentation/follow_lists_screen.dart';
 import '../features/profile/presentation/member_profile_screen.dart';
 import '../features/profile/presentation/my_profile_screen.dart';
 import '../features/profile/presentation/settings_screen.dart';
@@ -74,6 +75,18 @@ GoRouter router(Ref ref) {
       GoRoute(
         path: '/u/:id',
         builder: (context, state) => MemberProfileScreen(state.pathParameters['id']!),
+        routes: [
+          GoRoute(
+            path: 'followers',
+            builder: (context, state) =>
+                FollowListsScreen(state.pathParameters['id']!, following: false),
+          ),
+          GoRoute(
+            path: 'following',
+            builder: (context, state) =>
+                FollowListsScreen(state.pathParameters['id']!, following: true),
+          ),
+        ],
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => Tabs(shell),
