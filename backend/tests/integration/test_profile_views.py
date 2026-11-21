@@ -172,3 +172,23 @@ async def test_profile_views_count_against_reads_and_the_hourly_view_limit(
     await look(w, viewer, uuid7())  # a missing profile counts too
     expected = ["ratelimit.read.per_minute", "sec.abuse.profile_views_per_hour"]
     assert limiter.calls == [(LimitClass.PROFILE_VIEW, expected)] * 2
+
+
+@pytest.mark.anyio
+async def test_counts_shown_to_others_match_the_lists_they_can_read(w: SimpleNamespace) -> None:
+    adult, teen, child = await w.member(), await w.member("16_17"), await w.member("13_15")
+    fan, blocker = await w.member(), await w.member()
+    await w.follow(teen, child)  # hidden from adults: the count must not tell
+    await w.follow(fan, teen)
+    await w.follow(blocker, teen)
+    await w.block(blocker, adult)  # hidden from the adult: the count must not tell either
+    auth = await w.bearer(adult)
+    counts = (await look(w, adult, teen)).json()["counts"]
+    lists = {
+        kind: (await w.client.get(f"/users/{teen}/{kind}", headers=auth)).json()["data"]
+        for kind in ("followers", "following")
+    }
+    assert counts == {kind: len(rows) for kind, rows in lists.items()}
+    assert counts == {"followers": 1, "following": 0}
+    own = (await look(w, teen, teen)).json()["counts"]
+    assert own == {"followers": 2, "following": 1}  # the owner sees the stored counters

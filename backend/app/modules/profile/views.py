@@ -10,7 +10,8 @@ leave the server (HM-PROF-104).
 
 Visibility is decided on live data first; only then is the part an ``other`` viewer sees read from
 ``user:pub:{id}:v{version}`` (``cache.profile.ttl_seconds``). A profile write raises the version,
-so the key changes; counts and ``relationship`` are read on every request and never cached; the
+so the key changes; counts and ``relationship`` are read on every request and never cached (another
+member's counts are counted as their lists would show them, ``visible_counts``); the
 follower and own views are never cached, so following someone shows their ``followers`` fields at
 once (AC-PROF-11). Redis errors fall back to the database.
 """
@@ -26,6 +27,7 @@ from uuid import UUID
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
 from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import ConfigService
 from app.core.db import Database
@@ -52,6 +54,27 @@ _CARD = text(
     " favorite_topics_text, fan_since_year, field_visibility, follow_lists_visibility,"
     " pred_stats_visibility FROM user_profiles WHERE user_id = :owner"
 )
+
+# What another member sees as a count is the number of rows their lists would show, so a count
+# never gives away a hidden follower: a block, or a member under 16 hidden from an adult, which
+# would tell the owner is a minor (DEC-064 item 3). The owner sees the stored counters.
+_COUNTS = text(
+    "SELECT (SELECT count(*) FROM follows f JOIN users u ON u.id = f.follower_id"  # noqa: S608
+    f" JOIN user_profiles p ON p.user_id = u.id WHERE f.followee_id = :owner AND {VISIBLE})"
+    " AS followers,"
+    " (SELECT count(*) FROM follows f JOIN users u ON u.id = f.followee_id"
+    f" JOIN user_profiles p ON p.user_id = u.id WHERE f.follower_id = :owner AND {VISIBLE})"
+    " AS following"
+)
+
+
+async def visible_counts(
+    session: AsyncSession, viewer: UUID, owner: UUID, *, sees_under_16: bool
+) -> tuple[int, int]:
+    """Followers and following of ``owner`` as ``viewer``'s lists would count them."""
+    params = {"viewer": viewer, "owner": owner, "sees_under_16": sees_under_16}
+    row = (await session.execute(_COUNTS, params)).one()
+    return int(row.followers), int(row.following)
 
 
 def missing() -> AppError:
@@ -123,12 +146,17 @@ class ProfileViews:
                 card = _card(stored, relationship)
                 if relationship is Relationship.OTHER:
                     await self._cards.put(owner, row.version, card)
+            followers, following = row.followers, row.following_count
+            if viewer != owner:
+                followers, following = await visible_counts(
+                    session, viewer, owner, sees_under_16=band in MINORS
+                )
         mutual = viewer != owner
         return View(
             owner,
             card,
-            row.followers,
-            row.following_count,
+            followers,
+            following,
             relationship,
             mutual and row.following,
             mutual and row.followed_by,
