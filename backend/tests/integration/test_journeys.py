@@ -206,3 +206,6 @@ def test_tc_sec_001_the_scanner_finds_numbers_codes_and_tokens() -> None:
     )
     assert len(leaks(leaked, ["482913"])) == 3
     assert leaks('{"msg": "[PHONE] Bearer [TOKEN]", "id": "0192f4a8-482913aa"}', ["482913"]) == []
+    # digit runs inside a random id are not phone numbers; a number in a query string is one
+    assert leaks('"request_id": "019a4c2e-7b31-7f0e-8d6c-a0912345678b"', []) == []
+    assert len(leaks("GET /test/sms/otp?to=%2B84912345678", [])) == 1
