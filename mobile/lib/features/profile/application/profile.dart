@@ -35,3 +35,27 @@ class ProfileEditor extends _$ProfileEditor {
     return Me.fromJson(saved.data!);
   }
 }
+
+/// PROF-02: another member's profile as the server filtered it (GET /users/{id}, DEC-064 item 3).
+@riverpod
+Future<Profile> memberProfile(Ref ref, String id) async {
+  final api = await ref.watch(apiProvider.future);
+  return (await apiCall(() => api.getProfileApi().readProfile(userId: id))).data!;
+}
+
+/// Follow and unfollow (HM-PROF-201): both idempotent, so a retry is safe (HM-UX-004).
+@Riverpod(keepAlive: true)
+class Following extends _$Following {
+  @override
+  void build() {}
+
+  Future<void> set(String id, {required bool following}) async {
+    final profiles = (await ref.read(apiProvider.future)).getProfileApi();
+    await apiCall(
+      () => following ? profiles.followUser(userId: id) : profiles.unfollowUser(userId: id),
+    );
+    ref
+      ..invalidate(memberProfileProvider(id))
+      ..invalidate(myProfileProvider);
+  }
+}
