@@ -78,6 +78,11 @@ class MyProfileScreen extends ConsumerWidget {
                   Text(text.followingCount(count.format(me.counts?.following ?? 0))),
                 ],
               ),
+              const SizedBox(height: 16),
+              OutlinedButton(
+                onPressed: () => context.push('/profile/edit'),
+                child: Text(text.editProfile),
+              ),
             ],
           ),
         ),

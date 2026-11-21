@@ -15,6 +15,7 @@ import '../features/onboarding/presentation/consents_screen.dart';
 import '../features/onboarding/presentation/identity_screen.dart';
 import '../features/onboarding/presentation/nickname_screen.dart';
 import '../features/onboarding/presentation/owner_screen.dart';
+import '../features/profile/presentation/edit_profile_screen.dart';
 import '../features/profile/presentation/my_profile_screen.dart';
 import '../features/profile/presentation/settings_screen.dart';
 import '../features/shell/tabs.dart';
@@ -77,7 +78,17 @@ GoRouter router(Ref ref) {
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(path: '/profile', builder: (context, state) => const MyProfileScreen()),
+              GoRoute(
+                path: '/profile',
+                builder: (context, state) => const MyProfileScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    parentNavigatorKey: _root, // full screen: no tab bar while editing
+                    builder: (context, state) => const EditProfileScreen(),
+                  ),
+                ],
+              ),
               GoRoute(
                 path: '/settings',
                 builder: (context, state) => const SettingsScreen(),
