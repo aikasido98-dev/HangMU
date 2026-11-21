@@ -7,10 +7,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hangmu/app.dart';
+import 'package:hangmu/core/limits.dart';
 import 'package:hangmu/core/providers.dart';
 import 'package:hangmu/features/auth/application/session.dart';
 import 'package:hangmu/features/startup/version_gate.dart';
 import 'package:hangmu_api/hangmu_api.dart';
+
+import 'support/app_harness.dart' show me;
+import 'support/limits.dart';
 
 /// The account endpoints of a member signed in on this phone and one other.
 class FakeAccount implements HttpClientAdapter {
@@ -19,7 +23,9 @@ class FakeAccount implements HttpClientAdapter {
   ResponseBody reply(int status, [Object? body]) => ResponseBody.fromString(
     body == null ? '' : jsonEncode(body),
     status,
-    headers: {Headers.contentTypeHeader: [Headers.jsonContentType]},
+    headers: {
+      Headers.contentTypeHeader: [Headers.jsonContentType],
+    },
   );
 
   Map<String, Object> session(String id, {required bool current}) => {
@@ -38,9 +44,12 @@ class FakeAccount implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
-    final query = options.queryParameters.isEmpty ? '' : '?scope=${options.queryParameters['scope']}';
+    final query = options.queryParameters.isEmpty
+        ? ''
+        : '?scope=${options.queryParameters['scope']}';
     calls.add('${options.method} ${options.path}$query');
     return switch ((options.method, options.path)) {
+      ('GET', '/me') => reply(200, me()),
       ('GET', '/me/account') => reply(200, {
         'phone_masked': '+84 91* *** 678',
         'birth_date_masked': '**/**/1996',
@@ -54,7 +63,8 @@ class FakeAccount implements HttpClientAdapter {
         'challenge_ids': {'new': 'c-new', 'old': 'c-old'},
         'resend_after_seconds': 60,
       }),
-      ('POST', '/me/phone-change/verify') when (jsonDecode(options.data as String) as Map)['codes']['old'] == '000000' =>
+      ('POST', '/me/phone-change/verify')
+          when (jsonDecode(options.data as String) as Map)['codes']['old'] == '000000' =>
         reply(422, {
           'error': {'code': 'AUTH_PHONE_INVALID', 'message': '', 'request_id': 'q', 'details': {}},
         }),
@@ -75,6 +85,7 @@ Future<FakeAccount> openAccount(WidgetTester tester) async {
       mustUpdateProvider.overrideWith((ref) async => false),
       startupProvider.overrideWith((ref) async {}),
       apiProvider.overrideWith((ref) async => HangmuApi(dio: dio, interceptors: const [])),
+      limitsProvider.overrideWith((ref) async => testLimits),
     ],
   );
   addTearDown(container.dispose);
@@ -83,7 +94,11 @@ Future<FakeAccount> openAccount(WidgetTester tester) async {
     UncontrolledProviderScope(container: container, child: const HangMuApp()),
   );
   await tester.pumpAndSettle();
-  await tester.tap(find.byKey(const Key('account')));
+  await tester.tap(find.text('Hồ sơ'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('settings')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Tài khoản'));
   await tester.pumpAndSettle();
   return fake;
 }
@@ -95,9 +110,7 @@ void main() {
     expect(find.text('**/**/1996'), findsOneWidget);
   });
 
-  testWidgets('AUTH-11 marks this phone and signs out the others after confirming', (
-    tester,
-  ) async {
+  testWidgets('AUTH-11 marks this phone and signs out the others after confirming', (tester) async {
     final fake = await openAccount(tester);
     await tester.tap(find.text('Phiên và thiết bị'));
     await tester.pumpAndSettle();
@@ -110,9 +123,7 @@ void main() {
     expect(fake.calls, contains('DELETE /me/sessions?scope=others'));
   });
 
-  testWidgets('signing out ends this session and goes back to the welcome screen', (
-    tester,
-  ) async {
+  testWidgets('signing out ends this session and goes back to the welcome screen', (tester) async {
     final fake = await openAccount(tester);
     await tester.tap(find.text('Đăng xuất'));
     await tester.pumpAndSettle();

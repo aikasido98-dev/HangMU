@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -10,31 +10,39 @@ import '../features/auth/presentation/otp_screen.dart';
 import '../features/auth/presentation/phone_screen.dart';
 import '../features/auth/presentation/step_placeholder.dart';
 import '../features/auth/presentation/welcome_screen.dart';
+import '../features/home/home_screen.dart';
 import '../features/onboarding/presentation/consents_screen.dart';
 import '../features/onboarding/presentation/identity_screen.dart';
 import '../features/onboarding/presentation/nickname_screen.dart';
-import '../features/home/home_screen.dart';
 import '../features/onboarding/presentation/owner_screen.dart';
+import '../features/profile/presentation/my_profile_screen.dart';
+import '../features/profile/presentation/settings_screen.dart';
+import '../features/shell/tabs.dart';
 
 part 'router.g.dart';
 
 /// Where a stage belongs; null when [location] is already right (the redirect guard of ADR-008).
+/// A member who finished onboarding may go anywhere but the sign-in and onboarding screens.
 String? redirectFor(Stage stage, String location) {
   if (stage == Stage.signedOut) {
     return location == '/welcome' || location.startsWith('/auth/') ? null : '/welcome';
   }
-  if (stage == Stage.home && location.startsWith('/account')) {
-    return null;
+  if (stage == Stage.home) {
+    final before = location == '/welcome' || location.startsWith(RegExp('/(auth|onboarding)/'));
+    return before ? '/home' : null;
   }
   final target = switch (stage) {
-    Stage.home => '/home',
     Stage.confirmOwner => '/onboarding/confirm_owner',
     _ => '/onboarding/${stage.name}',
   };
   return location == target ? null : target;
 }
 
-/// go_router (ADR-008); the five-tab StatefulShellRoute arrives with the home of slice 04.
+final _root = GlobalKey<NavigatorState>();
+
+/// go_router (ADR-008). The tab bar holds the tabs whose screens exist (DEC-064 item 14): Home and
+/// Profile; Community, Match and AI join with slices 04, 08 and 13. Each tab keeps its own stack
+/// (HM-NAV-002).
 @Riverpod(keepAlive: true)
 GoRouter router(Ref ref) {
   final changes = ValueNotifier(0);
@@ -42,6 +50,7 @@ GoRouter router(Ref ref) {
     ..listen(sessionProvider, (_, _) => changes.value++)
     ..onDispose(changes.dispose);
   return GoRouter(
+    navigatorKey: _root,
     initialLocation: '/welcome',
     refreshListenable: changes,
     redirect: (context, state) => redirectFor(ref.read(sessionProvider), state.matchedLocation),
@@ -53,31 +62,42 @@ GoRouter router(Ref ref) {
       GoRoute(path: '/auth/phone', builder: (context, state) => const PhoneScreen()),
       GoRoute(path: '/auth/otp', builder: (context, state) => const OtpScreen()),
       GoRoute(path: '/onboarding/dob', builder: (context, state) => const IdentityScreen()),
-      GoRoute(
-        path: '/onboarding/consents',
-        builder: (context, state) => const ConsentsScreen(),
-      ),
-      GoRoute(
-        path: '/onboarding/nickname',
-        builder: (context, state) => const NicknameScreen(),
-      ),
-      GoRoute(
-        path: '/onboarding/confirm_owner',
-        builder: (context, state) => const OwnerScreen(),
-      ),
+      GoRoute(path: '/onboarding/consents', builder: (context, state) => const ConsentsScreen()),
+      GoRoute(path: '/onboarding/nickname', builder: (context, state) => const NicknameScreen()),
+      GoRoute(path: '/onboarding/confirm_owner', builder: (context, state) => const OwnerScreen()),
       GoRoute(
         path: '/onboarding/:step',
         builder: (context, state) => StepPlaceholder(state.pathParameters['step']!),
       ),
-      GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
-      GoRoute(path: '/account', builder: (context, state) => const AccountScreen()),
-      GoRoute(
-        path: '/account/phone',
-        builder: (context, state) => const PhoneChangeScreen(),
-      ),
-      GoRoute(
-        path: '/account/sessions',
-        builder: (context, state) => const SessionsScreen(),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => Tabs(shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/home', builder: (context, state) => const HomeScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: '/profile', builder: (context, state) => const MyProfileScreen()),
+              GoRoute(
+                path: '/settings',
+                builder: (context, state) => const SettingsScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'account',
+                    builder: (context, state) => const AccountScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'phone',
+                        builder: (context, state) => const PhoneChangeScreen(),
+                      ),
+                    ],
+                  ),
+                  GoRoute(path: 'sessions', builder: (context, state) => const SessionsScreen()),
+                ],
+              ),
+            ],
+          ),
+        ],
       ),
     ],
   );

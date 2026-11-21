@@ -125,5 +125,24 @@
     "description": "TC-AUTH-011: thông điệp chung, không nói số đã có chủ"
   },
   "phoneChanged": "Đã đổi số điện thoại. Các thiết bị khác đã được đăng xuất.",
-  "lostOldNumber": "Không còn dùng số cũ? Hãy liên hệ hỗ trợ."
+  "lostOldNumber": "Không còn dùng số cũ? Hãy liên hệ hỗ trợ.",
+  "homeTab": "Trang chủ",
+  "profileTab": "Hồ sơ",
+  "myProfileTitle": "Hồ sơ của tôi",
+  "settingsTitle": "Cài đặt",
+  "retry": "Thử lại",
+  "fanSince": "Fan từ năm {year} (tự khai)",
+  "@fanSince": {
+    "description": "P-E: năm bắt đầu làm fan là tự khai, không xác minh",
+    "placeholders": {"year": {"type": "String"}}
+  },
+  "favoritePlayer": "Cầu thủ yêu thích",
+  "favoriteEra": "Thời kỳ yêu thích",
+  "favoriteTopics": "Chủ đề yêu thích",
+  "followersCount": "{count} người theo dõi",
+  "@followersCount": {"placeholders": {"count": {"type": "String"}}},
+  "followingCount": "{count} đang theo dõi",
+  "@followingCount": {"placeholders": {"count": {"type": "String"}}},
+  "appVersion": "Phiên bản {version}",
+  "@appVersion": {"placeholders": {"version": {"type": "String"}}}
 }

@@ -30,12 +30,12 @@ class AccountScreen extends ConsumerWidget {
           ListTile(
             title: Text(text.changePhone),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/account/phone'),
+            onTap: () => context.push('/settings/account/phone'),
           ),
           ListTile(
             title: Text(text.sessionsTitle),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/account/sessions'),
+            onTap: () => context.push('/settings/sessions'),
           ),
           ListTile(
             title: Text(text.signOut),

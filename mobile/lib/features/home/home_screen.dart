@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/app_title.dart';
 import '../../l10n/gen/app_localizations.dart';
 
-/// The main screen until the five tabs of slice 04: the header of HM-LEGAL-009 (app name with
-/// "Mạng xã hội" under it) and the way to the account.
+/// The Home tab until the feed of slice 04: the header of HM-LEGAL-009 (app name with "Mạng xã
+/// hội" under it). The account is reached from the Profile tab (PROF-05).
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -13,18 +12,7 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: 72,
-        title: const AppTitle(size: 22),
-        actions: [
-          IconButton(
-            key: const Key('account'),
-            tooltip: text.accountTitle,
-            icon: const Icon(Icons.account_circle),
-            onPressed: () => context.push('/account'),
-          ),
-        ],
-      ),
+      appBar: AppBar(toolbarHeight: 72, title: const AppTitle(size: 22)),
       body: Center(child: Text(text.comingNext)),
     );
   }
