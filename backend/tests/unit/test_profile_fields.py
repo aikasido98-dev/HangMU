@@ -28,3 +28,13 @@ def test_the_bio_keeps_line_breaks_with_at_most_one_empty_line() -> None:
 def test_an_empty_value_clears_the_field() -> None:
     for blank in ("", "   ", f"{NL}{TAB}", RLO + PDF):
         assert clean(blank, multiline=True) is None
+
+
+def test_nfc_comes_after_the_removals() -> None:
+    split = "Cafe" + RLO + chr(0x0301)  # the dropped RLO sat between the e and its accent
+    assert clean(split, multiline=False) == "Caf" + chr(0x00E9)
+
+
+def test_a_value_of_invisible_characters_only_clears_the_field() -> None:
+    for invisible in (chr(0x200B), chr(0x2060) + " " + chr(0xFEFF)):
+        assert clean(invisible, multiline=True) is None

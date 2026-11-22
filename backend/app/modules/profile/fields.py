@@ -1,7 +1,7 @@
 """Optional profile fields: bio, the three favourites and the fan-since year (spec 11 HM-PROF-001,
 HM-PROF-003, §11.10; DEC-064 item 6).
 
-Text is kept and shown as plain text: NFC, trimmed, without control or bidi characters. The bio
+Text is kept and shown as plain text: without control or bidi characters, then NFC, trimmed. The bio
 keeps its line breaks with at most one empty line in a row; a favourite is one line. An empty value
 clears the field. Lengths count code points and come from the registry; the fan-since year runs
 from ``prof.fan_since.min_year`` to the current year in Vietnam.
@@ -32,7 +32,7 @@ _EMPTY_LINES = re.compile(r"\n{3,}")
 def clean(raw: str, *, multiline: bool) -> str | None:
     """What is stored for ``raw``; ``None`` clears the field."""
     kept: list[str] = []
-    for c in unicodedata.normalize("NFC", raw.replace("\r\n", "\n")):
+    for c in raw.replace("\r\n", "\n"):
         if c in _BIDI:
             continue
         if c in _BREAKS:
@@ -41,10 +41,15 @@ def clean(raw: str, *, multiline: bool) -> str | None:
             kept.append(" ")
         else:
             kept.append(c)
-    text = "".join(kept)
+    # NFC after the removals, so a dropped character never splits a letter from its mark.
+    text = unicodedata.normalize("NFC", "".join(kept))
     if multiline:
         lines = (_SPACES.sub(" ", line).strip() for line in text.split("\n"))
         text = _EMPTY_LINES.sub("\n\n", "\n".join(lines))
     else:
         text = _SPACES.sub(" ", text)
-    return text.strip() or None
+    text = text.strip()
+    # Only spaces and invisible format characters (zero-width and the like): the field is empty.
+    if all(c.isspace() or unicodedata.category(c) == "Cf" for c in text):
+        return None
+    return text
