@@ -28,6 +28,7 @@ from app.main import create_app
 from .conftest import alembic
 
 URL = "/api/v1/probes"
+ATOMIC = "/api/v1/probes/atomic"
 INSTALLATION = str(uuid4())
 SETTINGS = Settings(app_env="ci")
 REGISTRY = Registry.load(SETTINGS.config_dir, "ci")
@@ -77,6 +78,26 @@ async def env(fresh_database: str) -> AsyncIterator[SimpleNamespace]:
             return {"name": body.name}
 
         return await store.execute(ident, 201, work)
+
+    @app.post(ATOMIC, status_code=201)
+    async def create_probe_atomic(
+        body: ProbeIn, ident: Annotated[IdempotencyKey, Depends(idempotency_key)]
+    ) -> Any:
+        async def work(session: AsyncSession) -> dict[str, Any]:
+            await session.execute(
+                text("INSERT INTO probes VALUES (:i, :n)"), {"i": uuid7(), "n": body.name}
+            )
+            if body.name == "slow":
+                started.set()
+                await gate.wait()
+            if body.name in ("invalid", "denied"):
+                code = (
+                    CoreError.VALIDATION_FAILED if body.name == "invalid" else CoreError.FORBIDDEN
+                )
+                raise AppError(code, body.name)
+            return {"name": body.name, "version": 1}
+
+        return await store.execute_atomic(ident, 201, work, with_etag=True)
 
     transport = httpx2.ASGITransport(app=app)
     async with httpx2.AsyncClient(transport=transport, base_url="http://test") as client:
@@ -181,3 +202,65 @@ async def test_expired_key_starts_a_new_request(env: SimpleNamespace) -> None:
     env.clock.advance(TTL + timedelta(seconds=1))
     fresh = await env.client.post(URL, json={"name": "b"}, headers=headers(key))
     assert fresh.status_code == 201 and "Idempotent-Replayed" not in fresh.headers
+
+
+async def lock_wait(db: Database) -> None:
+    """Return once some backend waits on a lock: the duplicate on the key's unique index."""
+    query = text(
+        "SELECT count(*) FROM pg_stat_activity"
+        " WHERE wait_event_type = 'Lock' AND datname = current_database()"
+    )
+    for _ in range(250):
+        async with db.transaction() as session:
+            if (await session.execute(query)).scalar_one():
+                return
+        await asyncio.sleep(0.02)
+    raise AssertionError("the duplicate never waited on the key")
+
+
+@pytest.mark.anyio
+async def test_ac_comm_01_atomic_duplicate_waits_and_gets_the_same_answer(
+    env: SimpleNamespace,
+) -> None:
+    key = uuid4()
+
+    def send() -> Any:
+        return env.client.post(ATOMIC, json={"name": "slow"}, headers=headers(key))
+
+    first = asyncio.create_task(send())
+    await env.started.wait()
+    second = asyncio.create_task(send())
+    await lock_wait(env.db)
+    env.gate.set()
+    created, copy = await first, await second
+    assert (created.status_code, copy.status_code) == (201, 201)
+    assert copy.json() == created.json() and copy.headers["Idempotent-Replayed"] == "true"
+    assert created.headers["ETag"] == copy.headers["ETag"] == '"v1"'
+    assert "Idempotent-Replayed" not in created.headers
+    assert await count(env.db, "probes") == 1
+
+
+@pytest.mark.anyio
+async def test_atomic_mode_stores_request_errors_but_not_their_changes(
+    env: SimpleNamespace,
+) -> None:
+    key = uuid4()
+    first = await env.client.post(ATOMIC, json={"name": "invalid"}, headers=headers(key))
+    again = await env.client.post(ATOMIC, json={"name": "invalid"}, headers=headers(key))
+    assert (first.status_code, again.status_code) == (422, 422)
+    assert again.headers["Idempotent-Replayed"] == "true" and "ETag" not in again.headers
+    assert again.json()["error"] == first.json()["error"]
+    assert (await count(env.db, "probes"), await count(env.db, "idempotency_keys")) == (0, 1)
+
+
+@pytest.mark.anyio
+async def test_atomic_mode_keeps_nothing_after_an_authorisation_error(
+    env: SimpleNamespace,
+) -> None:
+    key = uuid4()
+    for _ in range(2):
+        response = await env.client.post(ATOMIC, json={"name": "denied"}, headers=headers(key))
+        assert response.status_code == 403 and "Idempotent-Replayed" not in response.headers
+    assert (await count(env.db, "probes"), await count(env.db, "idempotency_keys")) == (0, 0)
+    reused = await env.client.post(ATOMIC, json={"name": "ok"}, headers=headers(key))
+    assert reused.status_code == 201 and reused.headers["ETag"] == '"v1"'
