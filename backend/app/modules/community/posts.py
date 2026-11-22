@@ -1,5 +1,5 @@
-"""Posts: create, read, edit (spec 12 R1, R5, R10–R14, R16, R18, R40, R41; HM-COMM-001, 103, 108,
-115; DEC-065 items 2–8 and 12).
+"""Posts: create, read, edit, delete (spec 12 R1, R5, R6, R10–R14, R16, R18, R40, R41; HM-COMM-001,
+103, 108, 115, 120; DEC-065 items 2–8 and 12).
 
 Creating goes through the gates, the daily limit and the pre-moderation hook: ``allow`` and ``mask``
 publish, ``hold`` keeps the post ``pending_moderation``, ``reject`` stores nothing and answers 422
@@ -7,8 +7,9 @@ publish, ``hold`` keeps the post ``pending_moderation``, ``reject`` stores nothi
 author's, within ``comm.edit.window_minutes`` of creation, under If-Match; the old text goes to
 ``content_revisions`` and the hook runs again. An edit never publishes: a held edit sends a
 published post back to ``pending_moderation`` (R12), a reject keeps the old text, and the audience
-label only rises (R41). Someone else's post answers 404 to an edit (AC-COMM-12). Every change of
-text or state raises ``version``, which is the ETag.
+label only rises (R41). Deleting is the author's at any state and is repeatable; a deleted post
+answers 404 to everyone. Someone else's post answers 404 to an edit or delete (AC-COMM-12). Every
+change of text or state raises ``version``, which is the ETag.
 
 A ``mask`` verdict keeps the original in ``body`` and shows ``body_masked`` (18 §18.3.4 row 7).
 Others get no ``version`` nor ``created_at``, and post ids are random: a post that waited for a
@@ -76,6 +77,10 @@ _EDIT = text(
     " status = :status, version = version + 1, edited_at = :now,"
     " status_changed_at = CASE WHEN status <> :status THEN :now ELSE status_changed_at END"
     " WHERE id = :id"
+)
+_DELETE = text(
+    "UPDATE posts SET status = 'deleted', deleted_at = :now, status_changed_at = :now,"
+    " version = version + 1 WHERE id = :id"
 )
 EDITABLE = frozenset({"pending_moderation", "published"})
 
@@ -244,6 +249,17 @@ class Posts:
             if status != row.status:
                 await self._changed(session, post_id, row.status, status, version)
             return await self.read_in(session, author, post_id)
+
+    async def delete(self, author: UUID, post_id: UUID) -> None:
+        async with self._db.transaction() as session:
+            await self._gates.writer(session, author, Write.DELETE)
+            row = (await session.execute(_MINE, {"id": post_id, "author": author})).first()
+            if row is None:
+                raise AppError(CoreError.NOT_FOUND, "post not found")
+            if row.status == "deleted":
+                return  # repeating a delete changes nothing
+            await session.execute(_DELETE, {"id": post_id, "now": self._clock.now()})
+            await self._changed(session, post_id, row.status, "deleted", row.version + 1)
 
     async def _changed(
         self, session: AsyncSession, post_id: UUID, before: str | None, after: str, version: int

@@ -120,6 +120,59 @@ _responseData = rawData == null ? null : deserialize<Post, Post>(rawData, 'Post'
     );
   }
 
+  /// Xóa bài (COMM-03)
+  /// Tác giả xóa ở mọi trạng thái; gọi lại vẫn 204. Bài xóa rồi trả 404 với mọi người, kể cả tác giả; bình luận của bài không còn hiện (R6, HM-COMM-120). Người khác nhận 404.
+  ///
+  /// Parameters:
+  /// * [postId] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future]
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<void>> deletePost({ 
+    required String postId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/posts/{post_id}'.replaceAll('{' r'post_id' '}', postId.toString());
+    final _options = Options(
+      method: r'DELETE',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'userBearer',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    return _response;
+  }
+
   /// Sửa chữ của bài (COMM-02)
   /// Chỉ tác giả, trong &#x60;comm.edit.window_minutes&#x60; phút từ lúc tạo, ở &#x60;pending_moderation&#x60; hoặc &#x60;published&#x60;. Thứ tự lỗi: 404 (không phải tác giả hoặc đã xóa), 428, 412, 409 &#x60;COMM_EDIT_WINDOW_CLOSED&#x60;, 409 &#x60;STATE_TRANSITION_INVALID&#x60; (DEC-065 mục 3). Bản cũ vào lịch sử sửa; hook chạy lại: bị giữ thì bài về &#x60;pending_moderation&#x60;, bị chặn thì giữ bản cũ và trả 422; nhãn &#x60;adults_only&#x60; không bao giờ bị hạ (R12, R40, R41).
   ///

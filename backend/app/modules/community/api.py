@@ -86,3 +86,9 @@ async def edit_post(
     draft = Draft(body.body, (), tuple(body.mention_user_ids))
     post = await posts_of(request).edit(caller.user_id, post_id, if_match_header(request), draft)
     return tagged(post, response)
+
+
+@router.delete("/posts/{post_id}", status_code=204, openapi_extra=limit_class_of(LimitClass.WRITE))
+async def delete_post(post_id: UUID, request: Request, caller: Member) -> Response:
+    await posts_of(request).delete(caller.user_id, post_id)
+    return Response(status_code=204)

@@ -1,5 +1,5 @@
-"""PATCH /posts/{id} (spec 12 R5, R7, R12, R40, R41; HM-COMM-103; AC-COMM-11, 12, 15, 33, 36;
-DEC-065 items 3, 7, 8, 12)."""
+"""PATCH and DELETE /posts/{id} (spec 12 R5, R6, R7, R12, R40, R41; HM-COMM-103, 120; AC-COMM-11,
+12, 15, 29, 33, 36, 39; DEC-065 items 3, 7, 8, 12)."""
 
 import asyncio
 import sys
@@ -85,6 +85,8 @@ async def test_ac_comm_12_someone_else_gets_404_and_nothing_changes(w: SimpleNam
     post = (await send_post(w, author)).json()["id"]
     assert error(await patch(w, other, post, "Sửa trộm")) == (404, "NOT_FOUND")
     assert error(await patch(w, other, post, "Sửa trộm", None)) == (404, "NOT_FOUND")  # not 428
+    removed = await w.client.delete(f"/posts/{post}", headers=await w.bearer(other))
+    assert error(removed) == (404, "NOT_FOUND")
     assert tuple(await stored(w, post)) == (TEXT, "published", 1, "all")
 
 
@@ -182,3 +184,33 @@ async def test_r7_an_edit_reports_only_the_members_mentioned_for_the_first_time(
     assert edited.status_code == 200
     ((payload, _),) = await events(w, "post.updated")
     assert payload["added_mention_ids"] == [str(newcomer)]
+
+
+@pytest.mark.anyio
+async def test_ac_comm_29_a_deleted_post_is_gone_for_everyone(w: SimpleNamespace) -> None:
+    author, reader = await writer(w), await writer(w)
+    post = (await send_post(w, author)).json()["id"]
+    for _ in range(2):
+        gone = await w.client.delete(f"/posts/{post}", headers=await w.bearer(author))
+        assert gone.status_code == 204
+    for viewer in (author, reader):
+        seen = await w.client.get(f"/posts/{post}", headers=await w.bearer(viewer))
+        assert error(seen) == (404, "NOT_FOUND")
+    assert error(await patch(w, author, post, "x", 2)) == (404, "NOT_FOUND")
+    assert tuple(await stored(w, post)) == (TEXT, "deleted", 2, "all")
+    ((change, key),) = await events(w, "content.status_changed")
+    assert (change["from"], change["to"], key) == (
+        "published",
+        "deleted",
+        f"content.status_changed:post:{post}:deleted:2",
+    )
+
+
+@pytest.mark.anyio
+async def test_ac_comm_39_a_locked_account_still_deletes_its_posts(w: SimpleNamespace) -> None:
+    author = await writer(w)
+    post = (await send_post(w, author)).json()["id"]
+    await w.sql("UPDATE users SET age_review_lock = true WHERE id = :i", i=author)
+    assert error(await patch(w, author, post, "Sửa")) == (403, "MINR_AGE_RESTRICTED")
+    gone = await w.client.delete(f"/posts/{post}", headers=await w.bearer(author))
+    assert gone.status_code == 204
