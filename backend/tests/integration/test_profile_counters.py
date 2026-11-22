@@ -52,6 +52,8 @@ async def test_counters_that_drifted_are_fixed_once_a_night_from_two(w: SimpleNa
     await w.sql("UPDATE profile_counters SET following_count = 9 WHERE user_id = :i", i=a)
     clock.advance(timedelta(hours=1))
     assert await job.run() == 0  # today's run is done; the drift waits for tomorrow
+    clock.set(datetime(2026, 11, 21, 1, 10, tzinfo=UTC))  # 08:10, still 21/11 in Vietnam
+    assert await job.run() == 0  # a new UTC date is not a new day
     clock.advance(timedelta(days=1))
     assert await job.run() == 1
     assert await counters(w) == healthy

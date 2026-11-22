@@ -25,7 +25,7 @@ from app.modules.profile.visibility import defaults, stored
 
 from .conftest import alembic
 
-T0 = datetime(2026, 11, 20, 9, 0, tzinfo=UTC)
+T0 = datetime(2026, 11, 20, 18, 0, tzinfo=UTC)  # 01:00 on 21/11 in Vietnam: the dates differ
 
 
 async def world(database_url: str, **app_options: Any) -> AsyncIterator[SimpleNamespace]:

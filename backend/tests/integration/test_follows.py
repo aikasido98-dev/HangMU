@@ -58,7 +58,7 @@ async def test_ac_prof_16_three_puts_make_one_follow_and_count_once(w: SimpleNam
     assert len(created) == 1
     payload, key = created[0]
     assert payload == {"followee_id": str(star), "actor_id": str(fan), "notify_followee": True}
-    assert key == f"follow.created:{star}:{fan}:20261120"  # the date in Vietnam
+    assert key == f"follow.created:{star}:{fan}:20261121"  # Vietnam's date, not UTC's 20/11
 
 
 @pytest.mark.anyio
@@ -143,3 +143,16 @@ async def test_concurrent_writers_neither_deadlock_nor_pass_the_limit(w: SimpleN
     refused = [r for r in results if isinstance(r, AppError)]
     assert len(refused) == 1 and refused[0].code == "PROF_FOLLOW_LIMIT"
     assert (await counts(w, c))[1] == 5000
+
+
+@pytest.mark.anyio
+async def test_an_unfollow_logs_counters_that_drifted(
+    w: SimpleNamespace, caplog: pytest.LogCaptureFixture
+) -> None:
+    fan, star = await w.member(), await w.member()
+    await put(w, fan, star)
+    await w.sql("UPDATE profile_counters SET followers_count = 0 WHERE user_id = :i", i=star)
+    with caplog.at_level("WARNING", logger="hangmu.profile"):
+        answer = await w.client.delete(f"/users/{star}/follow", headers=await w.bearer(fan))
+    assert answer.status_code == 204 and await counts(w, star) == (0, 0)
+    assert "drifted" in caplog.text

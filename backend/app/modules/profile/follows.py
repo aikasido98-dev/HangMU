@@ -38,7 +38,7 @@ _ENSURE = text(
     " WHERE id = ANY(CAST(:ids AS uuid[])) ON CONFLICT DO NOTHING"
 )
 _LOCK = text(
-    "SELECT user_id, following_count FROM profile_counters"
+    "SELECT user_id, following_count, followers_count FROM profile_counters"
     " WHERE user_id = ANY(CAST(:ids AS uuid[])) ORDER BY user_id FOR UPDATE"
 )
 _PAIR = text(
@@ -61,7 +61,7 @@ _TAKE = text(
     "UPDATE profile_counters SET"
     " following_count = GREATEST(following_count - CASE WHEN user_id = :a THEN 1 ELSE 0 END, 0),"
     " followers_count = GREATEST(followers_count - CASE WHEN user_id = :b THEN 1 ELSE 0 END, 0)"
-    " WHERE user_id IN (:a, :b) RETURNING user_id, following_count, followers_count"
+    " WHERE user_id IN (:a, :b)"
 )
 
 
@@ -85,7 +85,7 @@ class Follows:
             if (await session.execute(_FOLLOWING, pair)).first() is not None:
                 return  # already following: nothing changes (HM-PROF-201)
             maximum = int(self._config.value("prof.follow.max_following"))
-            if limits[follower] >= maximum:
+            if limits[follower][0] >= maximum:
                 raise AppError(FOLLOW_LIMIT, "following limit reached", details={"max": maximum})
             now = self._clock.now()
             await session.execute(_INSERT, pair | {"now": now})
@@ -112,14 +112,16 @@ class Follows:
         if follower == followee:
             return
         async with self._db.transaction() as session:
-            await self._lock(session, follower, followee)
+            counts = await self._lock(session, follower, followee)
             pair = {"a": follower, "b": followee}
             gone = (await session.execute(_DELETE, pair)).scalar_one_or_none()
             if gone is None:
                 return
-            counted = (await session.execute(_TAKE, pair)).all()
-            if len(counted) != 2:
-                _log.warning("profile counters missing for an unfollow")
+            # The locked counts are exact: a zero here means they had drifted (the nightly check
+            # fixes them); GREATEST keeps the CHECK >= 0 from failing the unfollow.
+            if counts.get(follower, (0, 0))[0] == 0 or counts.get(followee, (0, 0))[1] == 0:
+                _log.warning("profile counters had drifted below the follows they count")
+            await session.execute(_TAKE, pair)
             micros = int(gone.timestamp() * 1_000_000)
             await self._outbox.add(
                 session,
@@ -132,12 +134,13 @@ class Follows:
                 ),
             )
 
-    async def _lock(self, session: AsyncSession, a: UUID, b: UUID) -> dict[UUID, int]:
-        """Both counters rows, created if missing and locked in ``user_id`` order."""
+    async def _lock(self, session: AsyncSession, a: UUID, b: UUID) -> dict[UUID, tuple[int, int]]:
+        """Both counters rows, created if missing and locked in ``user_id`` order: following and
+        followers of each."""
         ids = sorted((a, b))
         await session.execute(_ENSURE, {"ids": ids})
         rows = (await session.execute(_LOCK, {"ids": ids})).all()
-        return {row.user_id: row.following_count for row in rows}
+        return {row.user_id: (row.following_count, row.followers_count) for row in rows}
 
     async def _allowed(
         self, session: AsyncSession, follower: UUID, followee: UUID

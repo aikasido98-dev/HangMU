@@ -115,6 +115,9 @@ async def test_rows_hidden_from_the_viewer_never_appear_nor_reach_the_cursor(
     assert str(visible_new) in payload["k"]  # only the last row returned
     rest = (await listing(w, viewer, teen, cursor=first["next_cursor"])).json()
     assert [row["id"] for row in rest["data"]] == [str(visible_old)]
+    full = (await listing(w, viewer, teen, limit=2)).json()  # hidden rows never shorten a page
+    assert [row["id"] for row in full["data"]] == [str(visible_new), str(visible_old)]
+    assert (full["has_more"], full["next_cursor"]) == (False, None)
     young = (await listing(w, child, teen)).json()  # a member under 18 sees the child
     assert str(child) in [row["id"] for row in young["data"]]
 
