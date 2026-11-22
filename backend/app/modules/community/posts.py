@@ -1,0 +1,198 @@
+"""Posts: create and read (spec 12 R1, R10, R11, R16, R18, R40; HM-COMM-001, 108, 115; DEC-065
+items 2–5 and 12).
+
+Creating goes through the gates, the daily limit and the pre-moderation hook: ``allow`` and ``mask``
+publish, ``hold`` keeps the post ``pending_moderation``, ``reject`` stores nothing and answers 422
+``COMM_CONTENT_BLOCKED``. An author aged 13–15 always waits for a moderator (R40).
+
+A ``mask`` verdict keeps the original in ``body`` and shows ``body_masked`` (18 §18.3.4 row 7).
+Others get no ``version`` nor ``created_at``, and post ids are random: a post that waited for a
+moderator, as every post of a member aged 13–15 does, must not show it (DEC-065 item 16).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from http import HTTPStatus
+from typing import Any
+from uuid import UUID, uuid4
+
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.clock import Clock
+from app.core.config import ConfigService
+from app.core.db import Database
+from app.core.errors import AppError, CoreError, register_error
+from app.core.outbox import NewEvent, OutboxWriter
+from app.modules.moderation.premod import Decision, PremodPolicy, Submission, Verdict
+
+from .gates import Gates, Write, Writer
+from .limits import Limits
+from .mentions import Mentions, Place
+from .text import has_link, normalize
+from .visibility import VIEWER_ADULT, post_open
+
+CONTENT_BLOCKED = register_error("COMM_CONTENT_BLOCKED", HTTPStatus.UNPROCESSABLE_ENTITY)
+
+# Columns of a post card, with ``p`` the post, ``pr`` its author's profile (12 §12.6 post_card).
+CARD = (
+    "p.id, p.author_id, pr.nickname, pr.avatar_preset, COALESCE(p.body_masked, p.body) AS body,"
+    " p.status, p.audience_restriction,"
+    " p.comments_locked, p.comment_count, p.reaction_count, p.version, p.created_at,"
+    " p.published_at, p.edited_at,"
+    " EXISTS (SELECT 1 FROM post_reactions r WHERE r.post_id = p.id AND r.user_id = :viewer)"
+    "   AS liked"
+)
+_ONE = text(
+    f"SELECT {CARD} FROM posts p JOIN users a ON a.id = p.author_id"  # noqa: S608
+    f" JOIN user_profiles pr ON pr.user_id = p.author_id WHERE p.id = :id AND {post_open()}"
+)
+_INSERT = text(
+    "INSERT INTO posts (id, author_id, body, body_masked, status, has_link, audience_restriction,"
+    " version, created_at, published_at, status_changed_at) VALUES (:id, :author, :body, :masked,"
+    " :status, :has_link, :audience, 1, :now, :published_at, :now)"
+)
+
+
+@dataclass(frozen=True, slots=True)
+class Draft:
+    body: str
+    media_ids: Sequence[UUID] = ()
+    mention_ids: Sequence[UUID] = field(default_factory=tuple)
+
+
+def card_json(row: Any, viewer: UUID) -> dict[str, Any]:
+    """A post as 12 §12.6 returns it (``post`` and ``post_card``); ``version`` and ``created_at``
+    only to its author (DEC-065 item 16)."""
+    card = {
+        "id": row.id,
+        "author": {
+            "id": row.author_id,
+            "nickname": row.nickname,
+            "avatar_preset": row.avatar_preset,
+        },
+        "body": row.body,
+        "status": row.status,
+        "audience_restriction": row.audience_restriction,
+        "comments_locked": row.comments_locked,
+        "comment_count": row.comment_count,
+        "reaction_count": row.reaction_count,
+        "liked": row.liked,
+        "published_at": row.published_at,
+        "edited_at": row.edited_at,
+    }
+    if row.author_id == viewer:
+        card |= {"version": row.version, "created_at": row.created_at}
+    return card
+
+
+def held(verdict: Verdict, writer: Writer, current: str = "published") -> str:
+    """The state after the hook: an edit keeps ``current`` unless held (R10, R12, R40)."""
+    if verdict.decision is Decision.HOLD or writer.age_band == "13_15":
+        return "pending_moderation"
+    return current
+
+
+def blocked(verdict: Verdict) -> AppError:
+    return AppError(
+        CONTENT_BLOCKED, "the text is not allowed", details={"reason_code": verdict.reason_code}
+    )
+
+
+class Posts:
+    def __init__(
+        self,
+        db: Database,
+        config: ConfigService,
+        clock: Clock,
+        gates: Gates,
+        premod: PremodPolicy,
+    ) -> None:
+        self._db, self._config, self._clock = db, config, clock
+        self._gates, self._premod = gates, premod
+        self._limits, self._mentions = Limits(config, clock), Mentions(config, clock)
+        self._outbox = OutboxWriter(clock)
+
+    def _body(self, raw: str) -> str:
+        body = normalize(raw)
+        problem = (
+            "REQUIRED"
+            if not body
+            else "TOO_LONG"
+            if len(body) > int(self._config.value("comm.post.max_chars"))
+            else None
+        )
+        if problem:
+            raise AppError(
+                CoreError.VALIDATION_FAILED,
+                "post text refused",
+                details={"fields": [{"field": "body", "code": problem}]},
+            )
+        return body
+
+    async def read(self, viewer: UUID, post_id: UUID) -> dict[str, Any]:
+        async with self._db.transaction() as session:
+            return await self.read_in(session, viewer, post_id)
+
+    async def read_in(self, session: AsyncSession, viewer: UUID, post_id: UUID) -> dict[str, Any]:
+        adult = (await session.execute(text(VIEWER_ADULT), {"viewer": viewer})).scalar_one()
+        params = {"id": post_id, "viewer": viewer, "viewer_adult": adult}
+        row = (await session.execute(_ONE, params)).first()
+        if row is None:
+            raise AppError(CoreError.NOT_FOUND, "post not found")
+        return card_json(row, viewer)
+
+    async def create(self, session: AsyncSession, author: UUID, draft: Draft) -> dict[str, Any]:
+        """Runs in the transaction that holds the Idempotency-Key (DEC-065 item 13)."""
+        writer = await self._gates.writer(session, author, Write.TEXT, images=bool(draft.media_ids))
+        body = self._body(draft.body)
+        self._mentions.check_count(writer, draft.mention_ids)
+        await self._limits.post(session, writer)
+        link = has_link(body)
+        verdict = await self._premod.evaluate(session, Submission("post", author, body, link))
+        if verdict.decision is Decision.REJECT:
+            raise blocked(verdict)
+        status, now, post_id = held(verdict, writer), self._clock.now(), uuid4()
+        await session.execute(
+            _INSERT,
+            {
+                "id": post_id,
+                "author": author,
+                "body": body,
+                "masked": verdict.masked,
+                "status": status,
+                "has_link": link,
+                "audience": verdict.audience_restriction,
+                "now": now,
+                "published_at": now if status == "published" else None,
+            },
+        )
+        place = Place(author, verdict.audience_restriction == "adults_only")
+        await self._mentions.record(session, writer, place, ("post", post_id), draft.mention_ids)
+        await self._changed(session, post_id, None, status, 1)
+        return await self.read_in(session, author, post_id)
+
+    async def _changed(
+        self, session: AsyncSession, post_id: UUID, before: str | None, after: str, version: int
+    ) -> None:
+        """``post.published`` and ``content.status_changed`` of 12.8 (DEC-065 item 12)."""
+        if after == "published" and before != "published":
+            payload = {"post_id": post_id, "version": version}
+            key = f"post.published:{post_id}:{version}"
+            await self._outbox.add(
+                session, NewEvent("post.published", "post", post_id, payload, key)
+            )
+        if before is not None or after != "published":  # a held new post changes state too
+            payload = {
+                "content_type": "post",
+                "content_id": post_id,
+                "from": before,
+                "to": after,
+                "version": version,
+            }
+            key = f"content.status_changed:post:{post_id}:{after}:{version}"
+            await self._outbox.add(
+                session, NewEvent("content.status_changed", "post", post_id, payload, key)
+            )

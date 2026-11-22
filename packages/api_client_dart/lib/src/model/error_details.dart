@@ -30,6 +30,8 @@ class ErrorDetails {
      this.limitClass,
 
      this.retryAfterSeconds,
+
+     this.reasonCode,
   });
 
   @JsonKey(
@@ -81,6 +83,19 @@ class ErrorDetails {
 
 
 
+      /// Lý do hook kiểm duyệt chặn nội dung (COMM_CONTENT_BLOCKED)
+  @JsonKey(
+    
+    name: r'reason_code',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? reasonCode;
+
+
+
 
     bool operator ==(Object other) {
       return identical(this, other) ||
@@ -92,12 +107,14 @@ class ErrorDetails {
             currentVersion,
             limitClass,
             retryAfterSeconds,
+            reasonCode,
         ],
         [
             other.fields,
             other.currentVersion,
             other.limitClass,
             other.retryAfterSeconds,
+            other.reasonCode,
         ]
       );
     }
@@ -109,6 +126,7 @@ class ErrorDetails {
         currentVersion,
         limitClass,
         retryAfterSeconds,
+        reasonCode,
     ],);
 
   factory ErrorDetails.fromJson(Map<String, dynamic> json) => _$ErrorDetailsFromJson(json);

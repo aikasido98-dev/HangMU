@@ -1169,6 +1169,9 @@ components:
             retry_after_seconds:
               type: integer
               minimum: 1
+            reason_code:
+              type: [string, 'null']
+              description: Lý do hook kiểm duyệt chặn nội dung (COMM_CONTENT_BLOCKED)
         request_id:
           type: [string, 'null']
           format: uuid
@@ -1231,6 +1234,7 @@ components:
         - NICKNAME_CHANGE_TOO_SOON
         - PROF_FOLLOW_LIMIT
         - MEDIA_DISABLED
+        - COMM_CONTENT_BLOCKED
     Me:
       type: object
       additionalProperties: false
