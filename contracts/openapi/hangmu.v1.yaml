@@ -22,6 +22,8 @@ tags:
     description: Tài khoản, OTP, phiên (spec 10_AUTH)
   - name: platform
     description: Cấu hình và hạ tầng dùng chung (spec 03)
+  - name: community
+    description: Bài viết, bình luận, Like, bảng tin (spec 12_COMM)
 paths:
   /auth/otp/start:
     post:
@@ -785,6 +787,90 @@ paths:
           $ref: '#/components/responses/RateLimited'
         default:
           $ref: '#/components/responses/Error'
+  /posts:
+    post:
+      operationId: createPost
+      tags: [community]
+      summary: Đăng bài chữ (COMM-02)
+      description: >-
+        Gửi lại cùng Idempotency-Key và cùng nội dung, tuần tự hay song song, đều nhận đúng bài
+        đầu tiên kèm `Idempotent-Replayed: true` (AC-COMM-01, DEC-065 mục 13). Bài qua hook kiểm
+        duyệt trước: bị giữ thì `status = pending_moderation`; tác giả 13–15 tuổi luôn chờ duyệt
+        (R40); bị chặn thì 422 `COMM_CONTENT_BLOCKED` kèm `details.reason_code`. Chữ chuẩn hóa
+        (NFC, bỏ ký tự điều khiển và bidi), dài tới `comm.post.max_chars`. Mention vượt
+        `comm.mention.max_per_item.*` là 422; mention không hợp lệ thành chữ thường, không báo lỗi
+        (R7). Vượt `comm.post.max_per_day.*` trong ngày giờ Việt Nam: 429 kèm `Retry-After` (R4).
+        Có `media_ids`: dưới 16 tuổi 403 `MINR_AGE_RESTRICTED`, còn lại 403 `FEATURE_DISABLED`
+        vì CsamGate đóng tới slice 06 (DEC-065 mục 3).
+      x-requirements:
+        [HM-COMM-001, HM-COMM-107, HM-COMM-115, HM-COMM-123, HM-COMM-124, HM-COMM-125,
+         HM-COMM-127]
+      x-nfr-class: c2
+      x-rate-limit-class: write
+      security: [{userBearer: []}]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                body: {type: string, maxLength: 40000}
+                media_ids:
+                  type: array
+                  maxItems: 50
+                  items: {type: string, format: uuid}
+                mention_user_ids:
+                  type: array
+                  maxItems: 50
+                  items: {type: string, format: uuid}
+      responses:
+        '201':
+          description: Bài đã tạo, hoặc bản đã lưu của lần gửi trước
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Post'}
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
+  /posts/{post_id}:
+    get:
+      operationId: readPost
+      tags: [community]
+      summary: Chi tiết bài (COMM-03, link chia sẻ)
+      description: >-
+        404 khi bài không hiện với người xem (R16, R42): chưa đăng, đã xóa, quan hệ chặn, tác giả
+        bị ẩn, bài `adults_only` với người chưa phải người lớn. Tác giả thấy bài của mình ở mọi
+        trạng thái trừ `deleted` (DEC-065 mục 5) và là người duy nhất nhận ETag.
+      x-requirements: [HM-COMM-108, HM-COMM-112, HM-COMM-125]
+      x-nfr-class: c1
+      x-rate-limit-class: read
+      security: [{userBearer: []}]
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+      responses:
+        '200':
+          description: Bài
+          headers:
+            ETag:
+              description: Chỉ khi người xem là tác giả
+              schema: {type: string}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Post'}
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
   /app/version-policy:
     get:
       operationId: getAppVersionPolicy
@@ -941,6 +1027,11 @@ components:
       schema: {type: string}
     UserId:
       name: user_id
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    PostId:
+      name: post_id
       in: path
       required: true
       schema: {type: string, format: uuid}
@@ -1363,6 +1454,58 @@ components:
             DEC-064 mục 10), ví dụ `prof.bio.max_chars` (số nguyên), `media.avatar.preset_ids`
             (danh sách chuỗi)
           additionalProperties: {}
+    Author:
+      type: object
+      additionalProperties: false
+      description: Người viết; không bao giờ có tuổi hay nhóm tuổi
+      required: [id, nickname, avatar_preset]
+      properties:
+        id: {type: string, format: uuid}
+        nickname: {type: string}
+        avatar_preset: {type: string}
+    ContentStatus:
+      type: string
+      description: >-
+        Người khác chỉ thấy `published`; các trạng thái còn lại chỉ tác giả thấy, kèm nhãn
+        (HM-COMM-108)
+      enum: [pending_moderation, published, hidden, removed, rejected, deleted]
+    AudienceRestriction:
+      type: string
+      description: '`adults_only` không hiện với người dưới 18 tuổi trừ tác giả (R42)'
+      enum: [all, adults_only]
+    Post:
+      type: object
+      additionalProperties: false
+      description: >-
+        `version` và `created_at` chỉ có khi người xem là tác giả: bài từng chờ duyệt không được để
+        lộ dấu vết, vì mọi bài của người 13–15 tuổi đều chờ duyệt (DEC-065 mục 16). `body` là bản
+        người đọc thấy (bản che khi hook trả `mask`).
+      required:
+        [id, author, body, status, audience_restriction, comments_locked, comment_count,
+         reaction_count, liked, published_at, edited_at]
+      properties:
+        id: {type: string, format: uuid}
+        author: {$ref: '#/components/schemas/Author'}
+        body: {type: string}
+        status: {$ref: '#/components/schemas/ContentStatus'}
+        audience_restriction: {$ref: '#/components/schemas/AudienceRestriction'}
+        comments_locked: {type: boolean}
+        comment_count:
+          type: integer
+          minimum: 0
+          description: Số bình luận đã đăng, mọi cấp; như nhau với mọi người xem (R9)
+        reaction_count: {type: integer, minimum: 0}
+        liked: {type: boolean, description: Người xem đang Like bài}
+        version: {type: integer, minimum: 1, description: Chỉ tác giả; cũng là ETag}
+        created_at: {type: string, format: date-time, description: Chỉ tác giả}
+        published_at:
+          type: [string, 'null']
+          format: date-time
+          description: Thời gian hiển thị cho người khác; null khi chưa đăng
+        edited_at:
+          type: [string, 'null']
+          format: date-time
+          description: Có giá trị thì hiện nhãn "Đã chỉnh sửa"
     CursorPage:
       type: object
       required: [data, next_cursor, has_more]

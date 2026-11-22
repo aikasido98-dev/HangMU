@@ -146,3 +146,34 @@ async def test_r16_blocks_hidden_authors_and_deletion_hide_posts(w: SimpleNamesp
     ):
         await w.sql(f"UPDATE users SET {change} WHERE id = :i", i=author, t=T0 + timedelta(days=30))
         assert await shown(w, reader, post) is visible, change
+
+
+@pytest.mark.anyio
+async def test_the_text_is_required_and_bounded(w: SimpleNamespace) -> None:
+    author = await writer(w)
+    longest = int(w.app.state.config.value("comm.post.max_chars"))
+    for body, code in (
+        ("   ", "REQUIRED"),
+        (chr(0x202E) + chr(0x200F), "REQUIRED"),
+        ("a" * (longest + 1), "TOO_LONG"),
+    ):
+        refused = await refusal(
+            w, lambda s, body=body: w.app.state.posts.create(s, author, Draft(body))
+        )
+        assert refused.details == {"fields": [{"field": "body", "code": code}]}
+    assert (await create(w, author, "a" * longest))["status"] == "published"
+
+
+@pytest.mark.anyio
+async def test_ac_comm_26_mentions_are_capped_then_filtered_quietly(w: SimpleNamespace) -> None:
+    author, friend, blocker = await writer(w), await w.member(), await w.member()
+    await w.block(blocker, author)
+    cap = int(w.app.state.config.value("comm.mention.max_per_item.new_account"))
+    too_many = tuple([await w.member() for _ in range(cap + 1)])
+    refused = await refusal(
+        w, lambda s: w.app.state.posts.create(s, author, Draft(TEXT, mention_ids=too_many))
+    )
+    assert refused.details == {"fields": [{"field": "mention_user_ids", "code": "TOO_MANY"}]}
+    await create(w, author, mention_ids=(blocker, friend))
+    stored = await w.sql("SELECT mentioned_user_id FROM content_mentions")
+    assert list(stored.scalars()) == [friend]

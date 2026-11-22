@@ -54,6 +54,7 @@ from .modules.auth.refresh import RefreshService
 from .modules.auth.sessions import SessionService
 from .modules.auth.sms import SMS_TIMEOUT, sms_sender_for
 from .modules.auth.tokens import TokenSigner, signing_keys
+from .modules.community.api import router as community_router
 from .modules.community.gates import Gates
 from .modules.community.posts import Posts
 from .modules.moderation.premod import RulePolicy
@@ -219,6 +220,7 @@ def create_app(
     app.include_router(auth_router)
     app.include_router(privacy_router)
     app.include_router(profile_router)
+    app.include_router(community_router)
     app.add_middleware(RateLimitHeadersMiddleware)
     app.add_middleware(TelemetryMiddleware)
     app.add_middleware(RequestContextMiddleware)

@@ -8,6 +8,7 @@ import 'package:hangmu_api/src/auth/basic_auth.dart';
 import 'package:hangmu_api/src/auth/bearer_auth.dart';
 import 'package:hangmu_api/src/auth/oauth.dart';
 import 'package:hangmu_api/src/api/auth_api.dart';
+import 'package:hangmu_api/src/api/community_api.dart';
 import 'package:hangmu_api/src/api/platform_api.dart';
 import 'package:hangmu_api/src/api/privacy_api.dart';
 import 'package:hangmu_api/src/api/profile_api.dart';
@@ -107,6 +108,12 @@ class HangmuApi {
   /// by doing that all interceptors will not be executed
   AuthApi getAuthApi() {
     return AuthApi(dio);
+  }
+
+  /// Get CommunityApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  CommunityApi getCommunityApi() {
+    return CommunityApi(dio);
   }
 
   /// Get PlatformApi instance, base route and serializer can be overridden by a given but be careful,

@@ -1,8 +1,10 @@
 import 'package:hangmu_api/src/model/account.dart';
+import 'package:hangmu_api/src/model/author.dart';
 import 'package:hangmu_api/src/model/change_my_consent_request.dart';
 import 'package:hangmu_api/src/model/client_config.dart';
 import 'package:hangmu_api/src/model/confirm_owner200_response.dart';
 import 'package:hangmu_api/src/model/confirm_owner_request.dart';
+import 'package:hangmu_api/src/model/create_post_request.dart';
 import 'package:hangmu_api/src/model/current_legal_documents200_response.dart';
 import 'package:hangmu_api/src/model/current_legal_documents200_response_data_inner.dart';
 import 'package:hangmu_api/src/model/cursor_page.dart';
@@ -26,6 +28,7 @@ import 'package:hangmu_api/src/model/otp_start.dart';
 import 'package:hangmu_api/src/model/otp_verify.dart';
 import 'package:hangmu_api/src/model/otp_verify_device.dart';
 import 'package:hangmu_api/src/model/phone_change_pair.dart';
+import 'package:hangmu_api/src/model/post.dart';
 import 'package:hangmu_api/src/model/profile.dart';
 import 'package:hangmu_api/src/model/profile_counts.dart';
 import 'package:hangmu_api/src/model/refresh_request.dart';
@@ -62,6 +65,11 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return (value is double ? value : double.parse('$value')) as ReturnType;
         case 'Account':
           return Account.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AudienceRestriction':
+          
+          
+        case 'Author':
+          return Author.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ChangeMyConsentRequest':
           return ChangeMyConsentRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ClientConfig':
@@ -70,6 +78,11 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ConfirmOwner200Response.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ConfirmOwnerRequest':
           return ConfirmOwnerRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ContentStatus':
+          
+          
+        case 'CreatePostRequest':
+          return CreatePostRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CurrentLegalDocuments200Response':
           return CurrentLegalDocuments200Response.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CurrentLegalDocuments200ResponseDataInner':
@@ -122,6 +135,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return OtpVerifyDevice.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PhoneChangePair':
           return PhoneChangePair.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'Post':
+          return Post.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Profile':
           return Profile.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ProfileCounts':

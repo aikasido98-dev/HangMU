@@ -6,6 +6,7 @@ build.yaml
 lib/hangmu_api.dart
 lib/src/api.dart
 lib/src/api/auth_api.dart
+lib/src/api/community_api.dart
 lib/src/api/platform_api.dart
 lib/src/api/privacy_api.dart
 lib/src/api/profile_api.dart
@@ -16,10 +17,14 @@ lib/src/auth/bearer_auth.dart
 lib/src/auth/oauth.dart
 lib/src/deserialize.dart
 lib/src/model/account.dart
+lib/src/model/audience_restriction.dart
+lib/src/model/author.dart
 lib/src/model/change_my_consent_request.dart
 lib/src/model/client_config.dart
 lib/src/model/confirm_owner200_response.dart
 lib/src/model/confirm_owner_request.dart
+lib/src/model/content_status.dart
+lib/src/model/create_post_request.dart
 lib/src/model/current_legal_documents200_response.dart
 lib/src/model/current_legal_documents200_response_data_inner.dart
 lib/src/model/cursor_page.dart
@@ -45,6 +50,7 @@ lib/src/model/otp_start.dart
 lib/src/model/otp_verify.dart
 lib/src/model/otp_verify_device.dart
 lib/src/model/phone_change_pair.dart
+lib/src/model/post.dart
 lib/src/model/profile.dart
 lib/src/model/profile_counts.dart
 lib/src/model/refresh_request.dart

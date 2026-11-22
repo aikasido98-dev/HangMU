@@ -80,6 +80,8 @@ Class | Method | HTTP request | Description
 [*AuthApi*](doc/AuthApi.md) | [**startPhoneChange**](doc/AuthApi.md#startphonechange) | **POST** /me/phone-change | Đổi số điện thoại, bước 1 (AUTH-14)
 [*AuthApi*](doc/AuthApi.md) | [**verifyOtp**](doc/AuthApi.md#verifyotp) | **POST** /auth/otp/verify | Xác minh OTP, tạo hoặc tìm tài khoản, mở phiên
 [*AuthApi*](doc/AuthApi.md) | [**verifyPhoneChange**](doc/AuthApi.md#verifyphonechange) | **POST** /me/phone-change/verify | Đổi số điện thoại, bước 2 (AUTH-14)
+[*CommunityApi*](doc/CommunityApi.md) | [**createPost**](doc/CommunityApi.md#createpost) | **POST** /posts | Đăng bài chữ (COMM-02)
+[*CommunityApi*](doc/CommunityApi.md) | [**readPost**](doc/CommunityApi.md#readpost) | **GET** /posts/{post_id} | Chi tiết bài (COMM-03, link chia sẻ)
 [*PlatformApi*](doc/PlatformApi.md) | [**getAppVersionPolicy**](doc/PlatformApi.md#getappversionpolicy) | **GET** /app/version-policy | Phiên bản tối thiểu và mới nhất của app (NAV-03)
 [*PlatformApi*](doc/PlatformApi.md) | [**getConfig**](doc/PlatformApi.md#getconfig) | **GET** /config | Cấu hình đã đánh giá cho client
 [*PrivacyApi*](doc/PrivacyApi.md) | [**changeMyConsent**](doc/PrivacyApi.md#changemyconsent) | **PUT** /me/consents/{consent_type} | Cấp hoặc rút một đồng ý (AUTH-09, PRIV-03)
@@ -98,10 +100,14 @@ Class | Method | HTTP request | Description
 ## Documentation For Models
 
  - [Account](doc/Account.md)
+ - [AudienceRestriction](doc/AudienceRestriction.md)
+ - [Author](doc/Author.md)
  - [ChangeMyConsentRequest](doc/ChangeMyConsentRequest.md)
  - [ClientConfig](doc/ClientConfig.md)
  - [ConfirmOwner200Response](doc/ConfirmOwner200Response.md)
  - [ConfirmOwnerRequest](doc/ConfirmOwnerRequest.md)
+ - [ContentStatus](doc/ContentStatus.md)
+ - [CreatePostRequest](doc/CreatePostRequest.md)
  - [CurrentLegalDocuments200Response](doc/CurrentLegalDocuments200Response.md)
  - [CurrentLegalDocuments200ResponseDataInner](doc/CurrentLegalDocuments200ResponseDataInner.md)
  - [CursorPage](doc/CursorPage.md)
@@ -127,6 +133,7 @@ Class | Method | HTTP request | Description
  - [OtpVerify](doc/OtpVerify.md)
  - [OtpVerifyDevice](doc/OtpVerifyDevice.md)
  - [PhoneChangePair](doc/PhoneChangePair.md)
+ - [Post](doc/Post.md)
  - [Profile](doc/Profile.md)
  - [ProfileCounts](doc/ProfileCounts.md)
  - [RefreshRequest](doc/RefreshRequest.md)
