@@ -311,3 +311,20 @@ async def test_tc_prof_005_uploaded_avatars_wait_for_the_media_flag_and_age(
     await env.config.refresh()
     on = await refused(env.profiles.update(adult, 2, ProfileChange(avatar_media_id=photo)))
     assert (on.code, int(on.status)) == ("NOT_FOUND", 404)  # no media belongs to anyone yet
+
+
+@pytest.mark.anyio
+async def test_a_retired_preset_never_blocks_other_edits(env: SimpleNamespace) -> None:
+    user = await env.member("Quy.Do")
+    await env.profiles.update(user, 1, ProfileChange(avatar_preset="avatar-07"))
+    env.source.values["media.avatar.preset_ids"] = ["art-01", "art-02"]  # the designer's set
+    await env.config.refresh()
+    levels = {"bio": Level.PRIVATE}
+    me = await env.profiles.update(user, 2, ProfileChange(visibility=levels))
+    assert me.avatar_preset == "avatar-07" and me.visibility["bio"] == Level.PRIVATE
+    refused = await refused_call(env, user, 3, ProfileChange(avatar_preset="avatar-08"))
+    assert refused.details == {"fields": [{"field": "avatar_preset", "code": "INVALID"}]}
+
+
+async def refused_call(env: SimpleNamespace, user: Any, version: int, change: ProfileChange) -> Any:
+    return await refused(env.profiles.update(user, version, change))

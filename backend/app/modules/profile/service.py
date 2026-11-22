@@ -221,11 +221,13 @@ class ProfileService:
             nickname, normal, changed = profile.nickname, profile.nickname_normalized, None
         else:
             raise _field("nickname", "REQUIRED")
+        # Only a preset sent now must be on the current list: a stored one stays valid when admins
+        # change the list, so editing anything else never asks for a new avatar.
         presets = list(self._deps.config.value("media.avatar.preset_ids"))
+        if change.avatar_preset is not None and change.avatar_preset not in presets:
+            raise _field("avatar_preset", "INVALID")
         avatar = change.avatar_preset or (profile.avatar_preset if profile else None)
         avatar = avatar or presets[user_id.int % len(presets)]
-        if avatar not in presets:
-            raise _field("avatar_preset", "INVALID")
         values = {name: getattr(profile, name) for name in FIELDS} if profile else {}
         values |= self._fields(change.fields, now)
         before = (
