@@ -871,6 +871,50 @@ paths:
           $ref: '#/components/responses/RateLimited'
         default:
           $ref: '#/components/responses/Error'
+    patch:
+      operationId: editPost
+      tags: [community]
+      summary: Sửa chữ của bài (COMM-02)
+      description: >-
+        Chỉ tác giả, trong `comm.edit.window_minutes` phút từ lúc tạo, ở `pending_moderation` hoặc
+        `published`. Thứ tự lỗi: 404 (không phải tác giả hoặc đã xóa), 428, 412, 409
+        `COMM_EDIT_WINDOW_CLOSED`, 409 `STATE_TRANSITION_INVALID` (DEC-065 mục 3). Bản cũ vào
+        lịch sử sửa; hook chạy lại: bị giữ thì bài về `pending_moderation`, bị chặn thì giữ bản
+        cũ và trả 422; nhãn `adults_only` không bao giờ bị hạ (R12, R40, R41).
+      x-requirements: [HM-COMM-103, HM-COMM-107, HM-COMM-115, HM-COMM-124, HM-COMM-125]
+      x-nfr-class: c2
+      x-rate-limit-class: write
+      security: [{userBearer: []}]
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [body]
+              properties:
+                body: {type: string, maxLength: 40000}
+                mention_user_ids:
+                  type: array
+                  maxItems: 50
+                  items: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Bài sau khi sửa
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Post'}
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
   /app/version-policy:
     get:
       operationId: getAppVersionPolicy
@@ -1325,6 +1369,7 @@ components:
         - NICKNAME_CHANGE_TOO_SOON
         - PROF_FOLLOW_LIMIT
         - MEDIA_DISABLED
+        - COMM_EDIT_WINDOW_CLOSED
         - COMM_CONTENT_BLOCKED
     Me:
       type: object

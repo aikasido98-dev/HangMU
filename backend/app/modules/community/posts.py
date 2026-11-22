@@ -1,9 +1,14 @@
-"""Posts: create and read (spec 12 R1, R10, R11, R16, R18, R40; HM-COMM-001, 108, 115; DEC-065
-items 2–5 and 12).
+"""Posts: create, read, edit (spec 12 R1, R5, R10–R14, R16, R18, R40, R41; HM-COMM-001, 103, 108,
+115; DEC-065 items 2–8 and 12).
 
 Creating goes through the gates, the daily limit and the pre-moderation hook: ``allow`` and ``mask``
 publish, ``hold`` keeps the post ``pending_moderation``, ``reject`` stores nothing and answers 422
-``COMM_CONTENT_BLOCKED``. An author aged 13–15 always waits for a moderator (R40).
+``COMM_CONTENT_BLOCKED``. An author aged 13–15 always waits for a moderator (R40). Editing is the
+author's, within ``comm.edit.window_minutes`` of creation, under If-Match; the old text goes to
+``content_revisions`` and the hook runs again. An edit never publishes: a held edit sends a
+published post back to ``pending_moderation`` (R12), a reject keeps the old text, and the audience
+label only rises (R41). Someone else's post answers 404 to an edit (AC-COMM-12). Every change of
+text or state raises ``version``, which is the ETag.
 
 A ``mask`` verdict keeps the original in ``body`` and shows ``body_masked`` (18 §18.3.4 row 7).
 Others get no ``version`` nor ``created_at``, and post ids are random: a post that waited for a
@@ -14,6 +19,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from datetime import timedelta
 from http import HTTPStatus
 from typing import Any
 from uuid import UUID, uuid4
@@ -22,6 +28,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.clock import Clock
+from app.core.concurrency import check_version
 from app.core.config import ConfigService
 from app.core.db import Database
 from app.core.errors import AppError, CoreError, register_error
@@ -34,6 +41,7 @@ from .mentions import Mentions, Place
 from .text import has_link, normalize
 from .visibility import VIEWER_ADULT, post_open
 
+EDIT_WINDOW_CLOSED = register_error("COMM_EDIT_WINDOW_CLOSED", HTTPStatus.CONFLICT)
 CONTENT_BLOCKED = register_error("COMM_CONTENT_BLOCKED", HTTPStatus.UNPROCESSABLE_ENTITY)
 
 # Columns of a post card, with ``p`` the post, ``pr`` its author's profile (12 §12.6 post_card).
@@ -54,6 +62,22 @@ _INSERT = text(
     " version, created_at, published_at, status_changed_at) VALUES (:id, :author, :body, :masked,"
     " :status, :has_link, :audience, 1, :now, :published_at, :now)"
 )
+_MINE = text(
+    "SELECT id, status, version, created_at, edited_at, body, audience_restriction FROM posts"
+    " WHERE id = :id AND author_id = :author FOR UPDATE"
+)
+_REVISION = text(
+    "INSERT INTO content_revisions (content_type, content_id, version, body, edited_at)"
+    " VALUES ('post', :id, :version, :body, :written)"
+)
+_EDIT = text(
+    "UPDATE posts SET body = :body, body_masked = :masked, has_link = :has_link,"
+    " audience_restriction = :audience,"
+    " status = :status, version = version + 1, edited_at = :now,"
+    " status_changed_at = CASE WHEN status <> :status THEN :now ELSE status_changed_at END"
+    " WHERE id = :id"
+)
+EDITABLE = frozenset({"pending_moderation", "published"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -99,6 +123,11 @@ def blocked(verdict: Verdict) -> AppError:
     return AppError(
         CONTENT_BLOCKED, "the text is not allowed", details={"reason_code": verdict.reason_code}
     )
+
+
+def risen(before: str, verdict: Verdict) -> str:
+    """The audience label after an edit: it only rises (R41)."""
+    return "adults_only" if "adults_only" in (before, verdict.audience_restriction) else "all"
 
 
 class Posts:
@@ -173,6 +202,48 @@ class Posts:
         await self._mentions.record(session, writer, place, ("post", post_id), draft.mention_ids)
         await self._changed(session, post_id, None, status, 1)
         return await self.read_in(session, author, post_id)
+
+    async def edit(
+        self, author: UUID, post_id: UUID, expected: int | None, draft: Draft
+    ) -> dict[str, Any]:
+        async with self._db.transaction() as session:
+            # The writer's users row is locked before the post (DEC-065 item 7).
+            writer = await self._gates.writer(session, author, Write.TEXT)
+            row = (await session.execute(_MINE, {"id": post_id, "author": author})).first()
+            if row is None or row.status == "deleted":
+                raise AppError(CoreError.NOT_FOUND, "post not found")
+            check_version(expected, row.version)
+            now = self._clock.now()
+            window = timedelta(minutes=int(self._config.value("comm.edit.window_minutes")))
+            if now > row.created_at + window:
+                raise AppError(EDIT_WINDOW_CLOSED, "the edit window is over")
+            if row.status not in EDITABLE:
+                raise AppError(CoreError.STATE_TRANSITION_INVALID, "this post cannot be edited")
+            body = self._body(draft.body)
+            self._mentions.check_count(writer, draft.mention_ids)
+            link = has_link(body)
+            verdict = await self._premod.evaluate(session, Submission("post", author, body, link))
+            if verdict.decision is Decision.REJECT:
+                raise blocked(verdict)
+            status = held(verdict, writer, row.status)
+            written = row.edited_at or row.created_at  # when the old text was written
+            revision = {"id": post_id, "version": row.version, "body": row.body}
+            await session.execute(_REVISION, revision | {"written": written})
+            params = {"id": post_id, "body": body, "masked": verdict.masked, "now": now}
+            audience = risen(row.audience_restriction, verdict)
+            params |= {"has_link": link, "status": status, "audience": audience}
+            await session.execute(_EDIT, params)
+            place = Place(author, audience == "adults_only")
+            added = await self._mentions.record(
+                session, writer, place, ("post", post_id), draft.mention_ids
+            )
+            version = row.version + 1
+            payload = {"post_id": post_id, "version": version, "added_mention_ids": added}
+            key = f"post.updated:{post_id}:{version}"
+            await self._outbox.add(session, NewEvent("post.updated", "post", post_id, payload, key))
+            if status != row.status:
+                await self._changed(session, post_id, row.status, status, version)
+            return await self.read_in(session, author, post_id)
 
     async def _changed(
         self, session: AsyncSession, post_id: UUID, before: str | None, after: str, version: int

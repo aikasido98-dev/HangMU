@@ -28,6 +28,7 @@ lib/src/model/create_post_request.dart
 lib/src/model/current_legal_documents200_response.dart
 lib/src/model/current_legal_documents200_response_data_inner.dart
 lib/src/model/cursor_page.dart
+lib/src/model/edit_post_request.dart
 lib/src/model/error.dart
 lib/src/model/error_code.dart
 lib/src/model/error_details.dart

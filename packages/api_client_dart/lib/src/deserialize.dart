@@ -8,6 +8,7 @@ import 'package:hangmu_api/src/model/create_post_request.dart';
 import 'package:hangmu_api/src/model/current_legal_documents200_response.dart';
 import 'package:hangmu_api/src/model/current_legal_documents200_response_data_inner.dart';
 import 'package:hangmu_api/src/model/cursor_page.dart';
+import 'package:hangmu_api/src/model/edit_post_request.dart';
 import 'package:hangmu_api/src/model/error.dart';
 import 'package:hangmu_api/src/model/error_details.dart';
 import 'package:hangmu_api/src/model/error_envelope.dart';
@@ -89,6 +90,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return CurrentLegalDocuments200ResponseDataInner.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CursorPage':
           return CursorPage.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'EditPostRequest':
+          return EditPostRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Error':
           return Error.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ErrorCode':

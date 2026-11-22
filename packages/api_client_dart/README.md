@@ -81,6 +81,7 @@ Class | Method | HTTP request | Description
 [*AuthApi*](doc/AuthApi.md) | [**verifyOtp**](doc/AuthApi.md#verifyotp) | **POST** /auth/otp/verify | Xác minh OTP, tạo hoặc tìm tài khoản, mở phiên
 [*AuthApi*](doc/AuthApi.md) | [**verifyPhoneChange**](doc/AuthApi.md#verifyphonechange) | **POST** /me/phone-change/verify | Đổi số điện thoại, bước 2 (AUTH-14)
 [*CommunityApi*](doc/CommunityApi.md) | [**createPost**](doc/CommunityApi.md#createpost) | **POST** /posts | Đăng bài chữ (COMM-02)
+[*CommunityApi*](doc/CommunityApi.md) | [**editPost**](doc/CommunityApi.md#editpost) | **PATCH** /posts/{post_id} | Sửa chữ của bài (COMM-02)
 [*CommunityApi*](doc/CommunityApi.md) | [**readPost**](doc/CommunityApi.md#readpost) | **GET** /posts/{post_id} | Chi tiết bài (COMM-03, link chia sẻ)
 [*PlatformApi*](doc/PlatformApi.md) | [**getAppVersionPolicy**](doc/PlatformApi.md#getappversionpolicy) | **GET** /app/version-policy | Phiên bản tối thiểu và mới nhất của app (NAV-03)
 [*PlatformApi*](doc/PlatformApi.md) | [**getConfig**](doc/PlatformApi.md#getconfig) | **GET** /config | Cấu hình đã đánh giá cho client
@@ -111,6 +112,7 @@ Class | Method | HTTP request | Description
  - [CurrentLegalDocuments200Response](doc/CurrentLegalDocuments200Response.md)
  - [CurrentLegalDocuments200ResponseDataInner](doc/CurrentLegalDocuments200ResponseDataInner.md)
  - [CursorPage](doc/CursorPage.md)
+ - [EditPostRequest](doc/EditPostRequest.md)
  - [Error](doc/Error.md)
  - [ErrorCode](doc/ErrorCode.md)
  - [ErrorDetails](doc/ErrorDetails.md)

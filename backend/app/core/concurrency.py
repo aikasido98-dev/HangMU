@@ -31,6 +31,24 @@ def if_match_version(request: Request) -> int:
     return int(match.group(1))
 
 
+def if_match_header(request: Request) -> int | None:
+    """If-Match read by a handler whose 404 must come before 428 and 412 (DEC-065 item 3): None
+    when absent; 0, which no version matches, when it does not name a version."""
+    header = request.headers.get("If-Match")
+    if header is None:
+        return None
+    match = _ETAG.match(header.strip())
+    return int(match.group(1)) if match else 0
+
+
+def check_version(expected: int | None, current_version: int) -> None:
+    """The 428 and 412 of ``if_match_version``, once the resource is known to be the caller's."""
+    if expected is None:
+        raise AppError(CoreError.PRECONDITION_REQUIRED, "If-Match header is required")
+    if expected != current_version:
+        raise stale_version(current_version)
+
+
 def stale_version(current_version: int) -> AppError:
     return AppError(
         CoreError.PRECONDITION_FAILED,

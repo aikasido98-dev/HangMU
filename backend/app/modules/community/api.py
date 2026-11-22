@@ -1,8 +1,9 @@
 """REST endpoints of spec 12 §12.6 for posts (DEC-065).
 
 ``POST /posts`` requires an Idempotency-Key held in the business transaction, so copies sent at
-once all get the first answer (AC-COMM-01, DEC-065 item 13). A post answered to its author carries
-its version as ETag; others get neither (DEC-065 item 16).
+once all get the first answer (AC-COMM-01, DEC-065 item 13). ``PATCH`` reads If-Match itself: a
+caller who is not the author gets 404 before any 428 or 412 (DEC-065 item 3). A post answered to
+its author carries its version as ETag; others get neither (DEC-065 item 16).
 """
 
 from __future__ import annotations
@@ -15,7 +16,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.concurrency import etag
+from app.core.concurrency import etag, if_match_header
 from app.core.idempotency import IdempotencyKey, IdempotencyStore, idempotency_key, store_of
 from app.core.ratelimit import LimitClass, limit_class_of
 from app.modules.auth.guard import Caller, scoped
@@ -37,6 +38,13 @@ class PostIn(BaseModel):
 
     body: str = Field(default="", max_length=TEXT_BOUND)
     media_ids: list[UUID] = Field(default_factory=list, max_length=IDS_BOUND)
+    mention_user_ids: list[UUID] = Field(default_factory=list, max_length=IDS_BOUND)
+
+
+class PostEdit(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    body: str = Field(max_length=TEXT_BOUND)
     mention_user_ids: list[UUID] = Field(default_factory=list, max_length=IDS_BOUND)
 
 
@@ -69,3 +77,12 @@ async def read_post(
     post_id: UUID, request: Request, response: Response, caller: Member
 ) -> dict[str, Any]:
     return tagged(await posts_of(request).read(caller.user_id, post_id), response)
+
+
+@router.patch("/posts/{post_id}", openapi_extra=limit_class_of(LimitClass.WRITE))
+async def edit_post(
+    post_id: UUID, body: PostEdit, request: Request, response: Response, caller: Member
+) -> dict[str, Any]:
+    draft = Draft(body.body, (), tuple(body.mention_user_ids))
+    post = await posts_of(request).edit(caller.user_id, post_id, if_match_header(request), draft)
+    return tagged(post, response)
