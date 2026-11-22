@@ -47,11 +47,22 @@ api.idempotency.ttl_hours: {type: int}
 api.page.default_limit: {type: int}
 api.page.max_size: {type: int}
 beta.invite_only: {type: bool}
+cache.feed.latest_ttl_seconds: {type: int}
 cache.profile.ttl_seconds: {type: int}
 beta.max_active_users: {type: int}
+comm.comment.max_chars: {type: int, client: true}  # DEC-065
+comm.comment.max_per_hour.default: {type: int}
+comm.comment.max_per_hour.new_account: {type: int}
+comm.edit.window_minutes: {type: int, client: true}
+comm.mention.max_per_item.default: {type: int}
+comm.mention.max_per_item.new_account: {type: int}
+comm.post.max_chars: {type: int, client: true}
+comm.post.max_per_day.default: {type: int}
+comm.post.max_per_day.new_account: {type: int}
 config.cache.max_stale_seconds: {type: int}
 config.refresh_interval_seconds: {type: int}
 feature.release_toggle.max_age_days: {type: int}
+home.highlights.count: {type: int, client: true}
 legal.name_denylist.press_terms:  # DEC-061: the words of 11 HM-PROF-106; Compliance extends it
   {type: "list[str]", review: "DEC-061: Compliance bổ sung danh sách qua ADM-08"}
 media.avatar.preset_ids:  # DEC-061: placeholder IDs until the design assets exist
@@ -59,6 +70,7 @@ media.avatar.preset_ids:  # DEC-061: placeholder IDs until the design assets exi
 migration.lock_timeout_seconds: {type: int, parse: leading}
 outbox.max_attempts: {type: int, parse: leading}
 outbox.retention_days: {type: int, parse: leading}
+modr.premod.new_account_hours: {type: int}
 minr.age.adult_years: {type: int}
 minr.age.self_registration_min_years: {type: int}
 minr.age.teen_min_years: {type: int}
@@ -75,6 +87,7 @@ prof.nickname.reserved:  # DEC-061: system names; club, player and staff names a
 prof.nickname_check.rate_per_minute: {type: int}
 qa.test_hooks.allowed_envs: {type: "list[str]"}
 sec.abuse.profile_views_per_hour: {type: int}
+ui.feed.card.collapsed_lines: {type: int, client: true}
 
 # Rate limits of spec 03 §3.2.3 (values checked against the chapter table, DEC-059)
 ratelimit.admin.per_minute: {type: int}
