@@ -209,3 +209,46 @@ def test_tc_sec_001_the_scanner_finds_numbers_codes_and_tokens() -> None:
     # digit runs inside a random id are not phone numbers; a number in a query string is one
     assert leaks('"request_id": "019a4c2e-7b31-7f0e-8d6c-a0912345678b"', []) == []
     assert len(leaks("GET /test/sms/otp?to=%2B84912345678", [])) == 1
+
+
+async def member(api: SimpleNamespace, typed: str, phone: str, nickname: str) -> str:
+    """Journey 1 up to an active adult member; returns an access token with scope ``user``."""
+    verified = await sign_in(api, typed, phone)
+    await onboard(api, phone, verified["access_token"], "1995-05-05")
+    named = headers(phone, verified["access_token"]) | {"If-Match": '"v0"'}
+    assert (await api.client.patch("/me", json={"nickname": nickname}, headers=named)).is_success
+    return str((await refresh(api, verified["refresh_token"]))["access_token"])
+
+
+@pytest.mark.anyio
+async def test_journey_3_a_text_post_sent_again_with_its_key_is_posted_once(
+    api: SimpleNamespace,
+) -> None:
+    """Journey 3 without images, the exit condition of slice 04 (31 §31.6, AC-COMM-01)."""
+    author = await member(api, "0912000444", PHONE_A, "Fan.Viet")
+    reader = await member(api, "0912000555", PHONE_B, "Fan.Doc")
+    once = headers(PHONE_A, author)  # one Idempotency-Key for every copy, as the app keeps it
+    text_post = {"body": "Đội hình hôm nay có nhiều điểm sáng ở hàng tiền vệ."}
+    first = await api.client.post("/posts", json=text_post, headers=once)  # the answer is lost
+    copies = [await api.client.post("/posts", json=text_post, headers=once)]
+    copies += await asyncio.gather(
+        *(api.client.post("/posts", json=text_post, headers=once) for _ in range(2))
+    )
+    post = first.json()
+    assert (first.status_code, post["status"]) == (201, "published")
+    assert all(c.status_code == 201 and c.json() == post for c in copies)
+    assert all(c.headers["Idempotent-Replayed"] == "true" for c in copies)
+    seen_by_reader = await api.client.get("/feed", headers=headers(PHONE_B, reader))
+    assert [p["id"] for p in seen_by_reader.json()["data"]] == [post["id"]]
+    said = headers(PHONE_B, reader)
+    url = f"/posts/{post['id']}/comments"
+    comments = [await api.client.post(url, json={"body": "Chuẩn!"}, headers=said) for _ in range(2)]
+    assert comments[0].json() == comments[1].json() and comments[0].status_code == 201
+    target = f"/targets/post/{post['id']}/reaction"
+    for _ in range(2):
+        liked = await api.client.put(target, json={}, headers=headers(PHONE_B, reader))
+        assert liked.json() == {"liked": True, "reaction_count": 1}
+    final = await api.client.get(f"/posts/{post['id']}", headers=headers(PHONE_A, author))
+    assert (final.json()["comment_count"], final.json()["reaction_count"]) == (1, 1)
+    assert final.headers["ETag"] == '"v1"'
+    assert clean(api)  # TC-SEC-001
