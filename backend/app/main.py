@@ -60,6 +60,8 @@ from .modules.community.comments import Comments
 from .modules.community.deps import Deps
 from .modules.community.gates import Gates
 from .modules.community.posts import Posts
+from .modules.community.reaction_api import router as reaction_router
+from .modules.community.reactions import Reactions
 from .modules.community.threads import Threads
 from .modules.moderation.premod import RulePolicy
 from .modules.privacy.api import router as privacy_router
@@ -105,7 +107,7 @@ def _attach_commands(app: FastAPI, database: Database | None, http: httpx2.Async
     app.state.consents = app.state.profiles = app.state.accounts = None
     app.state.views = app.state.follows = app.state.lists = None
     app.state.owner_confirmation = app.state.phone_change = app.state.posts = None
-    app.state.comments = app.state.threads = None
+    app.state.comments = app.state.threads = app.state.reactions = None
     if database is None:
         return
     settings, registry, config = app.state.settings, app.state.registry, app.state.config
@@ -142,6 +144,7 @@ def _attach_commands(app: FastAPI, database: Database | None, http: httpx2.Async
     community = Deps(database, config, clock, gates, RulePolicy(config, clock), app.state.cursors)
     app.state.posts = Posts(database, config, clock, gates, community.premod)
     app.state.comments, app.state.threads = Comments(community), Threads(community)
+    app.state.reactions = Reactions(community)
 
 
 def _include_routers(app: FastAPI) -> None:
@@ -152,6 +155,7 @@ def _include_routers(app: FastAPI) -> None:
         profile_router,
         community_router,
         comment_router,
+        reaction_router,
     ):
         app.include_router(router)
 

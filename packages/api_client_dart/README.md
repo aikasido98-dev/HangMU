@@ -86,9 +86,11 @@ Class | Method | HTTP request | Description
 [*CommunityApi*](doc/CommunityApi.md) | [**deletePost**](doc/CommunityApi.md#deletepost) | **DELETE** /posts/{post_id} | Xóa bài (COMM-03)
 [*CommunityApi*](doc/CommunityApi.md) | [**editComment**](doc/CommunityApi.md#editcomment) | **PATCH** /comments/{comment_id} | Sửa bình luận
 [*CommunityApi*](doc/CommunityApi.md) | [**editPost**](doc/CommunityApi.md#editpost) | **PATCH** /posts/{post_id} | Sửa chữ của bài (COMM-02)
+[*CommunityApi*](doc/CommunityApi.md) | [**likeTarget**](doc/CommunityApi.md#liketarget) | **PUT** /targets/{target_type}/{target_id}/reaction | Like (COMM-01, COMM-03)
 [*CommunityApi*](doc/CommunityApi.md) | [**listComments**](doc/CommunityApi.md#listcomments) | **GET** /posts/{post_id}/comments | Bình luận cấp 1 của bài (COMM-03)
 [*CommunityApi*](doc/CommunityApi.md) | [**listReplies**](doc/CommunityApi.md#listreplies) | **GET** /comments/{comment_id}/replies | Luồng trả lời (COMM-04)
 [*CommunityApi*](doc/CommunityApi.md) | [**readPost**](doc/CommunityApi.md#readpost) | **GET** /posts/{post_id} | Chi tiết bài (COMM-03, link chia sẻ)
+[*CommunityApi*](doc/CommunityApi.md) | [**unlikeTarget**](doc/CommunityApi.md#unliketarget) | **DELETE** /targets/{target_type}/{target_id}/reaction | Bỏ Like
 [*PlatformApi*](doc/PlatformApi.md) | [**getAppVersionPolicy**](doc/PlatformApi.md#getappversionpolicy) | **GET** /app/version-policy | Phiên bản tối thiểu và mới nhất của app (NAV-03)
 [*PlatformApi*](doc/PlatformApi.md) | [**getConfig**](doc/PlatformApi.md#getconfig) | **GET** /config | Cấu hình đã đánh giá cho client
 [*PrivacyApi*](doc/PrivacyApi.md) | [**changeMyConsent**](doc/PrivacyApi.md#changemyconsent) | **PUT** /me/consents/{consent_type} | Cấp hoặc rút một đồng ý (AUTH-09, PRIV-03)
@@ -130,6 +132,7 @@ Class | Method | HTTP request | Description
  - [FieldError](doc/FieldError.md)
  - [FieldVisibility](doc/FieldVisibility.md)
  - [FieldVisibilityPatch](doc/FieldVisibilityPatch.md)
+ - [LikeTargetRequest](doc/LikeTargetRequest.md)
  - [LimitClass](doc/LimitClass.md)
  - [LoggedIn](doc/LoggedIn.md)
  - [LoggedInUser](doc/LoggedInUser.md)
@@ -148,6 +151,7 @@ Class | Method | HTTP request | Description
  - [Post](doc/Post.md)
  - [Profile](doc/Profile.md)
  - [ProfileCounts](doc/ProfileCounts.md)
+ - [ReactionState](doc/ReactionState.md)
  - [RefreshRequest](doc/RefreshRequest.md)
  - [Relationship](doc/Relationship.md)
  - [ReplyPage](doc/ReplyPage.md)

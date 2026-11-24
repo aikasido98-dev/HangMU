@@ -19,6 +19,7 @@ import 'package:hangmu_api/src/model/error_envelope.dart';
 import 'package:hangmu_api/src/model/field_error.dart';
 import 'package:hangmu_api/src/model/field_visibility.dart';
 import 'package:hangmu_api/src/model/field_visibility_patch.dart';
+import 'package:hangmu_api/src/model/like_target_request.dart';
 import 'package:hangmu_api/src/model/logged_in.dart';
 import 'package:hangmu_api/src/model/logged_in_user.dart';
 import 'package:hangmu_api/src/model/me.dart';
@@ -36,6 +37,7 @@ import 'package:hangmu_api/src/model/phone_change_pair.dart';
 import 'package:hangmu_api/src/model/post.dart';
 import 'package:hangmu_api/src/model/profile.dart';
 import 'package:hangmu_api/src/model/profile_counts.dart';
+import 'package:hangmu_api/src/model/reaction_state.dart';
 import 'package:hangmu_api/src/model/refresh_request.dart';
 import 'package:hangmu_api/src/model/relationship.dart';
 import 'package:hangmu_api/src/model/reply_page.dart';
@@ -120,6 +122,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return FieldVisibility.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'FieldVisibilityPatch':
           return FieldVisibilityPatch.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'LikeTargetRequest':
+          return LikeTargetRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'LimitClass':
           
           
@@ -157,6 +161,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return Profile.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ProfileCounts':
           return ProfileCounts.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ReactionState':
+          return ReactionState.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'RefreshRequest':
           return RefreshRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Relationship':

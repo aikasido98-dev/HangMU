@@ -16,7 +16,9 @@ import 'package:hangmu_api/src/model/create_post_request.dart';
 import 'package:hangmu_api/src/model/edit_comment_request.dart';
 import 'package:hangmu_api/src/model/edit_post_request.dart';
 import 'package:hangmu_api/src/model/error_envelope.dart';
+import 'package:hangmu_api/src/model/like_target_request.dart';
 import 'package:hangmu_api/src/model/post.dart';
+import 'package:hangmu_api/src/model/reaction_state.dart';
 import 'package:hangmu_api/src/model/reply_page.dart';
 
 class CommunityApi {
@@ -537,6 +539,107 @@ _responseData = rawData == null ? null : deserialize<Post, Post>(rawData, 'Post'
     );
   }
 
+  /// Like (COMM-01, COMM-03)
+  /// Gọi lại không đổi số đếm. Đích không hiện đầy đủ với người gọi: 404; nội dung chưa đăng của chính mình: 409 &#x60;STATE_TRANSITION_INVALID&#x60; (R8, DEC-065 mục 9).
+  ///
+  /// Parameters:
+  /// * [targetType] 
+  /// * [targetId] 
+  /// * [likeTargetRequest] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [ReactionState] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<ReactionState>> likeTarget({ 
+    required String targetType,
+    required String targetId,
+    required LikeTargetRequest likeTargetRequest,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/targets/{target_type}/{target_id}/reaction'.replaceAll('{' r'target_type' '}', targetType.toString()).replaceAll('{' r'target_id' '}', targetId.toString());
+    final _options = Options(
+      method: r'PUT',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'userBearer',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      _bodyData = jsonEncode(likeTargetRequest);
+
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    ReactionState? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<ReactionState, ReactionState>(rawData, 'ReactionState', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<ReactionState>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
   /// Bình luận cấp 1 của bài (COMM-03)
   /// Cũ nhất trước theo (&#x60;created_at&#x60;, &#x60;id&#x60;). Mỗi dòng là bình luận, placeholder &#x60;hidden_for_minor&#x60; hoặc tombstone (chỉ khi còn trả lời hiện); mọi bộ lọc nằm trong truy vấn trước khi cắt trang (DEC-065 mục 6). Bài không hiện với người xem trả 404.
   ///
@@ -780,6 +883,86 @@ _responseData = rawData == null ? null : deserialize<Post, Post>(rawData, 'Post'
     }
 
     return Response<Post>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Bỏ Like
+  /// Gỡ Like của chính mình khi còn và đích chưa xóa, kể cả khi đích không còn hiện với mình (DEC-065 mục 9).
+  ///
+  /// Parameters:
+  /// * [targetType] 
+  /// * [targetId] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [ReactionState] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<ReactionState>> unlikeTarget({ 
+    required String targetType,
+    required String targetId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/targets/{target_type}/{target_id}/reaction'.replaceAll('{' r'target_type' '}', targetType.toString()).replaceAll('{' r'target_id' '}', targetId.toString());
+    final _options = Options(
+      method: r'DELETE',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'userBearer',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    ReactionState? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<ReactionState, ReactionState>(rawData, 'ReactionState', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<ReactionState>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

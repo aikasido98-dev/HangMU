@@ -1099,6 +1099,64 @@ paths:
           $ref: '#/components/responses/RateLimited'
         default:
           $ref: '#/components/responses/Error'
+  /targets/{target_type}/{target_id}/reaction:
+    put:
+      operationId: likeTarget
+      tags: [community]
+      summary: Like (COMM-01, COMM-03)
+      description: >-
+        Gọi lại không đổi số đếm. Đích không hiện đầy đủ với người gọi: 404; nội dung chưa đăng của
+        chính mình: 409 `STATE_TRANSITION_INVALID` (R8, DEC-065 mục 9).
+      x-requirements: [HM-COMM-113, HM-COMM-123, HM-COMM-127]
+      x-nfr-class: c2
+      x-rate-limit-class: soc
+      security: [{userBearer: []}]
+      parameters:
+        - $ref: '#/components/parameters/TargetType'
+        - $ref: '#/components/parameters/TargetId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                reaction_type: {type: string, enum: [like]}
+      responses:
+        '200':
+          description: Đã Like
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ReactionState'}
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: unlikeTarget
+      tags: [community]
+      summary: Bỏ Like
+      description: >-
+        Gỡ Like của chính mình khi còn và đích chưa xóa, kể cả khi đích không còn hiện với mình
+        (DEC-065 mục 9).
+      x-requirements: [HM-COMM-113]
+      x-nfr-class: c2
+      x-rate-limit-class: soc
+      security: [{userBearer: []}]
+      parameters:
+        - $ref: '#/components/parameters/TargetType'
+        - $ref: '#/components/parameters/TargetId'
+      responses:
+        '200':
+          description: Đã bỏ Like
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ReactionState'}
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
   /app/version-policy:
     get:
       operationId: getAppVersionPolicy
@@ -1265,6 +1323,16 @@ components:
       schema: {type: string, format: uuid}
     CommentId:
       name: comment_id
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    TargetType:
+      name: target_type
+      in: path
+      required: true
+      schema: {type: string, enum: [post, comment]}
+    TargetId:
+      name: target_id
       in: path
       required: true
       schema: {type: string, format: uuid}
@@ -1791,6 +1859,13 @@ components:
           items: {$ref: '#/components/schemas/Comment'}
         next_cursor: {type: [string, 'null']}
         has_more: {type: boolean}
+    ReactionState:
+      type: object
+      additionalProperties: false
+      required: [liked, reaction_count]
+      properties:
+        liked: {type: boolean}
+        reaction_count: {type: integer, minimum: 0}
     CursorPage:
       type: object
       required: [data, next_cursor, has_more]
