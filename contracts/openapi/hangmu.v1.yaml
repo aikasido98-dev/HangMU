@@ -968,6 +968,74 @@ paths:
           $ref: '#/components/responses/RateLimited'
         default:
           $ref: '#/components/responses/Error'
+  /users/mention-candidates:
+    get:
+      operationId: listMentionCandidates
+      tags: [community]
+      summary: Gợi ý khi gõ "@" (COMM-02, COMM-03)
+      description: >-
+        Nickname bắt đầu bằng `q` (đã chuẩn hóa), tối đa `api.page.default_limit` người thỏa R7, R43
+        theo người gọi. Danh sách không đổi theo bài, để không lộ tuổi hay quan hệ chặn của người
+        khác; điều kiện theo bài chỉ áp khi lưu mention (DEC-065 mục 11). `post_id` không hiện với
+        người gọi trả 422 như ID không tồn tại. Người dưới 13 tuổi, tài khoản đang xét tuổi hoặc
+        chưa đồng ý điều khoản nhận 403 (R39, R46).
+      x-requirements: [HM-COMM-107, HM-COMM-126]
+      x-nfr-class: c1
+      x-rate-limit-class: search
+      security: [{userBearer: []}]
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: {type: string, minLength: 1, maxLength: 100}
+        - name: post_id
+          in: query
+          required: false
+          schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Ứng viên
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: {$ref: '#/components/schemas/Author'}
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
+  /users/{user_id}/posts:
+    get:
+      operationId: listMemberPosts
+      tags: [community]
+      summary: Bài của một người (PROF-01, PROF-02)
+      description: >-
+        Hồ sơ ẩn với người xem trả 404 (DEC-064 mục 2). Chủ hồ sơ thấy mọi trạng thái trừ `deleted`,
+        theo (`created_at`, `id`) giảm; người khác thấy bài hiện với họ theo (`published_at`, `id`)
+        giảm (DEC-065 mục 10, 16).
+      x-requirements: [HM-COMM-122, HM-COMM-108, HM-COMM-112]
+      x-nfr-class: c1
+      x-rate-limit-class: read
+      security: [{userBearer: []}]
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Một trang
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PostPage'}
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
   /posts/{post_id}/comments:
     get:
       operationId: listComments

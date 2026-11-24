@@ -29,7 +29,9 @@ from uuid import UUID
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.errors import AppError, CoreError
 from app.core.pagination import Page, page_limit
+from app.modules.profile.access import MINORS, VIEWER_BAND, VISIBLE
 
 from .deps import Deps
 from .posts import CARD, card_json
@@ -59,6 +61,15 @@ _CACHED = text(f"SELECT {CARD}{_FROM} WHERE p.id = ANY(CAST(:ids AS uuid[])) AND
 _NEWEST = text(
     "SELECT id, published_at FROM posts WHERE status = 'published'"
     " ORDER BY published_at DESC, id DESC LIMIT :n"
+)
+_OWNER = text(f"SELECT ({VISIBLE}) FROM users u WHERE u.id = :owner")  # noqa: S608
+_MINE = text(
+    f"SELECT {CARD}{_FROM} WHERE p.author_id = :viewer AND p.status <> 'deleted'"
+    f"{_BEFORE.format(at='created_at')} ORDER BY p.created_at DESC, p.id DESC LIMIT :n"
+)
+_THEIRS = text(
+    f"SELECT {CARD}{_FROM} WHERE p.author_id = :owner AND {post_shown()}"
+    f"{_BEFORE.format(at='published_at')} ORDER BY p.published_at DESC, p.id DESC LIMIT :n"
 )
 
 
@@ -151,3 +162,21 @@ class Feed:
         depth = int(self._config.value("api.page.max_size")) + 1
         rows = (await session.execute(_NEWEST, {"n": depth})).all()
         return [[str(row.id), row.published_at.isoformat(timespec="microseconds")] for row in rows]
+
+    async def of_member(
+        self, viewer: UUID, owner: UUID, cursor: str | None, limit: int | None
+    ) -> Page:
+        mine = viewer == owner
+        filters, size = {"posts_of": str(owner)}, self._size(limit)
+        after_at, after_id = self._after(cursor, filters, viewer)
+        at = "created_at" if mine else "published_at"
+        async with self._db.transaction() as session:
+            params = await self._seen(session, viewer) | {"owner": owner}
+            if not mine:
+                band = (await session.execute(text(VIEWER_BAND), params)).scalar_one()
+                visible = await session.execute(_OWNER, params | {"sees_under_16": band in MINORS})
+                if not visible.scalar_one_or_none():
+                    raise AppError(CoreError.NOT_FOUND, "user not found")
+            params |= {"after_at": after_at, "after_id": after_id, "n": size + 1}
+            rows = (await session.execute(_MINE if mine else _THEIRS, params)).all()
+        return self._page(rows, size, at, filters, viewer)

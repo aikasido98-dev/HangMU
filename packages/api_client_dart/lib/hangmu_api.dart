@@ -41,6 +41,7 @@ export 'package:hangmu_api/src/model/field_visibility.dart';
 export 'package:hangmu_api/src/model/field_visibility_patch.dart';
 export 'package:hangmu_api/src/model/like_target_request.dart';
 export 'package:hangmu_api/src/model/limit_class.dart';
+export 'package:hangmu_api/src/model/list_mention_candidates200_response.dart';
 export 'package:hangmu_api/src/model/logged_in.dart';
 export 'package:hangmu_api/src/model/logged_in_user.dart';
 export 'package:hangmu_api/src/model/me.dart';

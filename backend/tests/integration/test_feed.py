@@ -8,12 +8,12 @@ from collections.abc import AsyncIterator
 from datetime import timedelta
 from types import SimpleNamespace
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import pytest
 from fakeredis import FakeAsyncRedis, FakeServer
 
-from .community import publish_terms, writer
+from .community import publish_terms, send_post, writer
 from .content import add_post
 from .people import T0, world
 
@@ -109,6 +109,53 @@ async def test_r19_the_first_page_of_latest_starts_from_the_cached_keys(
     again = await feed(w, reader, limit=3)  # still the cached keys, read again with today's rows
     assert ids(again) == posts[1:4]
     assert ids(await feed(w, reader, limit=3, cursor=again["next_cursor"])) == posts[4:]
+
+
+@pytest.mark.anyio
+async def test_hm_comm_122_one_members_posts(w: SimpleNamespace) -> None:
+    author, reader, adult, teen = [await writer(w, b) for b in ("18_plus",) * 3 + ("13_15",)]
+    published = await add_post(w, author, T0 - timedelta(hours=1))
+    waiting = await add_post(w, author, T0, "pending_moderation")
+    await add_post(w, author, T0 + timedelta(minutes=1), "deleted")
+    own = await w.client.get(f"/users/{author}/posts", headers=await w.bearer(author))
+    assert ids(own.json()) == [str(waiting), str(published)]  # every state but deleted
+    theirs = await w.client.get(f"/users/{author}/posts", headers=await w.bearer(reader))
+    assert ids(theirs.json()) == [str(published)]
+    await add_post(w, teen, T0)
+    hidden = await w.client.get(f"/users/{teen}/posts", headers=await w.bearer(adult))
+    assert hidden.status_code == 404  # the profile is hidden from adults (DEC-064 item 2)
+    await w.block(author, reader)
+    blocked = await w.client.get(f"/users/{author}/posts", headers=await w.bearer(reader))
+    assert blocked.status_code == 404
+
+
+@pytest.mark.anyio
+async def test_mention_candidates_over_http(w: SimpleNamespace) -> None:
+    writer_, child = await writer(w), await writer(w, "under_13")
+    found = await writer(w)
+    await w.sql(
+        "UPDATE user_profiles SET nickname = 'quydo', nickname_normalized = 'quydo'"
+        " WHERE user_id = :i",
+        i=found,
+    )
+    url = "/users/mention-candidates"
+    answer = await w.client.get(url, params={"q": "@quy"}, headers=await w.bearer(writer_))
+    assert answer.json() == {
+        "data": [{"id": str(found), "nickname": "quydo", "avatar_preset": "avatar-01"}]
+    }
+    refused = await w.client.get(url, params={"q": "quy"}, headers=await w.bearer(child))
+    assert (refused.status_code, refused.json()["error"]["code"]) == (403, "MINR_AGE_RESTRICTED")
+    empty = await w.client.get(url, params={"q": ""}, headers=await w.bearer(writer_))
+    assert empty.status_code == 422
+    other = await w.client.get(
+        url, params={"q": "quy", "post_id": str(uuid4())}, headers=await w.bearer(writer_)
+    )
+    assert other.json()["error"]["details"] == {"fields": [{"field": "post_id", "code": "INVALID"}]}
+    post = (await send_post(w, found)).json()["id"]
+    on_post = await w.client.get(
+        url, params={"q": "quy", "post_id": post}, headers=await w.bearer(writer_)
+    )
+    assert [row["id"] for row in on_post.json()["data"]] == [str(found)]
 
 
 @pytest.mark.anyio

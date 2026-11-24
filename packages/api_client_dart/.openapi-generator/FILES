@@ -42,6 +42,7 @@ lib/src/model/field_visibility.dart
 lib/src/model/field_visibility_patch.dart
 lib/src/model/like_target_request.dart
 lib/src/model/limit_class.dart
+lib/src/model/list_mention_candidates200_response.dart
 lib/src/model/logged_in.dart
 lib/src/model/logged_in_user.dart
 lib/src/model/me.dart

@@ -20,6 +20,7 @@ import 'package:hangmu_api/src/model/field_error.dart';
 import 'package:hangmu_api/src/model/field_visibility.dart';
 import 'package:hangmu_api/src/model/field_visibility_patch.dart';
 import 'package:hangmu_api/src/model/like_target_request.dart';
+import 'package:hangmu_api/src/model/list_mention_candidates200_response.dart';
 import 'package:hangmu_api/src/model/logged_in.dart';
 import 'package:hangmu_api/src/model/logged_in_user.dart';
 import 'package:hangmu_api/src/model/me.dart';
@@ -128,6 +129,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
         case 'LimitClass':
           
           
+        case 'ListMentionCandidates200Response':
+          return ListMentionCandidates200Response.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'LoggedIn':
           return LoggedIn.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'LoggedInUser':

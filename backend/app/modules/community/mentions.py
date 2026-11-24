@@ -34,7 +34,8 @@ from app.core.errors import AppError, CoreError
 from app.modules.moderation.premod import is_new_account
 from app.modules.profile.nickname import display_form, normal_form
 
-from .gates import Writer
+from .deps import Deps
+from .gates import Write, Writer
 from .visibility import VIEWER_ADULT, post_open
 
 
@@ -158,3 +159,20 @@ class Mentions:
         }
         rows = (await session.execute(_CANDIDATES, params)).all()
         return [(row.id, row.nickname, row.avatar_preset) for row in rows]
+
+
+class Candidates:
+    """``GET /users/mention-candidates`` (12.6): the same checks as a write, so a member under 13,
+    an account under age review or one without the current terms gets 403 (R39, R46)."""
+
+    def __init__(self, deps: Deps) -> None:
+        self._db, self._gates = deps.db, deps.gates
+        self._mentions = Mentions(deps.config, deps.clock)
+
+    async def find(self, viewer: UUID, query: str, post_id: UUID | None) -> list[dict[str, object]]:
+        async with self._db.transaction() as session:
+            writer = await self._gates.writer(session, viewer, Write.TEXT)
+            if post_id is not None:  # the post must show to the caller, else 422
+                await self._mentions.place(session, viewer, post_id)
+            rows = await self._mentions.candidates(session, writer, query)
+        return [{"id": i, "nickname": name, "avatar_preset": avatar} for i, name, avatar in rows]

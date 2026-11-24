@@ -90,6 +90,8 @@ Class | Method | HTTP request | Description
 [*CommunityApi*](doc/CommunityApi.md) | [**listComments**](doc/CommunityApi.md#listcomments) | **GET** /posts/{post_id}/comments | Bình luận cấp 1 của bài (COMM-03)
 [*CommunityApi*](doc/CommunityApi.md) | [**listFeed**](doc/CommunityApi.md#listfeed) | **GET** /feed | Bảng tin \&quot;Mới nhất\&quot; hoặc \&quot;Theo dõi\&quot; (COMM-01, khối Home)
 [*CommunityApi*](doc/CommunityApi.md) | [**listLikers**](doc/CommunityApi.md#listlikers) | **GET** /targets/{target_type}/{target_id}/reactions | Người đã Like
+[*CommunityApi*](doc/CommunityApi.md) | [**listMemberPosts**](doc/CommunityApi.md#listmemberposts) | **GET** /users/{user_id}/posts | Bài của một người (PROF-01, PROF-02)
+[*CommunityApi*](doc/CommunityApi.md) | [**listMentionCandidates**](doc/CommunityApi.md#listmentioncandidates) | **GET** /users/mention-candidates | Gợi ý khi gõ \&quot;@\&quot; (COMM-02, COMM-03)
 [*CommunityApi*](doc/CommunityApi.md) | [**listReplies**](doc/CommunityApi.md#listreplies) | **GET** /comments/{comment_id}/replies | Luồng trả lời (COMM-04)
 [*CommunityApi*](doc/CommunityApi.md) | [**readPost**](doc/CommunityApi.md#readpost) | **GET** /posts/{post_id} | Chi tiết bài (COMM-03, link chia sẻ)
 [*CommunityApi*](doc/CommunityApi.md) | [**unlikeTarget**](doc/CommunityApi.md#unliketarget) | **DELETE** /targets/{target_type}/{target_id}/reaction | Bỏ Like
@@ -136,6 +138,7 @@ Class | Method | HTTP request | Description
  - [FieldVisibilityPatch](doc/FieldVisibilityPatch.md)
  - [LikeTargetRequest](doc/LikeTargetRequest.md)
  - [LimitClass](doc/LimitClass.md)
+ - [ListMentionCandidates200Response](doc/ListMentionCandidates200Response.md)
  - [LoggedIn](doc/LoggedIn.md)
  - [LoggedInUser](doc/LoggedInUser.md)
  - [Me](doc/Me.md)
