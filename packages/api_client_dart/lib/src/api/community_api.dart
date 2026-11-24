@@ -19,6 +19,7 @@ import 'package:hangmu_api/src/model/error_envelope.dart';
 import 'package:hangmu_api/src/model/like_target_request.dart';
 import 'package:hangmu_api/src/model/member_page.dart';
 import 'package:hangmu_api/src/model/post.dart';
+import 'package:hangmu_api/src/model/post_page.dart';
 import 'package:hangmu_api/src/model/reaction_state.dart';
 import 'package:hangmu_api/src/model/reply_page.dart';
 
@@ -718,6 +719,95 @@ _responseData = rawData == null ? null : deserialize<CommentPage, CommentPage>(r
     }
 
     return Response<CommentPage>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Bảng tin \&quot;Mới nhất\&quot; hoặc \&quot;Theo dõi\&quot; (COMM-01, khối Home)
+  /// Bài đã đăng hiện với người xem (R16, R42), mới nhất trước theo (&#x60;published_at&#x60;, &#x60;id&#x60;). \&quot;Theo dõi\&quot; gồm bài của người đang theo dõi và của chính người xem (AC-COMM-30). Cursor gắn người xem và bộ lọc; bài đăng sau khi tải trang 1 không chen vào các trang sau (AC-COMM-04). Trang đầu của \&quot;Mới nhất\&quot; đi qua cache &#x60;feed:latest:ids&#x60; (R19, DEC-065 mục 10).
+  ///
+  /// Parameters:
+  /// * [filter] 
+  /// * [cursor] - Cursor mờ do server cấp, ký HMAC, gắn với người gọi và bộ lọc (HM-API-209)
+  /// * [limit] - Mặc định api.page.default_limit; lớn hơn api.page.max_size thì bị cắt (HM-API-205)
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [PostPage] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<PostPage>> listFeed({ 
+    String? filter = 'latest',
+    String? cursor,
+    int? limit,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/feed';
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'userBearer',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _queryParameters = <String, dynamic>{
+      if (filter != null) r'filter': filter,
+      if (cursor != null) r'cursor': cursor,
+      if (limit != null) r'limit': limit,
+    };
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      queryParameters: _queryParameters,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    PostPage? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<PostPage, PostPage>(rawData, 'PostPage', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<PostPage>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

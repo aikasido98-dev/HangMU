@@ -56,6 +56,7 @@ export 'package:hangmu_api/src/model/otp_verify.dart';
 export 'package:hangmu_api/src/model/otp_verify_device.dart';
 export 'package:hangmu_api/src/model/phone_change_pair.dart';
 export 'package:hangmu_api/src/model/post.dart';
+export 'package:hangmu_api/src/model/post_page.dart';
 export 'package:hangmu_api/src/model/profile.dart';
 export 'package:hangmu_api/src/model/profile_counts.dart';
 export 'package:hangmu_api/src/model/reaction_state.dart';

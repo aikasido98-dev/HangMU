@@ -937,6 +937,37 @@ paths:
           $ref: '#/components/responses/RateLimited'
         default:
           $ref: '#/components/responses/Error'
+  /feed:
+    get:
+      operationId: listFeed
+      tags: [community]
+      summary: Bảng tin "Mới nhất" hoặc "Theo dõi" (COMM-01, khối Home)
+      description: >-
+        Bài đã đăng hiện với người xem (R16, R42), mới nhất trước theo (`published_at`, `id`).
+        "Theo dõi" gồm bài của người đang theo dõi và của chính người xem (AC-COMM-30). Cursor gắn
+        người xem và bộ lọc; bài đăng sau khi tải trang 1 không chen vào các trang sau (AC-COMM-04).
+        Trang đầu của "Mới nhất" đi qua cache `feed:latest:ids` (R19, DEC-065 mục 10).
+      x-requirements: [HM-COMM-110, HM-COMM-111, HM-COMM-112, HM-COMM-125]
+      x-nfr-class: c1
+      x-rate-limit-class: read
+      security: [{userBearer: []}]
+      parameters:
+        - name: filter
+          in: query
+          required: false
+          schema: {type: string, enum: [latest, following], default: latest}
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Một trang
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PostPage'}
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
   /posts/{post_id}/comments:
     get:
       operationId: listComments
@@ -1839,6 +1870,16 @@ components:
           description: >-
             Có giá trị thì hiện nhãn "Đã chỉnh sửa". Người khác chỉ thấy khi bài được sửa sau lúc
             đăng (DEC-065 mục 16)
+    PostPage:
+      type: object
+      additionalProperties: false
+      required: [data, next_cursor, has_more]
+      properties:
+        data:
+          type: array
+          items: {$ref: '#/components/schemas/Post'}
+        next_cursor: {type: [string, 'null']}
+        has_more: {type: boolean}
     Comment:
       type: object
       additionalProperties: false

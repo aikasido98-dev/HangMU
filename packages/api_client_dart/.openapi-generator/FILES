@@ -57,6 +57,7 @@ lib/src/model/otp_verify.dart
 lib/src/model/otp_verify_device.dart
 lib/src/model/phone_change_pair.dart
 lib/src/model/post.dart
+lib/src/model/post_page.dart
 lib/src/model/profile.dart
 lib/src/model/profile_counts.dart
 lib/src/model/reaction_state.dart

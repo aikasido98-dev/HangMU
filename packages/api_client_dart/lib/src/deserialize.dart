@@ -35,6 +35,7 @@ import 'package:hangmu_api/src/model/otp_verify.dart';
 import 'package:hangmu_api/src/model/otp_verify_device.dart';
 import 'package:hangmu_api/src/model/phone_change_pair.dart';
 import 'package:hangmu_api/src/model/post.dart';
+import 'package:hangmu_api/src/model/post_page.dart';
 import 'package:hangmu_api/src/model/profile.dart';
 import 'package:hangmu_api/src/model/profile_counts.dart';
 import 'package:hangmu_api/src/model/reaction_state.dart';
@@ -157,6 +158,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return PhoneChangePair.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Post':
           return Post.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PostPage':
+          return PostPage.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Profile':
           return Profile.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ProfileCounts':
