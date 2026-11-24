@@ -3,7 +3,7 @@
 | Trường | Nội dung |
 | --- | --- |
 | ID | DEC-065 |
-| Trạng thái | Decided (22/11/2026, theo APR-003). Bản 3: sửa sau ba lượt phản biện độc lập. Lượt dữ liệu và đồng thời có 13 phát hiện. Lượt độ khớp spec và lượt quyền riêng tư, an toàn trẻ em có 23 phát hiện. |
+| Trạng thái | Decided (22/11/2026, theo APR-003). Bản 3: sửa sau ba lượt phản biện độc lập. Lượt dữ liệu và đồng thời có 13 phát hiện. Lượt độ khớp spec và lượt quyền riêng tư, an toàn trẻ em có 23 phát hiện. Bản 4 (24/11/2026): sửa sau review code độc lập (9 phát hiện; các mục 3, 8, 9, 10, 11, 12, 16). |
 | Câu hỏi | Slice 04 (31 §31.6) làm bài viết chữ, feed, bình luận, Like và chia sẻ. Điều kiện ra: Hành trình 3 không ảnh (30 §30.7: đăng bài, gửi lại cùng key). Chương 12 dựa vào hook kiểm duyệt của 18 (slice 05), pipeline ảnh (06), thời gian chơi (17) và thông báo (14). Cần một cách làm duy nhất cho các điểm chưa có hoặc để ngỏ. |
 | Bối cảnh | (1) `PremodPolicy.evaluate` (18 §18.3.4) có 9 dòng luật. Danh sách từ khóa, strike, ảnh và hàng duyệt ADM-16 thuộc slice 05, 06. (2) R4 đếm bài theo ngày giờ Việt Nam, bình luận theo giờ. (3) Ẩn hồ sơ (DEC-064 mục 2) và hiển thị nội dung (R16) dùng tiêu chí khác nhau. (4) Tên miền chia sẻ chưa chọn (X-02, P-E E.1). (5) AC-COMM-01 đòi mọi request gửi lại song song nhận cùng bài, trong khi kho idempotency hiện tại trả 409 khi request đầu chưa xong (AC-API-11). (6) Nội dung công khai với mọi lứa tuổi (22.5), nên dấu vết kiểm duyệt trước của tác giả 13–15 tuổi không được thành kênh lộ tuổi (luật cứng "không bao giờ lộ tuổi của người khác"). |
 | Phương án | Theo từng mục ở phần Quyết định; phương án bị loại ghi ở cuối mỗi mục |
@@ -57,7 +57,7 @@
       - dưới 16 tuổi: 403 `MINR_AGE_RESTRICTED` (R39 chạy trước gate);
       - còn lại: 403 `FEATURE_DISABLED`, vì CsamGate của R20 (flag, kill switch và nguồn hash đã xác thực) luôn đóng trước slice 06. Slice 06 thêm phần còn lại theo thứ tự: số ảnh ≤ `comm.post.max_images` (422), rồi kiểm R29;
    5. chưa đồng ý điều khoản hiện hành trả 403 `CONSENT_REQUIRED` (HM-COMM-123);
-   6. kiểm dữ liệu (R1, R2, số mention của R7);
+   6. kiểm dữ liệu (R1, R2, số mention của R7). Chữ không có ký tự nào nhìn thấy được (chỉ khoảng trắng, ký tự vô hình như zero-width) coi là trống, như trường hồ sơ ở DEC-064 mục 6;
    7. giới hạn R4;
    8. hook.
 
@@ -133,9 +133,10 @@
    - Nhãn `audience_restriction` chỉ được nâng, không hạ (R41). Slice 05 thêm ngoại lệ: khi có action `set_audience_restriction` của moderator đang hiệu lực thì nhãn của action đó đứng (18 §18.3.4).
    - Người khác sửa hay xóa thì nhận 404 (AC-COMM-12).
    - Xóa bình luận của mình chỉ xét quyền tác giả và trạng thái, không xét bài còn hiện hay không. Người dùng luôn rút được nội dung của chính mình.
+   - Trạng thái được xóa theo bảng 12.4: `pending_moderation`, `published`, `hidden`. Bài, bình luận đã `removed` hoặc `rejected` được giữ làm bằng chứng và để kháng nghị, nên trả 409 `STATE_TRANSITION_INVALID`. R6 ("mọi trạng thái trừ `deleted`") đọc cùng bảng này; cách đọc chặt hơn thắng.
 9. **Like (R8, HM-COMM-113, HM-COMM-121).**
    - `PUT` tạo, `DELETE` gỡ, cả hai trả 200 `{liked, reaction_count}` và tự nhiên idempotent.
-   - `PUT` lên đích không hiện đầy đủ với người gọi (kể cả placeholder, tombstone) trả 404. Nội dung chưa `published` của chính mình trả 409 `STATE_TRANSITION_INVALID`.
+   - `PUT` lên đích không hiện đầy đủ với người gọi (kể cả placeholder, tombstone) trả 404. Chỉ nội dung chưa `published` của chính mình trả 409 `STATE_TRANSITION_INVALID`; nội dung đã đăng của chính mình mà không còn hiện với mình (ví dụ tác giả bài đã chặn mình) vẫn trả 404, để câu trả lời không cho biết thêm gì.
    - `DELETE` gỡ dòng của chính người gọi nếu dòng còn và đích chưa `deleted`, kể cả khi đích không còn hiện với họ. Ngoài ra thì trả như `PUT`.
    - `reaction.created` có khóa dedupe theo ngày giờ Việt Nam.
    - Danh sách người Like lọc từng dòng bằng predicate ẩn hồ sơ của DEC-064 mục 2 (`VISIBLE`), với `sees_under_16` là người xem thuộc nhóm dưới 18 tuổi. Như vậy danh sách bỏ người bị chặn, tài khoản đang chờ xóa, bị khóa, bị đình chỉ, và bỏ người dưới 16 tuổi khi người xem là người lớn. Số đếm giữ nguyên.
@@ -145,7 +146,7 @@
     - Cache của "Mới nhất":
       - `feed:latest:ids` giữ ID của `api.page.max_size + 1` bài `published` mới nhất trong `cache.feed.latest_ttl_seconds`; thiếu thì dựng lại từ DB;
       - trang đầu đọc các bài đó từ DB, áp đủ điều kiện của mục 5 trên dữ liệu hiện tại, sắp lại theo (`published_at`, `id`) hiện tại;
-      - nếu còn ít hơn `limit + 1` bài, đọc tiếp bằng keyset từ khóa cuối của cache;
+      - nếu còn ít hơn `limit + 1` bài, đọc tiếp bằng keyset từ khóa cuối của cache, kể cả khi cache được dựng lúc `api.page.max_size` còn nhỏ hơn;
       - `next_cursor` và `has_more` dựng như đường DB;
       - Redis lỗi thì đọc DB.
     - `GET /users/{id}/posts` trả 404 khi hồ sơ ẩn với người xem (DEC-064 mục 2). Chủ hồ sơ thấy mọi trạng thái trừ `deleted`, keyset (`created_at`, `id`) giảm như 12.6. Người khác chỉ thấy bài hiện theo mục 5, keyset (`published_at`, `id`) giảm: thứ tự theo lúc tạo sẽ lộ bài nào từng chờ duyệt (mục 16).
@@ -158,7 +159,7 @@
       - thấy được nội dung như đã lưu sau hook: với nội dung `adults_only`, chỉ người lớn theo mục 5.
 
       Người không hợp lệ bị bỏ, không báo lỗi.
-    - `GET /users/mention-candidates` lọc ứng viên theo cùng điều kiện. Khi có `post_id`, ứng viên còn phải thấy được bài đó. Bài đó phải hiện với người gọi theo mục 5; nếu không thì trả 422 như ID không tồn tại.
+    - `GET /users/mention-candidates` chỉ lọc theo các điều kiện không phụ thuộc bài: tài khoản, chặn với người viết, R43 theo người viết. Các điều kiện phụ thuộc bài (chặn với tác giả bài, nội dung `adults_only`) chỉ áp lúc lưu mention, lặng lẽ. Một danh sách đổi theo bài sẽ cho biết ai 16–17 tuổi hay ai đang chặn tác giả bài (R38). Vì vậy câu "chỉ gợi ý người xem được nội dung" của HM-COMM-107 được đáp ứng ở chỗ mention tới những người đó không bao giờ có hiệu lực và không sinh thông báo. `post_id` vẫn phải là bài hiện với người gọi theo mục 5; nếu không thì trả 422 như ID không tồn tại.
     - Slice 04 tìm theo tiền tố của `nickname_normalized`; slice 15 thêm trigram.
     - Yêu cầu tới slice 05: người lớn bị CG-1 hạn chế với trẻ không là ứng viên, không là mention hợp lệ khi người viết dưới 18 tuổi.
 12. **Sự kiện và version.**
@@ -166,7 +167,7 @@
     - `version` tăng ở mỗi lần sửa và mỗi lần đổi trạng thái (kể cả xóa và hành động của moderator), nên các khóa `content.status_changed:{type}:{id}:{to}:{version}` không bao giờ trùng và ETag luôn đổi theo. Chỉ tác giả nhận `version` và ETag (mục 16).
     - Thêm `comment.updated` `{comment_id, post_id, version}` cho mỗi lần sửa bình luận. `post.updated` và `comment.updated` mang `added_mention_ids` để slice 14 báo đúng người mới được nhắc (R7).
     - Cờ thông báo tính trong transaction ghi, như `notify_followee` của DEC-064:
-      - `comment.created` mang `notify_post_author` và `notify_parent_author`. Cờ là false khi người nhận là người viết, có quan hệ chặn, hoặc người nhận ẩn với người viết theo `VISIBLE` (người viết lớn, người nhận dưới 16 tuổi: AC-COMM-37);
+      - `comment.created` mang `notify_post_author` và `notify_parent_author`. `notify_parent_author` nói về tác giả của bình luận cấp 1 mà `parent_id` trỏ tới, người nhận `social.reply` theo 17 (dòng 2); tác giả của một trả lời được đáp nhận tin qua mention của R3. Cờ là false khi người nhận là người viết, có quan hệ chặn, hoặc người nhận ẩn với người viết theo `VISIBLE` (người viết lớn, người nhận dưới 16 tuổi: AC-COMM-37);
       - `reaction.created` mang `notify_author`, false khi danh sách người Like của mục 9 giấu người Like với tác giả.
     - Yêu cầu tới slice 14: cờ false thì không tạo thông báo; kiểm lại lúc gửi và lúc tải; không tính các người đó vào `{n}`.
     - Payload chỉ gồm ID, enum và cờ.
@@ -192,6 +193,7 @@
     - Danh sách bài ở PROF-01, PROF-02; khối Home "Bài mới trong cộng đồng".
 16. **Không để dấu vết kiểm duyệt trước lộ tuổi.** Mọi bài, bình luận của tác giả 13–15 tuổi đều chờ duyệt (R40), nên dấu vết chờ duyệt gần như là dấu hiệu của nhóm tuổi.
     - Người khác nhận bài không có `version`, `created_at` và ETag; thời gian hiển thị là `published_at`.
+    - Người khác chỉ thấy `edited_at` khi bài được sửa sau lúc đăng. Một bản sửa lúc bài còn chờ duyệt không để lại dấu (nhãn "Đã chỉnh sửa" và giờ sửa sớm hơn giờ đăng).
     - ID bài là UUID ngẫu nhiên (v4) thay cho UUIDv7 của P-G G.1, vì UUIDv7 mang lúc gửi.
     - Duyệt lại một bài đã từng đăng thì giữ `published_at` đầu tiên (slice 05).
     - Bình luận giữ `created_at` của 12.6 vì luồng sắp theo trường này. Một bình luận chờ duyệt, khi được duyệt, hiện ở vị trí lúc gửi. Rủi ro còn lại này ghi ở CR-294 để PO quyết.
