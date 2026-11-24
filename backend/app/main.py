@@ -56,6 +56,7 @@ from .modules.auth.sms import SMS_TIMEOUT, sms_sender_for
 from .modules.auth.tokens import TokenSigner, signing_keys
 from .modules.community.api import router as community_router
 from .modules.community.comment_api import router as comment_router
+from .modules.community.comments import Comments
 from .modules.community.deps import Deps
 from .modules.community.gates import Gates
 from .modules.community.posts import Posts
@@ -104,7 +105,7 @@ def _attach_commands(app: FastAPI, database: Database | None, http: httpx2.Async
     app.state.consents = app.state.profiles = app.state.accounts = None
     app.state.views = app.state.follows = app.state.lists = None
     app.state.owner_confirmation = app.state.phone_change = app.state.posts = None
-    app.state.threads = None
+    app.state.comments = app.state.threads = None
     if database is None:
         return
     settings, registry, config = app.state.settings, app.state.registry, app.state.config
@@ -140,7 +141,7 @@ def _attach_commands(app: FastAPI, database: Database | None, http: httpx2.Async
     gates = Gates(app.state.consents)
     community = Deps(database, config, clock, gates, RulePolicy(config, clock), app.state.cursors)
     app.state.posts = Posts(database, config, clock, gates, community.premod)
-    app.state.threads = Threads(community)
+    app.state.comments, app.state.threads = Comments(community), Threads(community)
 
 
 def _include_routers(app: FastAPI) -> None:

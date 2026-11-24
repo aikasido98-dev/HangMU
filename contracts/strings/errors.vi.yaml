@@ -45,3 +45,4 @@ MEDIA_DISABLED: Tạm thời chưa tải ảnh lên được. Bạn chọn một
 PROF_FOLLOW_LIMIT: Bạn đã theo dõi số người tối đa. Bỏ theo dõi bớt để theo dõi người mới.
 COMM_EDIT_WINDOW_CLOSED: Đã quá thời gian được sửa nội dung này.
 COMM_CONTENT_BLOCKED: Nội dung này chưa đăng được vì không phù hợp quy tắc cộng đồng. Bạn sửa lại rồi gửi nhé.
+COMM_COMMENTS_CLOSED: Bài viết này đã đóng bình luận.
