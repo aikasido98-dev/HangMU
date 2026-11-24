@@ -9,12 +9,13 @@ File này cho PO theo dõi sản phẩm đã làm tới đâu. Agent cập nhậ
 ## 1. Tóm tắt
 
 - **Tổng tiến độ MVP: khoảng 13%.** Cách tính ở mục 5. Theo cách tính này, cuối slice 02 là 10,8%; con số 13% báo ngày 21/11 tính theo cách cũ, cao hơn thực tế.
+- **Backend của slice 04 đã xong** và đã qua review code độc lập; 9 lỗi review tìm ra đều đã sửa. 15 commit cuối đang được kiểm trong bản export sạch trước khi vào `main`.
 - **Đã xong, đã vào `main`:**
   - slice 00, 01, 02;
   - phần bài viết của slice 04: đăng, đọc, sửa, xóa bài; gửi lại cùng khóa chỉ tạo một bài.
 - **Đang làm: slice 04**, gồm bài viết, bảng tin, bình luận, Like, chia sẻ.
-  - Backend: phần còn lại (bình luận, Like, bảng tin, bài của một người, gợi ý mention, Hành trình 3) đã có code và test chạy xanh, đang chia commit và kiểm.
-  - App di động: chưa làm.
+  - Backend: xong; bình luận, Like, bảng tin, bài của một người, gợi ý mention và Hành trình 3 đang được kiểm.
+  - App di động: bắt đầu ngay sau đây.
 - **Chờ PO quyết định:** CR-292, CR-293, CR-294 (mục 6). Không có việc nào bị chặn vì đang chờ.
 
 ## 2. Trạng thái từng slice
@@ -27,7 +28,7 @@ Theo kế hoạch ở spec 31 §31.6.
 | 01 | Đăng ký, đăng nhập bằng OTP, phiên, kiểm tuổi, mã mời beta | Xong: Hành trình 1, 2 pass |
 | 02 | Hồ sơ, nickname, mức hiển thị, theo dõi | Xong: ma trận mức hiển thị pass |
 | 03 | Admin nền: staff, MFA, phân quyền, xem audit, cấu hình duyệt hai người | Chưa làm, sẽ làm sau slice 04 |
-| 04 | Bài viết chữ, bảng tin, bình luận, Like, chia sẻ | **Đang làm, khoảng 60%** (mục 3) |
+| 04 | Bài viết chữ, bảng tin, bình luận, Like, chia sẻ | **Đang làm, khoảng 65%** (mục 3) |
 | 05 | Báo cáo, chặn, lọc từ khóa, hàng duyệt, xử phạt, kháng nghị | Chưa làm |
 | 06 | Ảnh và pipeline media (sau flag) | Chưa làm |
 | 07 | Đồng ý, văn bản pháp lý, xóa tài khoản, xuất dữ liệu | Chưa làm |
@@ -56,18 +57,23 @@ Theo kế hoạch ở spec 31 §31.6.
 - [x] Kiểm tra trước khi ghi, giới hạn chống spam, mention.
 - [x] API đăng, đọc, sửa, xóa bài (đã vào `main`).
 
-Code và test xanh, đang chia commit và kiểm:
+Code và test xanh, đã commit, đang kiểm trong bản export sạch:
 
 - [x] Bình luận và trả lời: tombstone, placeholder "Nội dung đã ẩn".
 - [x] Like và danh sách người Like.
 - [x] Bảng tin "Mới nhất" (có cache) và "Theo dõi".
 - [x] Bài của một người; gợi ý mention.
-- [x] Test Hành trình 3.
+- [x] Test Hành trình 3 (điều kiện ra của slice) và các test ma trận TC-COMM-003, 008, 011, 012, 013, 026, 028, 030.
+- [x] Review code độc lập: 9 phát hiện, đã sửa hết. Cụ thể:
+  - cờ thông báo trả lời đúng người nhận;
+  - gợi ý mention không còn lộ tuổi hay quan hệ chặn;
+  - sửa bài lúc chờ duyệt không để lại dấu;
+  - nội dung bị gỡ không cho tác giả xóa;
+  - chữ toàn ký tự vô hình coi là trống;
+  - các lỗi nhỏ về mã lỗi và bộ đếm.
 
 Còn lại:
 
-- [ ] Review code độc lập (đang chạy), rồi sửa các lỗi review tìm ra.
-- [ ] Test theo đúng các TC dạng ma trận: TC-COMM-003, 008, 011, 012, 026, 028, 030.
 - [ ] App di động:
   - tab Cộng đồng, các màn COMM-01…04;
   - bản nháp trên máy;
@@ -98,9 +104,9 @@ Phần đang làm chưa được tính vào cột này.
 ## 5. Cách tính tổng tiến độ
 
 1. Tính tỷ lệ cho bốn loại ở mục 4 (HM, AC, TC, màn hình), rồi lấy trung bình cộng.
-2. Phần đang làm được tính theo mức hoàn thành của slice. Slice 04 hiện tính 60% cho HM, AC, TC (backend gần xong) và 0% cho màn hình (app chưa làm).
+2. Phần đang làm được tính theo mức hoàn thành của slice. Slice 04 hiện tính 65% cho HM, AC, TC (backend xong) và 0% cho màn hình (app chưa làm).
 
-Kết quả hôm nay: (14,6% + 10,3% + 8,6% + 18,9%) / 4 ≈ **13%**.
+Kết quả hôm nay, với slice 04 tính 65%: (14,9% + 10,7% + 8,8% + 18,9%) / 4 ≈ **13%**.
 
 ## 6. Việc chờ PO quyết định
 
@@ -122,6 +128,7 @@ Cả ba CR đều ở trạng thái "Đề xuất – chưa duyệt". Agent khô
 
 | Ngày | Nội dung |
 | --- | --- |
+| 24/11/2026 (tối) | Review code độc lập phần backend slice 04: 9 phát hiện, đã sửa hết và ghi vào DEC-065 bản 4. Đã commit toàn bộ backend slice 04: 4 commit sửa lỗi, 10 commit tính năng và test. 15 commit đang được kiểm. Thêm test ma trận theo đúng các TC của spec. |
 | 24/11/2026 | Lập file này. Phần bài viết của slice 04 vào `main` (11 commit, đều đã kiểm). Slice 02 vào `main` hoàn toàn, gồm 5 lỗi review đã sửa. Bình luận, Like, bảng tin, bài của một người, gợi ý mention và Hành trình 3 có code và test xanh (457 test backend qua). |
 | 22/11/2026 | DEC-065 bản 3 sau phản biện về quyền riêng tư và độ khớp spec; CR-294. |
 | 21/11/2026 | Slice 02 xong (hồ sơ, theo dõi, mức hiển thị, app di động PROF-01…06, PRIV-01). |
