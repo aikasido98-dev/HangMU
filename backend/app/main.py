@@ -55,8 +55,10 @@ from .modules.auth.sessions import SessionService
 from .modules.auth.sms import SMS_TIMEOUT, sms_sender_for
 from .modules.auth.tokens import TokenSigner, signing_keys
 from .modules.community.api import router as community_router
+from .modules.community.deps import Deps
 from .modules.community.gates import Gates
 from .modules.community.posts import Posts
+from .modules.community.threads import Threads
 from .modules.moderation.premod import RulePolicy
 from .modules.privacy.api import router as privacy_router
 from .modules.privacy.consents import ConsentService
@@ -101,6 +103,7 @@ def _attach_commands(app: FastAPI, database: Database | None, http: httpx2.Async
     app.state.consents = app.state.profiles = app.state.accounts = None
     app.state.views = app.state.follows = app.state.lists = None
     app.state.owner_confirmation = app.state.phone_change = app.state.posts = None
+    app.state.threads = None
     if database is None:
         return
     settings, registry, config = app.state.settings, app.state.registry, app.state.config
@@ -134,7 +137,9 @@ def _attach_commands(app: FastAPI, database: Database | None, http: httpx2.Async
     app.state.follows = Follows(database, config, clock)
     app.state.lists = FollowLists(database, config, app.state.cursors)
     gates = Gates(app.state.consents)
-    app.state.posts = Posts(database, config, clock, gates, RulePolicy(config, clock))
+    community = Deps(database, config, clock, gates, RulePolicy(config, clock), app.state.cursors)
+    app.state.posts = Posts(database, config, clock, gates, community.premod)
+    app.state.threads = Threads(community)
 
 
 def _attach_probes(app: FastAPI, database: Database | None) -> None:

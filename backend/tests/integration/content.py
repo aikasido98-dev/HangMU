@@ -45,15 +45,22 @@ async def add_post(
 
 
 async def add_comment(
-    w: SimpleNamespace, post: UUID, author: UUID, at: datetime, status: str = "published"
+    w: SimpleNamespace,
+    post: UUID,
+    author: UUID,
+    at: datetime,
+    status: str = "published",
+    *,
+    parent: UUID | None = None,
 ) -> UUID:
     comment = uuid7()
     await w.sql(
-        "INSERT INTO comments (id, post_id, author_id, body, status, created_at)"
-        " VALUES (:i, :p, :a, 'Đồng ý', :s, :t)",
+        "INSERT INTO comments (id, post_id, author_id, parent_comment_id, body, status, created_at)"
+        " VALUES (:i, :p, :a, :parent, 'Đồng ý', :s, :t)",
         i=comment,
         p=post,
         a=author,
+        parent=parent,
         s=status,
         t=at,
     )

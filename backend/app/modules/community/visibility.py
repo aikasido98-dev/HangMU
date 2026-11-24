@@ -68,3 +68,30 @@ def hidden_for_minor(c: str = "c", a: str = "a") -> str:
 
 
 VIEWER_ADULT = "SELECT age_band = '18_plus' AND NOT age_review_lock FROM users WHERE id = :viewer"
+
+
+def comment_kind(c: str = "c", a: str = "a", *, top: bool) -> str:
+    """How a comment appears to the viewer (DEC-065 item 6): ``comment``, ``hidden_for_minor``,
+    ``tombstone`` (top-level only, while one of its replies still appears), or NULL when it does
+    not appear at all."""
+    shown, hidden = comment_open(c, a), hidden_for_minor(c, a)
+    if not top:
+        return f"CASE WHEN {shown} THEN 'comment' WHEN {hidden} THEN 'hidden_for_minor' END"
+    replies = (
+        "EXISTS (SELECT 1 FROM comments r JOIN users ra ON ra.id = r.author_id"  # noqa: S608
+        f" WHERE r.parent_comment_id = {c}.id"
+        f" AND ({comment_open('r', 'ra')} OR {hidden_for_minor('r', 'ra')}))"
+    )
+    return (
+        f"CASE WHEN {shown} THEN 'comment' WHEN {hidden} THEN 'hidden_for_minor'"
+        f" WHEN {replies} THEN 'tombstone' END"
+    )
+
+
+def tombstone(c: str = "c", a: str = "a") -> str:
+    """The kind of a tombstone, in this order: deleted (by its author, rejected, or the account is
+    gone: 12.4, 20.3.4), removed by a moderator, or unavailable to this viewer."""
+    return (
+        f"CASE WHEN {c}.status IN ('deleted', 'rejected') OR {a}.status = 'deleted' THEN 'deleted'"
+        f" WHEN {c}.status IN ('hidden', 'removed') THEN 'removed' ELSE 'unavailable' END"
+    )
