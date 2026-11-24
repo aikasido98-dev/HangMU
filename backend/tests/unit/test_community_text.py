@@ -25,3 +25,9 @@ def test_hm_comm_116_only_http_and_https_links_count() -> None:
 
 def test_nfc_comes_after_the_removals() -> None:
     assert normalize("Cafe" + RLO + chr(0x0301)) == "Caf" + chr(0x00E9)
+
+
+def test_a_text_with_nothing_visible_is_empty() -> None:
+    zero_width, joiner, no_break = chr(0x200B), chr(0x2060), chr(0x00A0)
+    assert normalize(f" {zero_width}{joiner} {no_break} ") == ""
+    assert normalize(f"{zero_width}Hi") == f"{zero_width}Hi"  # kept when something shows

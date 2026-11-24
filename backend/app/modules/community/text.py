@@ -15,17 +15,22 @@ _BIDI = frozenset(
     map(chr, (0x061C, 0x200E, 0x200F, *range(0x202A, 0x202F), *range(0x2066, 0x206A)))
 )
 _KEEP = frozenset(map(chr, (0x09, 0x0A)))  # tab, line break
+_INVISIBLE = frozenset({"Cc", "Cf", "Zs", "Zl", "Zp"})  # controls, format characters, spaces
 _LINK = re.compile(r"(?i)\bhttps?://[^\s<>]+")
 
 
 def normalize(raw: str) -> str:
     """What is stored and shown for ``raw``. NFC comes after the removals, so a dropped character
-    never splits a letter from its mark."""
+    never splits a letter from its mark. A text with nothing visible (spaces, zero-width and other
+    format characters only) is empty."""
     unified = raw.replace(chr(13) + chr(10), chr(10)).replace(chr(13), chr(10))
     kept = "".join(
         c for c in unified if c not in _BIDI and (c in _KEEP or unicodedata.category(c) != "Cc")
     )
-    return unicodedata.normalize("NFC", kept).strip()
+    text = unicodedata.normalize("NFC", kept).strip()
+    if all(unicodedata.category(c) in _INVISIBLE for c in text):
+        return ""
+    return text
 
 
 def has_link(body: str) -> bool:
