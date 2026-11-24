@@ -121,7 +121,7 @@ _responseData = rawData == null ? null : deserialize<Post, Post>(rawData, 'Post'
   }
 
   /// Xóa bài (COMM-03)
-  /// Tác giả xóa ở mọi trạng thái; gọi lại vẫn 204. Bài xóa rồi trả 404 với mọi người, kể cả tác giả; bình luận của bài không còn hiện (R6, HM-COMM-120). Người khác nhận 404.
+  /// Tác giả xóa bài đang chờ duyệt, đã đăng hoặc bị ẩn; gọi lại vẫn 204. Bài bị gỡ hoặc bị từ chối được giữ làm bằng chứng: 409 &#x60;STATE_TRANSITION_INVALID&#x60; (bảng 12.4, DEC-065 mục 8). Bài xóa rồi trả 404 với mọi người, kể cả tác giả; bình luận của bài không còn hiện (R6, HM-COMM-120). Người khác nhận 404.
   ///
   /// Parameters:
   /// * [postId] 

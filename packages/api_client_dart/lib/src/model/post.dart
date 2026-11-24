@@ -203,7 +203,7 @@ class Post {
 
 
 
-      /// Có giá trị thì hiện nhãn \"Đã chỉnh sửa\"
+      /// Có giá trị thì hiện nhãn \"Đã chỉnh sửa\". Người khác chỉ thấy khi bài được sửa sau lúc đăng (DEC-065 mục 16)
   @JsonKey(
     
     name: r'edited_at',

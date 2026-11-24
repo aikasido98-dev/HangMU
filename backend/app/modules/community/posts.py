@@ -83,6 +83,7 @@ _DELETE = text(
     " version = version + 1 WHERE id = :id"
 )
 EDITABLE = frozenset({"pending_moderation", "published"})
+KEPT = frozenset({"removed", "rejected"})  # 12.4: no author delete; kept for evidence and appeal
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,7 +95,11 @@ class Draft:
 
 def card_json(row: Any, viewer: UUID) -> dict[str, Any]:
     """A post as 12 §12.6 returns it (``post`` and ``post_card``); ``version`` and ``created_at``
-    only to its author (DEC-065 item 16)."""
+    only to its author, and to others ``edited_at`` only for an edit after publication, so a post
+    edited while it waited for a moderator shows no trace of the wait (DEC-065 item 16)."""
+    mine = row.author_id == viewer
+    published, edited = row.published_at, row.edited_at
+    shown_edit = edited if mine or (edited and published and edited > published) else None
     card = {
         "id": row.id,
         "author": {
@@ -110,9 +115,9 @@ def card_json(row: Any, viewer: UUID) -> dict[str, Any]:
         "reaction_count": row.reaction_count,
         "liked": row.liked,
         "published_at": row.published_at,
-        "edited_at": row.edited_at,
+        "edited_at": shown_edit,
     }
-    if row.author_id == viewer:
+    if mine:
         card |= {"version": row.version, "created_at": row.created_at}
     return card
 
@@ -258,6 +263,8 @@ class Posts:
                 raise AppError(CoreError.NOT_FOUND, "post not found")
             if row.status == "deleted":
                 return  # repeating a delete changes nothing
+            if row.status in KEPT:
+                raise AppError(CoreError.STATE_TRANSITION_INVALID, "this post cannot be deleted")
             await session.execute(_DELETE, {"id": post_id, "now": self._clock.now()})
             await self._changed(session, post_id, row.status, "deleted", row.version + 1)
 

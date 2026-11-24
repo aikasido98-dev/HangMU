@@ -214,3 +214,33 @@ async def test_ac_comm_39_a_locked_account_still_deletes_its_posts(w: SimpleName
     assert error(await patch(w, author, post, "Sửa")) == (403, "MINR_AGE_RESTRICTED")
     gone = await w.client.delete(f"/posts/{post}", headers=await w.bearer(author))
     assert gone.status_code == 204
+
+
+@pytest.mark.anyio
+async def test_others_never_see_an_edit_made_while_the_post_waited(w: SimpleNamespace) -> None:
+    use_hook(w, Hook(Decision.HOLD, "threat"))
+    author, reader = await writer(w), await writer(w)
+    post = (await send_post(w, author)).json()["id"]
+    w.clock.advance(timedelta(minutes=20))
+    assert (await patch(w, author, post, "Sửa lỗi chính tả")).status_code == 200
+    w.clock.advance(timedelta(hours=4))
+    await w.sql(  # a moderator approves it (R18: published_at is the time of approval)
+        "UPDATE posts SET status = 'published', published_at = :t WHERE id = :i",
+        t=T0 + timedelta(hours=4, minutes=20),
+        i=post,
+    )
+    seen = await w.client.get(f"/posts/{post}", headers=await w.bearer(reader))
+    assert seen.json()["edited_at"] is None  # DEC-065 item 16
+    own = await w.client.get(f"/posts/{post}", headers=await w.bearer(author))
+    assert own.json()["edited_at"] == "2026-11-20T18:20:00Z"
+
+
+@pytest.mark.anyio
+async def test_removed_and_rejected_posts_stay_for_evidence_and_appeal(w: SimpleNamespace) -> None:
+    author = await writer(w)
+    for status in ("removed", "rejected"):
+        post = (await send_post(w, author, f"Bài {status}")).json()["id"]
+        await w.sql("UPDATE posts SET status = :s WHERE id = :i", s=status, i=post)
+        kept = await w.client.delete(f"/posts/{post}", headers=await w.bearer(author))
+        assert error(kept) == (409, "STATE_TRANSITION_INVALID"), status
+        assert tuple(await stored(w, post))[1] == status

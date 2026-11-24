@@ -920,8 +920,10 @@ paths:
       tags: [community]
       summary: Xóa bài (COMM-03)
       description: >-
-        Tác giả xóa ở mọi trạng thái; gọi lại vẫn 204. Bài xóa rồi trả 404 với mọi người, kể cả
-        tác giả; bình luận của bài không còn hiện (R6, HM-COMM-120). Người khác nhận 404.
+        Tác giả xóa bài đang chờ duyệt, đã đăng hoặc bị ẩn; gọi lại vẫn 204. Bài bị gỡ hoặc bị từ
+        chối được giữ làm bằng chứng: 409 `STATE_TRANSITION_INVALID` (bảng 12.4, DEC-065 mục 8). Bài
+        xóa rồi trả 404 với mọi người, kể cả tác giả; bình luận của bài không còn hiện (R6,
+        HM-COMM-120). Người khác nhận 404.
       x-requirements: [HM-COMM-120, HM-COMM-127]
       x-nfr-class: c2
       x-rate-limit-class: write
@@ -1570,7 +1572,9 @@ components:
         edited_at:
           type: [string, 'null']
           format: date-time
-          description: Có giá trị thì hiện nhãn "Đã chỉnh sửa"
+          description: >-
+            Có giá trị thì hiện nhãn "Đã chỉnh sửa". Người khác chỉ thấy khi bài được sửa sau lúc
+            đăng (DEC-065 mục 16)
     CursorPage:
       type: object
       required: [data, next_cursor, has_more]
