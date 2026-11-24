@@ -9,10 +9,12 @@ import 'dart:convert';
 import 'package:hangmu_api/src/deserialize.dart';
 import 'package:dio/dio.dart';
 
+import 'package:hangmu_api/src/model/comment_page.dart';
 import 'package:hangmu_api/src/model/create_post_request.dart';
 import 'package:hangmu_api/src/model/edit_post_request.dart';
 import 'package:hangmu_api/src/model/error_envelope.dart';
 import 'package:hangmu_api/src/model/post.dart';
+import 'package:hangmu_api/src/model/reply_page.dart';
 
 class CommunityApi {
 
@@ -264,6 +266,182 @@ _responseData = rawData == null ? null : deserialize<Post, Post>(rawData, 'Post'
     }
 
     return Response<Post>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Bình luận cấp 1 của bài (COMM-03)
+  /// Cũ nhất trước theo (&#x60;created_at&#x60;, &#x60;id&#x60;). Mỗi dòng là bình luận, placeholder &#x60;hidden_for_minor&#x60; hoặc tombstone (chỉ khi còn trả lời hiện); mọi bộ lọc nằm trong truy vấn trước khi cắt trang (DEC-065 mục 6). Bài không hiện với người xem trả 404.
+  ///
+  /// Parameters:
+  /// * [postId] 
+  /// * [cursor] - Cursor mờ do server cấp, ký HMAC, gắn với người gọi và bộ lọc (HM-API-209)
+  /// * [limit] - Mặc định api.page.default_limit; lớn hơn api.page.max_size thì bị cắt (HM-API-205)
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [CommentPage] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<CommentPage>> listComments({ 
+    required String postId,
+    String? cursor,
+    int? limit,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/posts/{post_id}/comments'.replaceAll('{' r'post_id' '}', postId.toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'userBearer',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _queryParameters = <String, dynamic>{
+      if (cursor != null) r'cursor': cursor,
+      if (limit != null) r'limit': limit,
+    };
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      queryParameters: _queryParameters,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    CommentPage? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<CommentPage, CommentPage>(rawData, 'CommentPage', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<CommentPage>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Luồng trả lời (COMM-04)
+  /// 404 trừ khi bình luận cấp 1 hiện với người xem, kể cả dưới dạng tombstone hay placeholder; &#x60;parent&#x60; là bình luận đó ở đúng dạng ấy (DEC-065 mục 6).
+  ///
+  /// Parameters:
+  /// * [commentId] 
+  /// * [cursor] - Cursor mờ do server cấp, ký HMAC, gắn với người gọi và bộ lọc (HM-API-209)
+  /// * [limit] - Mặc định api.page.default_limit; lớn hơn api.page.max_size thì bị cắt (HM-API-205)
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [ReplyPage] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<ReplyPage>> listReplies({ 
+    required String commentId,
+    String? cursor,
+    int? limit,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/comments/{comment_id}/replies'.replaceAll('{' r'comment_id' '}', commentId.toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'userBearer',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _queryParameters = <String, dynamic>{
+      if (cursor != null) r'cursor': cursor,
+      if (limit != null) r'limit': limit,
+    };
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      queryParameters: _queryParameters,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    ReplyPage? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<ReplyPage, ReplyPage>(rawData, 'ReplyPage', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<ReplyPage>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

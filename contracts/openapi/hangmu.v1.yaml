@@ -937,6 +937,59 @@ paths:
           $ref: '#/components/responses/RateLimited'
         default:
           $ref: '#/components/responses/Error'
+  /posts/{post_id}/comments:
+    get:
+      operationId: listComments
+      tags: [community]
+      summary: Bình luận cấp 1 của bài (COMM-03)
+      description: >-
+        Cũ nhất trước theo (`created_at`, `id`). Mỗi dòng là bình luận, placeholder
+        `hidden_for_minor` hoặc tombstone (chỉ khi còn trả lời hiện); mọi bộ lọc nằm trong truy vấn
+        trước khi cắt trang (DEC-065 mục 6). Bài không hiện với người xem trả 404.
+      x-requirements: [HM-COMM-105, HM-COMM-106, HM-COMM-112, HM-COMM-125]
+      x-nfr-class: c1
+      x-rate-limit-class: read
+      security: [{userBearer: []}]
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Một trang
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CommentPage'}
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
+  /comments/{comment_id}/replies:
+    get:
+      operationId: listReplies
+      tags: [community]
+      summary: Luồng trả lời (COMM-04)
+      description: >-
+        404 trừ khi bình luận cấp 1 hiện với người xem, kể cả dưới dạng tombstone hay placeholder;
+        `parent` là bình luận đó ở đúng dạng ấy (DEC-065 mục 6).
+      x-requirements: [HM-COMM-105, HM-COMM-106, HM-COMM-112]
+      x-nfr-class: c1
+      x-rate-limit-class: read
+      security: [{userBearer: []}]
+      parameters:
+        - $ref: '#/components/parameters/CommentId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Một trang trả lời
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ReplyPage'}
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
   /app/version-policy:
     get:
       operationId: getAppVersionPolicy
@@ -1098,6 +1151,11 @@ components:
       schema: {type: string, format: uuid}
     PostId:
       name: post_id
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    CommentId:
+      name: comment_id
       in: path
       required: true
       schema: {type: string, format: uuid}
@@ -1575,6 +1633,54 @@ components:
           description: >-
             Có giá trị thì hiện nhãn "Đã chỉnh sửa". Người khác chỉ thấy khi bài được sửa sau lúc
             đăng (DEC-065 mục 16)
+    Comment:
+      type: object
+      additionalProperties: false
+      description: >-
+        `kind = comment`: bình luận đầy đủ (`version` chỉ cho tác giả). `hidden_for_minor`:
+        placeholder "Nội dung đã ẩn", không tác giả, không nội dung (R42). `tombstone`: bình luận cấp
+        1 không còn hiện nhưng còn trả lời hiện, không tác giả, không nội dung (HM-COMM-105).
+      required: [id, post_id, parent_comment_id, kind, reply_count, created_at]
+      properties:
+        id: {type: string, format: uuid}
+        post_id: {type: string, format: uuid}
+        parent_comment_id: {type: [string, 'null'], format: uuid}
+        kind: {type: string, enum: [comment, hidden_for_minor, tombstone]}
+        tombstone:
+          type: string
+          enum: [deleted, removed, unavailable]
+          description: Chỉ khi `kind = tombstone` (DEC-065 mục 6)
+        author: {$ref: '#/components/schemas/Author'}
+        body: {type: string}
+        status: {$ref: '#/components/schemas/ContentStatus'}
+        audience_restriction: {$ref: '#/components/schemas/AudienceRestriction'}
+        reply_count: {type: integer, minimum: 0}
+        reaction_count: {type: integer, minimum: 0}
+        liked: {type: boolean}
+        version: {type: integer, minimum: 1, description: Chỉ tác giả; cũng là ETag}
+        created_at: {type: string, format: date-time}
+        edited_at: {type: [string, 'null'], format: date-time}
+    CommentPage:
+      type: object
+      additionalProperties: false
+      required: [data, next_cursor, has_more]
+      properties:
+        data:
+          type: array
+          items: {$ref: '#/components/schemas/Comment'}
+        next_cursor: {type: [string, 'null']}
+        has_more: {type: boolean}
+    ReplyPage:
+      type: object
+      additionalProperties: false
+      required: [parent, data, next_cursor, has_more]
+      properties:
+        parent: {$ref: '#/components/schemas/Comment'}
+        data:
+          type: array
+          items: {$ref: '#/components/schemas/Comment'}
+        next_cursor: {type: [string, 'null']}
+        has_more: {type: boolean}
     CursorPage:
       type: object
       required: [data, next_cursor, has_more]

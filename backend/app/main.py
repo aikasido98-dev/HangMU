@@ -55,6 +55,7 @@ from .modules.auth.sessions import SessionService
 from .modules.auth.sms import SMS_TIMEOUT, sms_sender_for
 from .modules.auth.tokens import TokenSigner, signing_keys
 from .modules.community.api import router as community_router
+from .modules.community.comment_api import router as comment_router
 from .modules.community.deps import Deps
 from .modules.community.gates import Gates
 from .modules.community.posts import Posts
@@ -142,6 +143,18 @@ def _attach_commands(app: FastAPI, database: Database | None, http: httpx2.Async
     app.state.threads = Threads(community)
 
 
+def _include_routers(app: FastAPI) -> None:
+    for router in (
+        config_router,
+        auth_router,
+        privacy_router,
+        profile_router,
+        community_router,
+        comment_router,
+    ):
+        app.include_router(router)
+
+
 def _attach_probes(app: FastAPI, database: Database | None) -> None:
     @app.get("/healthz", include_in_schema=False)
     async def healthz() -> dict[str, str]:
@@ -221,11 +234,7 @@ def create_app(
     app.state.rate_limiter = RateLimiter(redis, config, clock) if redis is not None else None
     _attach_commands(app, database, http)
     install_error_handlers(app)
-    app.include_router(config_router)
-    app.include_router(auth_router)
-    app.include_router(privacy_router)
-    app.include_router(profile_router)
-    app.include_router(community_router)
+    _include_routers(app)
     app.add_middleware(RateLimitHeadersMiddleware)
     app.add_middleware(TelemetryMiddleware)
     app.add_middleware(RequestContextMiddleware)

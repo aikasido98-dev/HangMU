@@ -2,6 +2,8 @@ import 'package:hangmu_api/src/model/account.dart';
 import 'package:hangmu_api/src/model/author.dart';
 import 'package:hangmu_api/src/model/change_my_consent_request.dart';
 import 'package:hangmu_api/src/model/client_config.dart';
+import 'package:hangmu_api/src/model/comment.dart';
+import 'package:hangmu_api/src/model/comment_page.dart';
 import 'package:hangmu_api/src/model/confirm_owner200_response.dart';
 import 'package:hangmu_api/src/model/confirm_owner_request.dart';
 import 'package:hangmu_api/src/model/create_post_request.dart';
@@ -34,6 +36,7 @@ import 'package:hangmu_api/src/model/profile.dart';
 import 'package:hangmu_api/src/model/profile_counts.dart';
 import 'package:hangmu_api/src/model/refresh_request.dart';
 import 'package:hangmu_api/src/model/relationship.dart';
+import 'package:hangmu_api/src/model/reply_page.dart';
 import 'package:hangmu_api/src/model/session_list.dart';
 import 'package:hangmu_api/src/model/session_list_data_inner.dart';
 import 'package:hangmu_api/src/model/set_my_identity200_response.dart';
@@ -75,6 +78,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ChangeMyConsentRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ClientConfig':
           return ClientConfig.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'Comment':
+          return Comment.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CommentPage':
+          return CommentPage.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ConfirmOwner200Response':
           return ConfirmOwner200Response.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ConfirmOwnerRequest':
@@ -148,6 +155,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return RefreshRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Relationship':
           return Relationship.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ReplyPage':
+          return ReplyPage.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SessionList':
           return SessionList.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SessionListDataInner':

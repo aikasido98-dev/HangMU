@@ -21,6 +21,8 @@ lib/src/model/audience_restriction.dart
 lib/src/model/author.dart
 lib/src/model/change_my_consent_request.dart
 lib/src/model/client_config.dart
+lib/src/model/comment.dart
+lib/src/model/comment_page.dart
 lib/src/model/confirm_owner200_response.dart
 lib/src/model/confirm_owner_request.dart
 lib/src/model/content_status.dart
@@ -56,6 +58,7 @@ lib/src/model/profile.dart
 lib/src/model/profile_counts.dart
 lib/src/model/refresh_request.dart
 lib/src/model/relationship.dart
+lib/src/model/reply_page.dart
 lib/src/model/session_list.dart
 lib/src/model/session_list_data_inner.dart
 lib/src/model/set_my_identity200_response.dart
