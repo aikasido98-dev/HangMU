@@ -30,6 +30,7 @@ export 'package:hangmu_api/src/model/create_post_request.dart';
 export 'package:hangmu_api/src/model/current_legal_documents200_response.dart';
 export 'package:hangmu_api/src/model/current_legal_documents200_response_data_inner.dart';
 export 'package:hangmu_api/src/model/cursor_page.dart';
+export 'package:hangmu_api/src/model/edit_comment_request.dart';
 export 'package:hangmu_api/src/model/edit_post_request.dart';
 export 'package:hangmu_api/src/model/error.dart';
 export 'package:hangmu_api/src/model/error_code.dart';

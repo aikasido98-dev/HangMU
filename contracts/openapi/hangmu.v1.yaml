@@ -1038,6 +1038,67 @@ paths:
           $ref: '#/components/responses/RateLimited'
         default:
           $ref: '#/components/responses/Error'
+  /comments/{comment_id}:
+    patch:
+      operationId: editComment
+      tags: [community]
+      summary: Sửa bình luận
+      description: Như `editPost` (DEC-065 mục 3, 8); sự kiện `comment.updated`.
+      x-requirements: [HM-COMM-103, HM-COMM-115]
+      x-nfr-class: c2
+      x-rate-limit-class: write
+      security: [{userBearer: []}]
+      parameters:
+        - $ref: '#/components/parameters/CommentId'
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [body]
+              properties:
+                body: {type: string, maxLength: 40000}
+                mention_user_ids:
+                  type: array
+                  maxItems: 50
+                  items: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Bình luận sau khi sửa
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Comment'}
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteComment
+      tags: [community]
+      summary: Xóa bình luận
+      description: >-
+        Tác giả xóa bình luận đang chờ duyệt, đã đăng hoặc bị ẩn, kể cả khi bài không còn hiện với
+        họ; gọi lại vẫn 204. Bình luận bị gỡ hoặc bị từ chối được giữ: 409 (DEC-065 mục 8). Còn trả
+        lời hiện thì người khác thấy tombstone (HM-COMM-105).
+      x-requirements: [HM-COMM-105, HM-COMM-127]
+      x-nfr-class: c2
+      x-rate-limit-class: write
+      security: [{userBearer: []}]
+      parameters:
+        - $ref: '#/components/parameters/CommentId'
+      responses:
+        '204':
+          description: Đã xóa
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
   /app/version-policy:
     get:
       operationId: getAppVersionPolicy

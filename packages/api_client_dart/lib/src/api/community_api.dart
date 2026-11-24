@@ -13,6 +13,7 @@ import 'package:hangmu_api/src/model/comment.dart';
 import 'package:hangmu_api/src/model/comment_page.dart';
 import 'package:hangmu_api/src/model/create_comment_request.dart';
 import 'package:hangmu_api/src/model/create_post_request.dart';
+import 'package:hangmu_api/src/model/edit_comment_request.dart';
 import 'package:hangmu_api/src/model/edit_post_request.dart';
 import 'package:hangmu_api/src/model/error_envelope.dart';
 import 'package:hangmu_api/src/model/post.dart';
@@ -226,6 +227,59 @@ _responseData = rawData == null ? null : deserialize<Post, Post>(rawData, 'Post'
     );
   }
 
+  /// Xóa bình luận
+  /// Tác giả xóa bình luận đang chờ duyệt, đã đăng hoặc bị ẩn, kể cả khi bài không còn hiện với họ; gọi lại vẫn 204. Bình luận bị gỡ hoặc bị từ chối được giữ: 409 (DEC-065 mục 8). Còn trả lời hiện thì người khác thấy tombstone (HM-COMM-105).
+  ///
+  /// Parameters:
+  /// * [commentId] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future]
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<void>> deleteComment({ 
+    required String commentId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/comments/{comment_id}'.replaceAll('{' r'comment_id' '}', commentId.toString());
+    final _options = Options(
+      method: r'DELETE',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'userBearer',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    return _response;
+  }
+
   /// Xóa bài (COMM-03)
   /// Tác giả xóa bài đang chờ duyệt, đã đăng hoặc bị ẩn; gọi lại vẫn 204. Bài bị gỡ hoặc bị từ chối được giữ làm bằng chứng: 409 &#x60;STATE_TRANSITION_INVALID&#x60; (bảng 12.4, DEC-065 mục 8). Bài xóa rồi trả 404 với mọi người, kể cả tác giả; bình luận của bài không còn hiện (R6, HM-COMM-120). Người khác nhận 404.
   ///
@@ -277,6 +331,108 @@ _responseData = rawData == null ? null : deserialize<Post, Post>(rawData, 'Post'
     );
 
     return _response;
+  }
+
+  /// Sửa bình luận
+  /// Như &#x60;editPost&#x60; (DEC-065 mục 3, 8); sự kiện &#x60;comment.updated&#x60;.
+  ///
+  /// Parameters:
+  /// * [commentId] 
+  /// * [ifMatch] - ETag đã đọc; thiếu → 428, lệch → 412 kèm current_version (HM-API-213)
+  /// * [editCommentRequest] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [Comment] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<Comment>> editComment({ 
+    required String commentId,
+    required String ifMatch,
+    required EditCommentRequest editCommentRequest,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/comments/{comment_id}'.replaceAll('{' r'comment_id' '}', commentId.toString());
+    final _options = Options(
+      method: r'PATCH',
+      headers: <String, dynamic>{
+        r'If-Match': ifMatch,
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'userBearer',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      _bodyData = jsonEncode(editCommentRequest);
+
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    Comment? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<Comment, Comment>(rawData, 'Comment', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<Comment>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
   }
 
   /// Sửa chữ của bài (COMM-02)

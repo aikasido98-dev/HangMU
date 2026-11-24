@@ -82,7 +82,9 @@ Class | Method | HTTP request | Description
 [*AuthApi*](doc/AuthApi.md) | [**verifyPhoneChange**](doc/AuthApi.md#verifyphonechange) | **POST** /me/phone-change/verify | Đổi số điện thoại, bước 2 (AUTH-14)
 [*CommunityApi*](doc/CommunityApi.md) | [**createComment**](doc/CommunityApi.md#createcomment) | **POST** /posts/{post_id}/comments | Bình luận hoặc trả lời (COMM-03, COMM-04)
 [*CommunityApi*](doc/CommunityApi.md) | [**createPost**](doc/CommunityApi.md#createpost) | **POST** /posts | Đăng bài chữ (COMM-02)
+[*CommunityApi*](doc/CommunityApi.md) | [**deleteComment**](doc/CommunityApi.md#deletecomment) | **DELETE** /comments/{comment_id} | Xóa bình luận
 [*CommunityApi*](doc/CommunityApi.md) | [**deletePost**](doc/CommunityApi.md#deletepost) | **DELETE** /posts/{post_id} | Xóa bài (COMM-03)
+[*CommunityApi*](doc/CommunityApi.md) | [**editComment**](doc/CommunityApi.md#editcomment) | **PATCH** /comments/{comment_id} | Sửa bình luận
 [*CommunityApi*](doc/CommunityApi.md) | [**editPost**](doc/CommunityApi.md#editpost) | **PATCH** /posts/{post_id} | Sửa chữ của bài (COMM-02)
 [*CommunityApi*](doc/CommunityApi.md) | [**listComments**](doc/CommunityApi.md#listcomments) | **GET** /posts/{post_id}/comments | Bình luận cấp 1 của bài (COMM-03)
 [*CommunityApi*](doc/CommunityApi.md) | [**listReplies**](doc/CommunityApi.md#listreplies) | **GET** /comments/{comment_id}/replies | Luồng trả lời (COMM-04)
@@ -119,6 +121,7 @@ Class | Method | HTTP request | Description
  - [CurrentLegalDocuments200Response](doc/CurrentLegalDocuments200Response.md)
  - [CurrentLegalDocuments200ResponseDataInner](doc/CurrentLegalDocuments200ResponseDataInner.md)
  - [CursorPage](doc/CursorPage.md)
+ - [EditCommentRequest](doc/EditCommentRequest.md)
  - [EditPostRequest](doc/EditPostRequest.md)
  - [Error](doc/Error.md)
  - [ErrorCode](doc/ErrorCode.md)

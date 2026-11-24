@@ -10,15 +10,16 @@ from __future__ import annotations
 from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Query, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.concurrency import if_match_header
 from app.core.idempotency import store_of
 from app.core.ratelimit import LimitClass, limit_class_of
 
-from .api import IDS_BOUND, TEXT_BOUND, Key, Member
+from .api import IDS_BOUND, TEXT_BOUND, Key, Member, tagged
 from .comments import CommentDraft, Comments
 from .threads import Threads
 
@@ -32,6 +33,13 @@ class CommentIn(BaseModel):
 
     body: str = Field(max_length=TEXT_BOUND)
     parent_comment_id: UUID | None = None
+    mention_user_ids: list[UUID] = Field(default_factory=list, max_length=IDS_BOUND)
+
+
+class CommentEdit(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    body: str = Field(max_length=TEXT_BOUND)
     mention_user_ids: list[UUID] = Field(default_factory=list, max_length=IDS_BOUND)
 
 
@@ -77,3 +85,21 @@ async def list_replies(
     limit: Limit = None,
 ) -> dict[str, Any]:
     return await threads_of(request).replies(caller.user_id, comment_id, cursor, limit)
+
+
+@router.patch("/comments/{comment_id}", openapi_extra=limit_class_of(LimitClass.WRITE))
+async def edit_comment(
+    comment_id: UUID, body: CommentEdit, request: Request, response: Response, caller: Member
+) -> dict[str, Any]:
+    draft = CommentDraft(body.body, None, tuple(body.mention_user_ids))
+    expected = if_match_header(request)
+    comment = await comments_of(request).edit(caller.user_id, comment_id, expected, draft)
+    return tagged(comment, response)
+
+
+@router.delete(
+    "/comments/{comment_id}", status_code=204, openapi_extra=limit_class_of(LimitClass.WRITE)
+)
+async def delete_comment(comment_id: UUID, request: Request, caller: Member) -> Response:
+    await comments_of(request).delete(caller.user_id, comment_id)
+    return Response(status_code=204)
