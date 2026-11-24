@@ -11,15 +11,33 @@ from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Query, Request
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.idempotency import store_of
 from app.core.ratelimit import LimitClass, limit_class_of
 
-from .api import Member
+from .api import IDS_BOUND, TEXT_BOUND, Key, Member
+from .comments import CommentDraft, Comments
 from .threads import Threads
 
 router = APIRouter(prefix="/api/v1")
 Cursor = Annotated[str | None, Query(max_length=2048)]
 Limit = Annotated[int | None, Query(ge=1)]
+
+
+class CommentIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    body: str = Field(max_length=TEXT_BOUND)
+    parent_comment_id: UUID | None = None
+    mention_user_ids: list[UUID] = Field(default_factory=list, max_length=IDS_BOUND)
+
+
+def comments_of(request: Request) -> Comments:
+    comments: Comments = request.app.state.comments
+    return comments
 
 
 def threads_of(request: Request) -> Threads:
@@ -33,6 +51,21 @@ async def list_comments(
 ) -> dict[str, Any]:
     page = await threads_of(request).top_level(caller.user_id, post_id, cursor, limit)
     return page.as_json()
+
+
+@router.post(
+    "/posts/{post_id}/comments", status_code=201, openapi_extra=limit_class_of(LimitClass.WRITE)
+)
+async def create_comment(
+    post_id: UUID, body: CommentIn, request: Request, caller: Member, ident: Key
+) -> JSONResponse:
+    comments, store = comments_of(request), store_of(request)
+    draft = CommentDraft(body.body, body.parent_comment_id, tuple(body.mention_user_ids))
+
+    async def work(session: AsyncSession) -> dict[str, Any]:
+        return await comments.create(session, caller.user_id, post_id, draft)
+
+    return await store.execute_atomic(ident, 201, work, with_etag=True)
 
 
 @router.get("/comments/{comment_id}/replies", openapi_extra=limit_class_of(LimitClass.READ))

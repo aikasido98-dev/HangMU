@@ -8,6 +8,8 @@ from types import SimpleNamespace
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.community.comments import Comments
+from app.modules.community.deps import Deps
 from app.modules.community.gates import Gates
 from app.modules.community.posts import Posts
 from app.modules.moderation.premod import Decision, Submission, Verdict
@@ -31,7 +33,11 @@ class Hook:
 
 
 def use_hook(w: SimpleNamespace, hook: Hook) -> Hook:
-    """Rebuild the posts service of the app around ``hook``."""
+    """Rebuild the posts and comments services of the app around ``hook``."""
     state = w.app.state
-    state.posts = Posts(state.database, state.config, w.clock, Gates(state.consents), hook)
+    gates = Gates(state.consents)
+    state.posts = Posts(state.database, state.config, w.clock, gates, hook)
+    state.comments = Comments(
+        Deps(state.database, state.config, w.clock, gates, hook, state.cursors)
+    )
     return hook

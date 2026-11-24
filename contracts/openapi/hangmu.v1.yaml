@@ -964,6 +964,54 @@ paths:
           $ref: '#/components/responses/RateLimited'
         default:
           $ref: '#/components/responses/Error'
+    post:
+      operationId: createComment
+      tags: [community]
+      summary: Bình luận hoặc trả lời (COMM-03, COMM-04)
+      description: >-
+        Gửi lại cùng Idempotency-Key nhận đúng bình luận đầu tiên. Bài không hiện với người viết:
+        404; bài chưa đăng hoặc đã khóa bình luận: 409 `COMM_COMMENTS_CLOSED` (AC-COMM-24).
+        `parent_comment_id` phải là bình luận của bài hiện đầy đủ với người viết, nếu không thì 404;
+        trả lời một trả lời thì gắn vào bình luận cấp 1 và nhắc tác giả được trả lời (R3, DEC-065
+        mục 3). Chữ 1 tới `comm.comment.max_chars` ký tự; giới hạn `comm.comment.max_per_hour.*`.
+      x-requirements:
+        [HM-COMM-106, HM-COMM-107, HM-COMM-114, HM-COMM-115, HM-COMM-123, HM-COMM-124]
+      x-nfr-class: c2
+      x-rate-limit-class: write
+      security: [{userBearer: []}]
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [body]
+              properties:
+                body: {type: string, maxLength: 40000}
+                parent_comment_id: {type: [string, 'null'], format: uuid}
+                mention_user_ids:
+                  type: array
+                  maxItems: 50
+                  items: {type: string, format: uuid}
+      responses:
+        '201':
+          description: Bình luận đã tạo, hoặc bản đã lưu của lần gửi trước
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Comment'}
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
   /comments/{comment_id}/replies:
     get:
       operationId: listReplies

@@ -25,6 +25,7 @@ export 'package:hangmu_api/src/model/comment_page.dart';
 export 'package:hangmu_api/src/model/confirm_owner200_response.dart';
 export 'package:hangmu_api/src/model/confirm_owner_request.dart';
 export 'package:hangmu_api/src/model/content_status.dart';
+export 'package:hangmu_api/src/model/create_comment_request.dart';
 export 'package:hangmu_api/src/model/create_post_request.dart';
 export 'package:hangmu_api/src/model/current_legal_documents200_response.dart';
 export 'package:hangmu_api/src/model/current_legal_documents200_response_data_inner.dart';

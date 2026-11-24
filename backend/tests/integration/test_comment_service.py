@@ -151,3 +151,22 @@ async def test_the_text_is_required_and_bounded(w: SimpleNamespace) -> None:
     assert await refused(w, poster, post, body=" " + chr(0x202E) + " ") == "VALIDATION_FAILED"
     assert await refused(w, poster, post, body="a" * (longest + 1)) == "VALIDATION_FAILED"
     assert (await say(w, poster, post, body="a" * longest))["status"] == "published"
+
+
+@pytest.mark.anyio
+async def test_a_reply_to_a_reply_tells_the_author_of_the_top_level_comment(
+    w: SimpleNamespace,
+) -> None:
+    teen, adult, other = await writer(w, "13_15"), await writer(w), await writer(w)
+    post = await add_post(w, adult, T0)
+    teen_top = await add_comment(w, post, teen, T0)  # approved by a moderator
+    middle = await add_comment(w, post, other, T0 + timedelta(seconds=1), parent=teen_top)
+    await say(w, adult, post, parent=middle)  # 17 row 2 tells the top-level author: a minor
+    adult_top = await add_comment(w, post, other, T0 + timedelta(seconds=2))
+    teen_middle = await add_comment(w, post, teen, T0 + timedelta(seconds=3), parent=adult_top)
+    await say(w, adult, post, parent=teen_middle)  # the adult top-level author is told
+    own_top = await add_comment(w, post, adult, T0 + timedelta(seconds=4))
+    their_reply = await add_comment(w, post, other, T0 + timedelta(seconds=5), parent=own_top)
+    await say(w, adult, post, parent=their_reply)  # nobody is told of their own thread
+    told = [p["notify_parent_author"] for p, _ in await events(w, "comment.created")]
+    assert told == [False, True, False]

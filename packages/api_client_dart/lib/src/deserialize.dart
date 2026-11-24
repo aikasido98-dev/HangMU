@@ -6,6 +6,7 @@ import 'package:hangmu_api/src/model/comment.dart';
 import 'package:hangmu_api/src/model/comment_page.dart';
 import 'package:hangmu_api/src/model/confirm_owner200_response.dart';
 import 'package:hangmu_api/src/model/confirm_owner_request.dart';
+import 'package:hangmu_api/src/model/create_comment_request.dart';
 import 'package:hangmu_api/src/model/create_post_request.dart';
 import 'package:hangmu_api/src/model/current_legal_documents200_response.dart';
 import 'package:hangmu_api/src/model/current_legal_documents200_response_data_inner.dart';
@@ -89,6 +90,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
         case 'ContentStatus':
           
           
+        case 'CreateCommentRequest':
+          return CreateCommentRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CreatePostRequest':
           return CreatePostRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CurrentLegalDocuments200Response':

@@ -80,6 +80,7 @@ Class | Method | HTTP request | Description
 [*AuthApi*](doc/AuthApi.md) | [**startPhoneChange**](doc/AuthApi.md#startphonechange) | **POST** /me/phone-change | Đổi số điện thoại, bước 1 (AUTH-14)
 [*AuthApi*](doc/AuthApi.md) | [**verifyOtp**](doc/AuthApi.md#verifyotp) | **POST** /auth/otp/verify | Xác minh OTP, tạo hoặc tìm tài khoản, mở phiên
 [*AuthApi*](doc/AuthApi.md) | [**verifyPhoneChange**](doc/AuthApi.md#verifyphonechange) | **POST** /me/phone-change/verify | Đổi số điện thoại, bước 2 (AUTH-14)
+[*CommunityApi*](doc/CommunityApi.md) | [**createComment**](doc/CommunityApi.md#createcomment) | **POST** /posts/{post_id}/comments | Bình luận hoặc trả lời (COMM-03, COMM-04)
 [*CommunityApi*](doc/CommunityApi.md) | [**createPost**](doc/CommunityApi.md#createpost) | **POST** /posts | Đăng bài chữ (COMM-02)
 [*CommunityApi*](doc/CommunityApi.md) | [**deletePost**](doc/CommunityApi.md#deletepost) | **DELETE** /posts/{post_id} | Xóa bài (COMM-03)
 [*CommunityApi*](doc/CommunityApi.md) | [**editPost**](doc/CommunityApi.md#editpost) | **PATCH** /posts/{post_id} | Sửa chữ của bài (COMM-02)
@@ -113,6 +114,7 @@ Class | Method | HTTP request | Description
  - [ConfirmOwner200Response](doc/ConfirmOwner200Response.md)
  - [ConfirmOwnerRequest](doc/ConfirmOwnerRequest.md)
  - [ContentStatus](doc/ContentStatus.md)
+ - [CreateCommentRequest](doc/CreateCommentRequest.md)
  - [CreatePostRequest](doc/CreatePostRequest.md)
  - [CurrentLegalDocuments200Response](doc/CurrentLegalDocuments200Response.md)
  - [CurrentLegalDocuments200ResponseDataInner](doc/CurrentLegalDocuments200ResponseDataInner.md)

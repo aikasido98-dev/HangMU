@@ -9,7 +9,9 @@ import 'dart:convert';
 import 'package:hangmu_api/src/deserialize.dart';
 import 'package:dio/dio.dart';
 
+import 'package:hangmu_api/src/model/comment.dart';
 import 'package:hangmu_api/src/model/comment_page.dart';
+import 'package:hangmu_api/src/model/create_comment_request.dart';
 import 'package:hangmu_api/src/model/create_post_request.dart';
 import 'package:hangmu_api/src/model/edit_post_request.dart';
 import 'package:hangmu_api/src/model/error_envelope.dart';
@@ -21,6 +23,108 @@ class CommunityApi {
   final Dio _dio;
 
   const CommunityApi(this._dio);
+
+  /// Bình luận hoặc trả lời (COMM-03, COMM-04)
+  /// Gửi lại cùng Idempotency-Key nhận đúng bình luận đầu tiên. Bài không hiện với người viết: 404; bài chưa đăng hoặc đã khóa bình luận: 409 &#x60;COMM_COMMENTS_CLOSED&#x60; (AC-COMM-24). &#x60;parent_comment_id&#x60; phải là bình luận của bài hiện đầy đủ với người viết, nếu không thì 404; trả lời một trả lời thì gắn vào bình luận cấp 1 và nhắc tác giả được trả lời (R3, DEC-065 mục 3). Chữ 1 tới &#x60;comm.comment.max_chars&#x60; ký tự; giới hạn &#x60;comm.comment.max_per_hour.*&#x60;.
+  ///
+  /// Parameters:
+  /// * [postId] 
+  /// * [idempotencyKey] - UUID client sinh một lần cho mỗi ý định, giữ qua mọi lần thử lại (P-F F.4)
+  /// * [createCommentRequest] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [Comment] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<Comment>> createComment({ 
+    required String postId,
+    required String idempotencyKey,
+    required CreateCommentRequest createCommentRequest,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/posts/{post_id}/comments'.replaceAll('{' r'post_id' '}', postId.toString());
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        r'Idempotency-Key': idempotencyKey,
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'userBearer',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      _bodyData = jsonEncode(createCommentRequest);
+
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    Comment? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<Comment, Comment>(rawData, 'Comment', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<Comment>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
 
   /// Đăng bài chữ (COMM-02)
   /// Gửi lại cùng Idempotency-Key và cùng nội dung, tuần tự hay song song, đều nhận đúng bài đầu tiên kèm &#x60;Idempotent-Replayed: true&#x60; (AC-COMM-01, DEC-065 mục 13). Bài qua hook kiểm duyệt trước: bị giữ thì &#x60;status &#x3D; pending_moderation&#x60;; tác giả 13–15 tuổi luôn chờ duyệt (R40); bị chặn thì 422 &#x60;COMM_CONTENT_BLOCKED&#x60; kèm &#x60;details.reason_code&#x60;. Chữ chuẩn hóa (NFC, bỏ ký tự điều khiển và bidi), dài tới &#x60;comm.post.max_chars&#x60;. Mention vượt &#x60;comm.mention.max_per_item.*&#x60; là 422; mention không hợp lệ thành chữ thường, không báo lỗi (R7). Vượt &#x60;comm.post.max_per_day.*&#x60; trong ngày giờ Việt Nam: 429 kèm &#x60;Retry-After&#x60; (R4). Có &#x60;media_ids&#x60;: dưới 16 tuổi 403 &#x60;MINR_AGE_RESTRICTED&#x60;, còn lại 403 &#x60;FEATURE_DISABLED&#x60; vì CsamGate đóng tới slice 06 (DEC-065 mục 3).
