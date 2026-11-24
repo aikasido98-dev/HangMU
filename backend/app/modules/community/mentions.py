@@ -12,8 +12,11 @@ nothing tells a block or an age. The cap ``comm.mention.max_per_item.*`` counts 
 client sent, before any is checked, so a 422 never tells who is valid; the mention added to a reply
 of a reply (R3) is not counted.
 
-Candidates for "@" match the start of the normalised nickname (DEC-061) under the same rules and,
-for a post, only members who may see it; the trigram search of slice 15 replaces the prefix later.
+Candidates for "@" match the start of the normalised nickname (DEC-061) under the rules that do
+not depend on the post: the member's account, a block with the writer, and R43 for the writer. The
+rules that do depend on it (a block with the post's author, an adults-only text) apply only when a
+mention is stored, silently: a list that changed with the post would tell who is 16–17 or who is in
+a block with its author (R38, DEC-065 item 11). The trigram search of slice 15 replaces the prefix.
 """
 
 from __future__ import annotations
@@ -143,13 +146,13 @@ class Mentions:
         return Place(row.author_id, row.audience_restriction == "adults_only")
 
     async def candidates(
-        self, session: AsyncSession, writer: Writer, place: Place | None, query: str
+        self, session: AsyncSession, writer: Writer, query: str
     ) -> list[tuple[UUID, str, str]]:
         prefix = normal_form(display_form(query.lstrip("@")))
         if not prefix:
             return []
         escaped = prefix.replace("_", chr(92) + "_")  # "_" is a LIKE wildcard; nothing else occurs
-        params = self._params(writer, place or Place(writer.id)) | {
+        params = self._params(writer, Place(writer.id)) | {  # nothing of a post (R38)
             "prefix": escaped + "%",
             "n": int(self._config.value("api.page.default_limit")),
         }

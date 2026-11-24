@@ -135,14 +135,12 @@ async def test_candidates_start_with_the_query_under_the_same_rules(w: SimpleNam
             i=user,
         )
 
-    async def found(query: str, writer: Writer, place: Place | None = None) -> list[str]:
-        rows = await passes(w, lambda s: mentions.candidates(s, writer, place, query))
+    async def found(query: str, writer: Writer) -> list[str]:
+        rows = await passes(w, lambda s: mentions.candidates(s, writer, query))
         return [row[1] for row in rows]
 
     assert await found("@Quy", settled(adult)) == ["quy_hn", "quydo"]  # no member aged 13–15
     assert await found("quy_", settled(adult)) == ["quy_hn"]  # "_" is not a wildcard
     older = settled(await w.member("16_17"), "16_17")
     assert await found("quy", older) == ["quy_hn", "quydo", "quyteen"]
-    # On an adults-only post, only adults may see it, so only they are offered (HM-COMM-107).
-    assert await found("quy", settled(adult), Place(adult, adults_only=True)) == ["quydo"]
     assert await found("@", settled(adult)) == []
