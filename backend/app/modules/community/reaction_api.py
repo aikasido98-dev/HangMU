@@ -6,11 +6,11 @@
 
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Request
-from pydantic import BaseModel, ConfigDict
+from fastapi import APIRouter, Query, Request
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.ratelimit import LimitClass, limit_class_of
 
@@ -19,6 +19,11 @@ from .reactions import Reactions
 
 router = APIRouter(prefix="/api/v1")
 Target = Literal["post", "comment"]
+
+
+class PageQuery(BaseModel):
+    cursor: str | None = Field(default=None, max_length=2048)
+    limit: int | None = Field(default=None, ge=1)
 
 
 class ReactionIn(BaseModel):
@@ -48,3 +53,18 @@ async def unlike(
     target_type: Target, target_id: UUID, request: Request, caller: Member
 ) -> dict[str, Any]:
     return await reactions_of(request).unlike(caller.user_id, target_type, target_id)
+
+
+@router.get(
+    "/targets/{target_type}/{target_id}/reactions", openapi_extra=limit_class_of(LimitClass.READ)
+)
+async def likers(
+    target_type: Target,
+    target_id: UUID,
+    request: Request,
+    caller: Member,
+    paging: Annotated[PageQuery, Query()],
+) -> dict[str, Any]:
+    likers_of = reactions_of(request).likers
+    page = await likers_of(caller.user_id, target_type, target_id, paging.cursor, paging.limit)
+    return page.as_json()

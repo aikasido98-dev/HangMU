@@ -88,6 +88,7 @@ Class | Method | HTTP request | Description
 [*CommunityApi*](doc/CommunityApi.md) | [**editPost**](doc/CommunityApi.md#editpost) | **PATCH** /posts/{post_id} | Sửa chữ của bài (COMM-02)
 [*CommunityApi*](doc/CommunityApi.md) | [**likeTarget**](doc/CommunityApi.md#liketarget) | **PUT** /targets/{target_type}/{target_id}/reaction | Like (COMM-01, COMM-03)
 [*CommunityApi*](doc/CommunityApi.md) | [**listComments**](doc/CommunityApi.md#listcomments) | **GET** /posts/{post_id}/comments | Bình luận cấp 1 của bài (COMM-03)
+[*CommunityApi*](doc/CommunityApi.md) | [**listLikers**](doc/CommunityApi.md#listlikers) | **GET** /targets/{target_type}/{target_id}/reactions | Người đã Like
 [*CommunityApi*](doc/CommunityApi.md) | [**listReplies**](doc/CommunityApi.md#listreplies) | **GET** /comments/{comment_id}/replies | Luồng trả lời (COMM-04)
 [*CommunityApi*](doc/CommunityApi.md) | [**readPost**](doc/CommunityApi.md#readpost) | **GET** /posts/{post_id} | Chi tiết bài (COMM-03, link chia sẻ)
 [*CommunityApi*](doc/CommunityApi.md) | [**unlikeTarget**](doc/CommunityApi.md#unliketarget) | **DELETE** /targets/{target_type}/{target_id}/reaction | Bỏ Like

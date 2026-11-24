@@ -1157,6 +1157,34 @@ paths:
           $ref: '#/components/responses/RateLimited'
         default:
           $ref: '#/components/responses/Error'
+  /targets/{target_type}/{target_id}/reactions:
+    get:
+      operationId: listLikers
+      tags: [community]
+      summary: Người đã Like
+      description: >-
+        Mới nhất trước. Bỏ người có hồ sơ ẩn với người xem (DEC-064 mục 2): chặn, tài khoản đang
+        chờ xóa hoặc bị khóa, và người dưới 16 tuổi khi người xem là người lớn. Số đếm toàn cục
+        không đổi (R9, HM-COMM-121).
+      x-requirements: [HM-COMM-121, HM-COMM-112]
+      x-nfr-class: c1
+      x-rate-limit-class: read
+      security: [{userBearer: []}]
+      parameters:
+        - $ref: '#/components/parameters/TargetType'
+        - $ref: '#/components/parameters/TargetId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Một trang
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MemberPage'}
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
   /app/version-policy:
     get:
       operationId: getAppVersionPolicy

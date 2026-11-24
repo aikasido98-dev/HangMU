@@ -12,6 +12,7 @@ item 7. Who liked is filtered row by row with the hidden-profile predicate of DE
 from __future__ import annotations
 
 import logging
+from datetime import datetime
 from typing import Any
 from uuid import UUID
 
@@ -20,12 +21,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import AppError, CoreError
 from app.core.outbox import NewEvent, OutboxWriter
+from app.core.pagination import Page, page_limit
 from app.modules.auth.onboarding import VIETNAM
 from app.modules.profile.access import VISIBLE
 
 from .deps import Deps
 from .gates import Write
-from .visibility import VIEWER_ADULT, comment_shown, post_open, post_shown
+from .visibility import VIEWER_ADULT, comment_open, comment_shown, post_open, post_shown
 
 TARGETS = ("post", "comment")
 _log = logging.getLogger("hangmu.community")
@@ -52,6 +54,17 @@ _SHOWN = {
         f" WHERE c.id = :id AND {comment_shown()} AND {post_open('p', 'pa')}"
     ),
 }
+_OPEN = {
+    "post": text(
+        "SELECT 1 FROM posts p JOIN users a ON a.id = p.author_id"  # noqa: S608
+        f" WHERE p.id = :id AND {post_open()}"
+    ),
+    "comment": text(
+        "SELECT 1 FROM comments c JOIN users a ON a.id = c.author_id"  # noqa: S608
+        f" JOIN posts p ON p.id = c.post_id JOIN users pa ON pa.id = p.author_id"
+        f" WHERE c.id = :id AND {comment_open()} AND {post_open('p', 'pa')}"
+    ),
+}
 _TABLES = {
     "post": ("post_reactions", "post_id", "posts"),
     "comment": ("comment_reactions", "comment_id", "comments"),
@@ -75,6 +88,20 @@ _COUNT = {
         " WHERE id = :id RETURNING reaction_count"
     )
     for kind, (_, _, owner) in _TABLES.items()
+}
+_LIKERS = {
+    kind: text(
+        "SELECT r.user_id AS id, r.created_at, p.nickname, p.avatar_preset,"  # noqa: S608
+        " EXISTS (SELECT 1 FROM follows f WHERE f.follower_id = :viewer"
+        "   AND f.followee_id = r.user_id) AS following"
+        f" FROM {table} r JOIN users u ON u.id = r.user_id"
+        " JOIN user_profiles p ON p.user_id = u.id"
+        f" WHERE r.{column} = :id AND {VISIBLE}"
+        " AND (CAST(:after_at AS timestamptz) IS NULL OR (r.created_at, r.user_id)"
+        "   < (CAST(:after_at AS timestamptz), CAST(:after_id AS uuid)))"
+        " ORDER BY r.created_at DESC, r.user_id DESC LIMIT :n"
+    )
+    for kind, (table, column, _) in _TABLES.items()
 }
 _TELLS = text(f"SELECT ({VISIBLE}) FROM users u WHERE u.id = :liker")  # noqa: S608
 
@@ -172,3 +199,37 @@ class Reactions:
         }
         key = f"reaction.created:{target}:{actor}:{day}"
         await self._outbox.add(session, NewEvent("reaction.created", kind, target, payload, key))
+
+    async def likers(
+        self, viewer: UUID, kind: str, target: UUID, cursor: str | None, limit: int | None
+    ) -> Page:
+        filters = {"target": f"{kind}:{target}"}
+        after_at, after_id = None, None
+        if cursor is not None:
+            at, member = self._cursors.decode(cursor, filters=filters, subject=str(viewer))
+            after_at, after_id = datetime.fromisoformat(at), UUID(member)
+        default = int(self._config.value("api.page.default_limit"))
+        size = page_limit(limit, default, int(self._config.value("api.page.max_size")))
+        async with self._db.transaction() as session:
+            seen = await session.execute(text(VIEWER_ADULT), {"viewer": viewer})
+            params = {"id": target, "viewer": viewer, "viewer_adult": seen.scalar_one()}
+            if (await session.execute(_OPEN[kind], params)).first() is None:
+                raise missing()
+            sees = (await session.execute(_SEES_UNDER_16, {"viewer": viewer})).scalar_one()
+            params |= {"sees_under_16": sees, "after_at": after_at, "after_id": after_id}
+            rows = (await session.execute(_LIKERS[kind], params | {"n": size + 1})).all()
+        shown, next_cursor = rows[:size], None
+        if len(rows) > size:
+            last = shown[-1]
+            keys = [last.created_at.isoformat(timespec="microseconds"), str(last.id)]
+            next_cursor = self._cursors.encode(keys, filters=filters, subject=str(viewer))
+        data = [
+            {
+                "id": r.id,
+                "nickname": r.nickname,
+                "avatar_preset": r.avatar_preset,
+                "following": r.following,
+            }
+            for r in shown
+        ]
+        return Page(data, next_cursor)

@@ -17,6 +17,7 @@ import 'package:hangmu_api/src/model/edit_comment_request.dart';
 import 'package:hangmu_api/src/model/edit_post_request.dart';
 import 'package:hangmu_api/src/model/error_envelope.dart';
 import 'package:hangmu_api/src/model/like_target_request.dart';
+import 'package:hangmu_api/src/model/member_page.dart';
 import 'package:hangmu_api/src/model/post.dart';
 import 'package:hangmu_api/src/model/reaction_state.dart';
 import 'package:hangmu_api/src/model/reply_page.dart';
@@ -717,6 +718,96 @@ _responseData = rawData == null ? null : deserialize<CommentPage, CommentPage>(r
     }
 
     return Response<CommentPage>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Người đã Like
+  /// Mới nhất trước. Bỏ người có hồ sơ ẩn với người xem (DEC-064 mục 2): chặn, tài khoản đang chờ xóa hoặc bị khóa, và người dưới 16 tuổi khi người xem là người lớn. Số đếm toàn cục không đổi (R9, HM-COMM-121).
+  ///
+  /// Parameters:
+  /// * [targetType] 
+  /// * [targetId] 
+  /// * [cursor] - Cursor mờ do server cấp, ký HMAC, gắn với người gọi và bộ lọc (HM-API-209)
+  /// * [limit] - Mặc định api.page.default_limit; lớn hơn api.page.max_size thì bị cắt (HM-API-205)
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [MemberPage] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<MemberPage>> listLikers({ 
+    required String targetType,
+    required String targetId,
+    String? cursor,
+    int? limit,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/targets/{target_type}/{target_id}/reactions'.replaceAll('{' r'target_type' '}', targetType.toString()).replaceAll('{' r'target_id' '}', targetId.toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'userBearer',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _queryParameters = <String, dynamic>{
+      if (cursor != null) r'cursor': cursor,
+      if (limit != null) r'limit': limit,
+    };
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      queryParameters: _queryParameters,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    MemberPage? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<MemberPage, MemberPage>(rawData, 'MemberPage', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<MemberPage>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
