@@ -27,6 +27,11 @@ class Tabs extends StatelessWidget {
             label: text.homeTab,
           ),
           NavigationDestination(
+            icon: const Icon(Icons.forum_outlined),
+            selectedIcon: const Icon(Icons.forum),
+            label: text.communityTab,
+          ),
+          NavigationDestination(
             icon: const Icon(Icons.person_outline),
             selectedIcon: const Icon(Icons.person),
             label: text.profileTab,

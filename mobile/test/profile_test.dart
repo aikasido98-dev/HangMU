@@ -41,7 +41,7 @@ void main() {
   testWidgets('the tab bar holds only tabs with screens and keeps each stack', (tester) async {
     final api = FakeApi({'GET /me': (_) => me()});
     await openSignedIn(tester, api);
-    expect(find.byType(NavigationDestination), findsNWidgets(2));
+    expect(find.byType(NavigationDestination), findsNWidgets(3)); // Trang chủ, Cộng đồng, Hồ sơ
     await tester.tap(find.text('Hồ sơ'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('settings')));

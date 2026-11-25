@@ -10,6 +10,7 @@ import '../features/auth/presentation/otp_screen.dart';
 import '../features/auth/presentation/phone_screen.dart';
 import '../features/auth/presentation/step_placeholder.dart';
 import '../features/auth/presentation/welcome_screen.dart';
+import '../features/community/presentation/community_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/onboarding/presentation/consents_screen.dart';
 import '../features/onboarding/presentation/identity_screen.dart';
@@ -45,8 +46,8 @@ String? redirectFor(Stage stage, String location) {
 
 final _root = GlobalKey<NavigatorState>();
 
-/// go_router (ADR-008). The tab bar holds the tabs whose screens exist (DEC-064 item 14): Home and
-/// Profile; Community, Match and AI join with slices 04, 08 and 13. Each tab keeps its own stack
+/// go_router (ADR-008). The tab bar holds the tabs whose screens exist (DEC-064 item 14): Home,
+/// Community and Profile; Match and AI join with slices 08 and 13. Each tab keeps its own stack
 /// (HM-NAV-002).
 @Riverpod(keepAlive: true)
 GoRouter router(Ref ref) {
@@ -95,6 +96,11 @@ GoRouter router(Ref ref) {
         branches: [
           StatefulShellBranch(
             routes: [GoRoute(path: '/home', builder: (context, state) => const HomeScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: '/community', builder: (context, state) => const CommunityScreen()),
+            ],
           ),
           StatefulShellBranch(
             routes: [
