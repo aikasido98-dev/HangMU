@@ -21,6 +21,8 @@ dependencies:
     path: ../packages/api_client_dart
   intl: ^0.20.3
   riverpod_annotation: ^4.0.8
+  share_plus: ^13.3.1
+  url_launcher: ^6.3.3
   uuid: ^4.6.0
 
 dev_dependencies:
