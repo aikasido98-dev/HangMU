@@ -2,20 +2,20 @@
 
 File này cho PO theo dõi sản phẩm đã làm tới đâu. Agent cập nhật file sau mỗi đợt việc, trước khi báo cáo.
 
-**Cập nhật lần cuối:** 24/11/2026
+**Cập nhật lần cuối:** 26/11/2026
 **Nhánh đang làm:** `feat/s04-posts`
-**`main` đang ở:** `7f2c294`. Mọi commit trên `main` đã qua `just check` trong bản export sạch.
+**`main` đang ở:** `44e3e45`. Mọi commit trên `main` đã qua `just check` trong bản export sạch.
 
 ## 1. Tóm tắt
 
-- **Tổng tiến độ MVP: khoảng 13%.** Cách tính ở mục 5. Theo cách tính này, cuối slice 02 là 10,8%; con số 13% báo ngày 21/11 tính theo cách cũ, cao hơn thực tế.
-- **Backend của slice 04 đã xong** và đã qua review code độc lập; 9 lỗi review tìm ra đều đã sửa. 15 commit cuối đang được kiểm trong bản export sạch trước khi vào `main`.
+- **Tổng tiến độ MVP: khoảng 14%** (24/11: 13%). Cách tính ở mục 5.
+- **Backend của slice 04 đã vào `main`**: cả 16 commit đều qua `just check` trong bản export sạch.
 - **Đã xong, đã vào `main`:**
   - slice 00, 01, 02;
-  - phần bài viết của slice 04: đăng, đọc, sửa, xóa bài; gửi lại cùng khóa chỉ tạo một bài.
-- **Đang làm: slice 04**, gồm bài viết, bảng tin, bình luận, Like, chia sẻ.
-  - Backend: xong; bình luận, Like, bảng tin, bài của một người, gợi ý mention và Hành trình 3 đang được kiểm.
-  - App di động: bắt đầu ngay sau đây.
+  - toàn bộ backend slice 04: bài viết, bình luận, Like, bảng tin, bài của một người, gợi ý mention, Hành trình 3.
+- **Đang làm: slice 04, phần app di động.**
+  - Xong, đang kiểm: bản nháp trên máy, tầng dữ liệu, thẻ bài viết, tab Cộng đồng với màn COMM-01.
+  - Tiếp theo: COMM-02 (soạn bài), COMM-03 (chi tiết, bình luận), COMM-04 (trả lời), khối Home, danh sách bài ở hồ sơ.
 - **Chờ PO quyết định:** CR-292, CR-293, CR-294 (mục 6). Không có việc nào bị chặn vì đang chờ.
 
 ## 2. Trạng thái từng slice
@@ -28,7 +28,7 @@ Theo kế hoạch ở spec 31 §31.6.
 | 01 | Đăng ký, đăng nhập bằng OTP, phiên, kiểm tuổi, mã mời beta | Xong: Hành trình 1, 2 pass |
 | 02 | Hồ sơ, nickname, mức hiển thị, theo dõi | Xong: ma trận mức hiển thị pass |
 | 03 | Admin nền: staff, MFA, phân quyền, xem audit, cấu hình duyệt hai người | Chưa làm, sẽ làm sau slice 04 |
-| 04 | Bài viết chữ, bảng tin, bình luận, Like, chia sẻ | **Đang làm, khoảng 65%** (mục 3) |
+| 04 | Bài viết chữ, bảng tin, bình luận, Like, chia sẻ | **Đang làm, khoảng 75%** (mục 3) |
 | 05 | Báo cáo, chặn, lọc từ khóa, hàng duyệt, xử phạt, kháng nghị | Chưa làm |
 | 06 | Ảnh và pipeline media (sau flag) | Chưa làm |
 | 07 | Đồng ý, văn bản pháp lý, xóa tài khoản, xuất dữ liệu | Chưa làm |
@@ -55,10 +55,7 @@ Theo kế hoạch ở spec 31 §31.6.
 - [x] Khóa idempotency giữ trong transaction: gửi lại song song vẫn nhận đúng bài đầu tiên.
 - [x] Hook kiểm duyệt trước: bài và bình luận của người 13–15 tuổi luôn chờ duyệt.
 - [x] Kiểm tra trước khi ghi, giới hạn chống spam, mention.
-- [x] API đăng, đọc, sửa, xóa bài (đã vào `main`).
-
-Code và test xanh, đã commit, đang kiểm trong bản export sạch:
-
+- [x] API đăng, đọc, sửa, xóa bài.
 - [x] Bình luận và trả lời: tombstone, placeholder "Nội dung đã ẩn".
 - [x] Like và danh sách người Like.
 - [x] Bảng tin "Mới nhất" (có cache) và "Theo dõi".
@@ -72,14 +69,22 @@ Code và test xanh, đã commit, đang kiểm trong bản export sạch:
   - chữ toàn ký tự vô hình coi là trống;
   - các lỗi nhỏ về mã lỗi và bộ đếm.
 
+Mọi mục trên đã vào `main`.
+
+App di động. Code và test xanh (55 test app), đã commit, đang kiểm trong bản export sạch:
+
+- [x] Bản nháp trên máy, gắn với khóa gửi lần đầu: gửi lại cùng nội dung không tạo bài thứ hai.
+- [x] Dữ liệu trên máy xóa khi đăng xuất, khi phiên bị thu hồi, khi tài khoản khác đăng nhập.
+- [x] Tầng dữ liệu: đọc bảng tin, bài, bình luận, trả lời; ghi bài, bình luận, Like.
+- [x] Thẻ bài viết: Like đổi ngay (sai thì trả lại kèm một thông báo), link mở qua hộp cảnh báo rời app, chia sẻ khi bản build có tên miền.
+- [x] Tab Cộng đồng, màn COMM-01: "Mới nhất", "Theo dõi", tải thêm khi cuộn, màn trống; người dưới 13 tuổi không có ô soạn bài.
+
 Còn lại:
 
-- [ ] App di động:
-  - tab Cộng đồng, các màn COMM-01…04;
-  - bản nháp trên máy;
-  - chia sẻ link;
-  - khối "Bài mới trong cộng đồng" ở Home;
-  - danh sách bài ở PROF-01, PROF-02.
+- [ ] COMM-02: soạn và sửa bài, bộ đếm ký tự, gợi ý "@", hỏi "Tiếp tục bản nháp?".
+- [ ] COMM-03: chi tiết bài, bình luận, người đã Like, xóa có xác nhận.
+- [ ] COMM-04: luồng trả lời.
+- [ ] Khối "Bài mới trong cộng đồng" ở Home; danh sách bài ở PROF-01, PROF-02.
 - [ ] Bàn giao slice (`docs/sessions/2026-11-22-s04.md`).
 
 ## 4. Số liệu truy vết
@@ -104,9 +109,11 @@ Phần đang làm chưa được tính vào cột này.
 ## 5. Cách tính tổng tiến độ
 
 1. Tính tỷ lệ cho bốn loại ở mục 4 (HM, AC, TC, màn hình), rồi lấy trung bình cộng.
-2. Phần đang làm được tính theo mức hoàn thành của slice. Slice 04 hiện tính 65% cho HM, AC, TC (backend xong) và 0% cho màn hình (app chưa làm).
+2. Phần đang làm được tính theo mức hoàn thành của slice. Slice 04 hiện tính:
+   - 75% cho HM, AC, TC: backend xong, app đã có dữ liệu, bản nháp và bảng tin;
+   - 25% cho màn hình: xong 1 trong 4 màn (COMM-01).
 
-Kết quả hôm nay, với slice 04 tính 65%: (14,9% + 10,7% + 8,8% + 18,9%) / 4 ≈ **13%**.
+Kết quả hôm nay: (15,3% + 11,3% + 9,3% + 20,0%) / 4 ≈ **14%**.
 
 ## 6. Việc chờ PO quyết định
 
@@ -121,6 +128,7 @@ Cả ba CR đều ở trạng thái "Đề xuất – chưa duyệt". Agent khô
 ## 7. Rủi ro và ghi chú
 
 - **Chưa có tên miền (X-02).** App chỉ hiện nút "Chia sẻ" khi bản build có tên miền.
+- **Build app cần mạng.** Thư viện sqlite3 của DB cục bộ tải `sqlite3.dll` lúc build và lúc chạy test. Máy CI phải có mạng, hoặc phải cache sẵn tệp này.
 - **Ghi chú vận hành từ slice 02.** Sau khi deploy cuốn chiếu migration 0012, phải chạy lại bước đặt mức `public` cho người lớn. Chưa có production nên chưa cần làm.
 - **Phần để sau trong slice 04:** ảnh, upload và CsamGate (slice 06); tìm kiếm (slice 15); gửi thông báo (slice 14). Bản ghi sự kiện đã có sẵn cờ cho phép báo hay không.
 
@@ -128,6 +136,7 @@ Cả ba CR đều ở trạng thái "Đề xuất – chưa duyệt". Agent khô
 
 | Ngày | Nội dung |
 | --- | --- |
+| 26/11/2026 | Backend slice 04 vào `main` (16 commit, đều đã kiểm). Sửa contract: bỏ giá trị mặc định của `reaction_type` vì bộ sinh client Dart không dịch được; dựng lại 6 commit. App: 5 commit gồm bản nháp trên máy, tầng dữ liệu, thẻ bài viết, tab Cộng đồng và COMM-01; 55 test app xanh. Sửa thêm: phiên bị thu hồi giờ đăng xuất hẳn và xóa dữ liệu trên máy. |
 | 24/11/2026 (tối) | Review code độc lập phần backend slice 04: 9 phát hiện, đã sửa hết và ghi vào DEC-065 bản 4. Đã commit toàn bộ backend slice 04: 4 commit sửa lỗi, 10 commit tính năng và test. 15 commit đang được kiểm. Thêm test ma trận theo đúng các TC của spec. |
 | 24/11/2026 | Lập file này. Phần bài viết của slice 04 vào `main` (11 commit, đều đã kiểm). Slice 02 vào `main` hoàn toàn, gồm 5 lỗi review đã sửa. Bình luận, Like, bảng tin, bài của một người, gợi ý mention và Hành trình 3 có code và test xanh (457 test backend qua). |
 | 22/11/2026 | DEC-065 bản 3 sau phản biện về quyền riêng tư và độ khớp spec; CR-294. |
