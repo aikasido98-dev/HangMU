@@ -2,11 +2,15 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hangmu/app.dart';
+import 'package:hangmu/core/claims.dart';
 import 'package:hangmu/core/limits.dart';
+import 'package:hangmu/core/local_database.dart';
 import 'package:hangmu/core/providers.dart';
 import 'package:hangmu/features/auth/application/session.dart';
 import 'package:hangmu/features/startup/version_gate.dart';
@@ -53,8 +57,23 @@ class FakeApi implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-/// The app signed in at the home stage, talking to [api].
-Future<ProviderContainer> openSignedIn(WidgetTester tester, FakeApi api) async {
+/// An empty local database in memory, in place of the file on the phone.
+Override memoryDatabase() => localDatabaseProvider.overrideWith((ref) {
+  final db = LocalDatabase(NativeDatabase.memory());
+  ref.onDispose(db.close);
+  return db;
+});
+
+/// The member of [me], an adult unless a test says otherwise.
+const adult = Claims('0190a8f2-0000-7000-8000-000000000001', '18_plus');
+
+/// The app signed in at the home stage, talking to [api], with an empty local database in memory.
+Future<ProviderContainer> openSignedIn(
+  WidgetTester tester,
+  FakeApi api, {
+  Claims claims = adult,
+  List<Override> overrides = const [],
+}) async {
   FlutterSecureStorage.setMockInitialValues({'refresh_token': 'r1'});
   final dio = Dio(BaseOptions(baseUrl: 'http://api/api/v1'))..httpClientAdapter = api;
   final container = ProviderContainer(
@@ -63,6 +82,9 @@ Future<ProviderContainer> openSignedIn(WidgetTester tester, FakeApi api) async {
       startupProvider.overrideWith((ref) async {}),
       apiProvider.overrideWith((ref) async => HangmuApi(dio: dio, interceptors: const [])),
       limitsProvider.overrideWith((ref) async => testLimits),
+      claimsProvider.overrideWithValue(claims),
+      memoryDatabase(),
+      ...overrides,
     ],
   );
   addTearDown(container.dispose);

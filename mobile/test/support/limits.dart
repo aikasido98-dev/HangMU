@@ -10,6 +10,11 @@ const testLimits = Limits(
     'prof.fan_since.min_year': 1900,
     'prof.follow.max_following': 5000,
     'media.avatar.preset_ids': ['avatar-01', 'avatar-02', 'avatar-03', 'avatar-04'],
+    'comm.post.max_chars': 5000,
+    'comm.comment.max_chars': 2000,
+    'comm.edit.window_minutes': 60,
+    'home.highlights.count': 5,
+    'ui.feed.card.collapsed_lines': 8,
   },
   flags: {'feature.pred.enabled': false},
 );

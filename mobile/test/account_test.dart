@@ -13,7 +13,7 @@ import 'package:hangmu/features/auth/application/session.dart';
 import 'package:hangmu/features/startup/version_gate.dart';
 import 'package:hangmu_api/hangmu_api.dart';
 
-import 'support/app_harness.dart' show me;
+import 'support/app_harness.dart' show me, memoryDatabase;
 import 'support/limits.dart';
 
 /// The account endpoints of a member signed in on this phone and one other.
@@ -86,6 +86,7 @@ Future<FakeAccount> openAccount(WidgetTester tester) async {
       startupProvider.overrideWith((ref) async {}),
       apiProvider.overrideWith((ref) async => HangmuApi(dio: dio, interceptors: const [])),
       limitsProvider.overrideWith((ref) async => testLimits),
+      memoryDatabase(),
     ],
   );
   addTearDown(container.dispose);

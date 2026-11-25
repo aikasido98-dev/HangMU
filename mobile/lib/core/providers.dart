@@ -4,6 +4,7 @@ import 'package:hangmu_api/hangmu_api.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
 
+import '../features/auth/application/session.dart';
 import '../features/auth/data/auth_interceptor.dart';
 import '../features/auth/data/token_store.dart';
 import 'client_headers.dart';
@@ -31,7 +32,11 @@ Future<String> installationId(Ref ref) async {
 }
 
 @Riverpod(keepAlive: true)
-TokenStore tokenStore(Ref ref) => TokenStore(ref.watch(secureStorageProvider));
+TokenStore tokenStore(Ref ref) {
+  final tokens = TokenStore(ref.watch(secureStorageProvider));
+  ref.onDispose(tokens.dispose);
+  return tokens;
+}
 
 Dio _plain(AppConfig config, String installation) => Dio(
   BaseOptions(
@@ -69,6 +74,9 @@ Future<HangmuApi> api(Ref ref) async {
   // not queue behind the error handler that is waiting for it.
   final dio = _plain(config, installation);
   final retry = _plain(config, installation);
-  dio.interceptors.add(AuthInterceptor(tokens, refresh, retry, onSignedOut: tokens.clear));
+  // A revoked session signs out like the button does, so what this account kept on the phone
+  // goes too (DEC-065 item 15).
+  Future<void> signOut() => ref.read(sessionProvider.notifier).signOut();
+  dio.interceptors.add(AuthInterceptor(tokens, refresh, retry, onSignedOut: signOut));
   return HangmuApi(dio: dio, interceptors: const []);
 }

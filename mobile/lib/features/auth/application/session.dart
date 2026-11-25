@@ -1,6 +1,8 @@
 import 'package:hangmu_api/hangmu_api.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../core/claims.dart';
+import '../../../core/local_database.dart';
 import '../../../core/providers.dart';
 
 part 'session.g.dart';
@@ -23,8 +25,12 @@ class Session extends _$Session {
   @override
   Stage build() => Stage.signedOut;
 
+  /// Data another account kept on this phone never shows to this one (DEC-065 item 15).
   Future<void> signedIn(LoggedIn done) async {
     await ref.read(tokenStoreProvider).save(access: done.accessToken, refresh: done.refreshToken);
+    final user = Claims.fromToken(done.accessToken)?.userId;
+    final local = ref.read(localDatabaseProvider);
+    await (user == null ? local.forgetAll() : local.forgetOthers(user));
     state = stageOf(done.nextStep.value);
   }
 
@@ -56,8 +62,11 @@ class Session extends _$Session {
     }
   }
 
+  /// Also when the session is revoked. Drafts and everything else kept on the device go with
+  /// it, so the next member on this phone never sees them (DEC-065 item 15).
   Future<void> signOut() async {
     await ref.read(tokenStoreProvider).clear();
+    await ref.read(localDatabaseProvider).forgetAll();
     state = Stage.signedOut;
   }
 }

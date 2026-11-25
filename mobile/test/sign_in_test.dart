@@ -11,6 +11,8 @@ import 'package:hangmu/core/providers.dart';
 import 'package:hangmu/features/startup/version_gate.dart';
 import 'package:hangmu_api/hangmu_api.dart';
 
+import 'support/app_harness.dart' show memoryDatabase;
+
 /// The three OTP endpoints as the sign-in screens see them; "123456" is the right code.
 class FakeAuth implements HttpClientAdapter {
   String? startError;
@@ -62,6 +64,7 @@ Future<FakeAuth> openApp(WidgetTester tester) async {
         startupProvider.overrideWith((ref) async {}),
         installationIdProvider.overrideWith((ref) async => 'install-1'),
         apiProvider.overrideWith((ref) async => HangmuApi(dio: dio, interceptors: const [])),
+        memoryDatabase(),
       ],
       child: const HangMuApp(),
     ),

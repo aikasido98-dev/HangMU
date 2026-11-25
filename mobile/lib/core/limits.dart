@@ -25,6 +25,11 @@ class Limits {
   int get followMax => _int('prof.follow.max_following');
   List<String> get avatarPresets =>
       (values['media.avatar.preset_ids']! as List<Object?>).cast<String>();
+  int get postMax => _int('comm.post.max_chars');
+  int get commentMax => _int('comm.comment.max_chars');
+  int get editWindowMinutes => _int('comm.edit.window_minutes');
+  int get homeHighlights => _int('home.highlights.count');
+  int get collapsedLines => _int('ui.feed.card.collapsed_lines');
 }
 
 @Riverpod(keepAlive: true)
