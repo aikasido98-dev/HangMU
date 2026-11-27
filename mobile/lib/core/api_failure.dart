@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 
 /// The error envelope of spec 03 §3.2.4 as the screens read it, with the HTTP status.
 class ApiFailure implements Exception {
-  const ApiFailure(this.code, [this.details = const {}, this.status]);
+  const ApiFailure(this.code, [this.details = const {}, this.status, this.requestId]);
 
   factory ApiFailure.of(Object error) {
     if (error is ApiFailure) {
@@ -17,6 +17,7 @@ class ApiFailure implements Exception {
         envelope['code'] as String? ?? 'UNKNOWN',
         details is Map ? Map<String, dynamic>.from(details) : const {},
         response?.statusCode,
+        envelope['request_id'] as String?,
       );
     }
     return const ApiFailure('NETWORK');
@@ -25,6 +26,9 @@ class ApiFailure implements Exception {
   final String code;
   final Map<String, dynamic> details;
   final int? status;
+
+  /// The support code a member may copy for the support team, never the error code (P-E E.7).
+  final String? requestId;
 
   /// The server stored this answer for its Idempotency-Key: 400, 404 and 422 come from the request
   /// itself and are replayed as they are (P-F F.2 "Lưu kết quả"). Anything else may be retried.

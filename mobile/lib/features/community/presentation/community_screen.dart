@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/api_failure.dart';
 import '../../../core/claims.dart';
 import '../../../core/providers.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../profile/application/profile.dart';
 import '../application/community.dart';
 import 'post_card.dart';
+import '../../../core/load_states.dart';
 
 const _filterKey = 'feed_filter';
 
@@ -102,21 +102,9 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
                   ),
                 ),
               ...feed.when(
-                loading: () => [
-                  const Padding(
-                    padding: EdgeInsets.all(32),
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-                ],
+                loading: () => [Loading(onRetry: () => ref.invalidate(feedProvider(_filter)))],
                 error: (error, _) => [
-                  TextButton(
-                    onPressed: () => ref.invalidate(feedProvider(_filter)),
-                    child: Text(
-                      ApiFailure.of(error).code == 'NETWORK'
-                          ? '${text.networkError} ${text.retry}'
-                          : text.retry,
-                    ),
-                  ),
+                  Failed(error, onRetry: () => ref.invalidate(feedProvider(_filter))),
                 ],
                 data: (page) => page.items.isEmpty
                     ? [_empty(text, readsOnly: readsOnly)]

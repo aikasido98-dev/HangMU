@@ -30,6 +30,7 @@ class Limits {
   int get editWindowMinutes => _int('comm.edit.window_minutes');
   int get homeHighlights => _int('home.highlights.count');
   int get collapsedLines => _int('ui.feed.card.collapsed_lines');
+  int get slowNoticeSeconds => _int('ui.loading.slow_notice_seconds');
 }
 
 @Riverpod(keepAlive: true)

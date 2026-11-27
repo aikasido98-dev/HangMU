@@ -112,6 +112,7 @@ def test_get_config_sends_the_limits_apps_must_not_hard_code(client: TestClient)
     )
     assert values["prof.follow.max_following"] == 5000
     assert values["media.avatar.preset_ids"][:2] == ["avatar-01", "avatar-02"]
+    assert values["ui.loading.slow_notice_seconds"] == 8  # HM-UX-002
     assert "auth.otp.length" not in values  # only keys marked `client: true`
 
 

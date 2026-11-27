@@ -6,6 +6,7 @@ import '../../../core/claims.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../application/community.dart';
 import 'post_card.dart';
+import '../../../core/load_states.dart';
 
 /// The posts of one member under PROF-01 and PROF-02 (HM-COMM-122), newest first, read by cursor.
 /// The owner also sees the posts that wait or were refused, each with its label; others see only
@@ -22,10 +23,7 @@ class MemberPostsSection extends ConsumerWidget {
     final me = ref.watch(claimsProvider);
     final own = me?.userId == userId;
     return posts.when(
-      loading: () => const Padding(
-        padding: EdgeInsets.all(24),
-        child: Center(child: CircularProgressIndicator()),
-      ),
+      loading: () => Loading(onRetry: () => ref.invalidate(memberPostsProvider(userId))),
       error: (_, _) => const SizedBox.shrink(),
       data: (page) => Column(
         key: const Key('member-posts'),

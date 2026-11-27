@@ -8,6 +8,7 @@ import '../../core/limits.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../community/application/community.dart';
 import '../community/presentation/post_card.dart';
+import '../../core/load_states.dart';
 
 /// NAV-02, the Home tab, under the header of HM-LEGAL-009 (app name with "Mạng xã hội" under it).
 /// Slice 04 brings its block "Bài mới trong cộng đồng": the `home.highlights.count` newest posts of
@@ -36,17 +37,9 @@ class HomeScreen extends ConsumerWidget {
               child: Text(text.homeLatestPosts, style: Theme.of(context).textTheme.titleMedium),
             ),
             ...?latest?.when(
-              loading: () => [
-                const Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Center(child: CircularProgressIndicator()),
-                ),
-              ],
-              error: (_, _) => [
-                TextButton(
-                  onPressed: () => ref.invalidate(latestPostsProvider(count!)),
-                  child: Text('${text.networkError} ${text.retry}'),
-                ),
+              loading: () => [Loading(onRetry: () => ref.invalidate(latestPostsProvider(count!)))],
+              error: (error, _) => [
+                Failed(error, onRetry: () => ref.invalidate(latestPostsProvider(count!))),
               ],
               data: (posts) => posts.isEmpty
                   ? [

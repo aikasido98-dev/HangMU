@@ -10,6 +10,8 @@ import '../../community/presentation/member_posts.dart';
 import '../application/profile.dart';
 import 'my_profile_screen.dart';
 import 'preset_avatar.dart';
+import '../../../core/load_states.dart';
+import '../../shell/unavailable.dart';
 
 /// PROF-02 (11 §11.5): another member's profile as the server filtered it; only the fields it sent
 /// are shown. A missing, hidden or blocked profile shows one message whatever the reason (HM-NAV-008,
@@ -59,15 +61,10 @@ class _MemberProfileScreenState extends ConsumerState<MemberProfileScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(profile.value?.nickname ?? '')),
       body: profile.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(
-          child: ApiFailure.of(error).code == 'NOT_FOUND'
-              ? Padding(padding: const EdgeInsets.all(24), child: Text(text.deniedGeneric))
-              : TextButton(
-                  onPressed: () => ref.invalidate(memberProfileProvider(widget.id)),
-                  child: Text('${text.networkError} ${text.retry}'),
-                ),
-        ),
+        loading: () => Loading(onRetry: () => ref.invalidate(memberProfileProvider(widget.id))),
+        error: (error, _) => ApiFailure.of(error).code == 'NOT_FOUND'
+            ? const Unavailable() // NAV-06 (P-E route table)
+            : Failed(error, onRetry: () => ref.invalidate(memberProfileProvider(widget.id))),
         data: (member) => _profile(member, text),
       ),
     );

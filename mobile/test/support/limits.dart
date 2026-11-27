@@ -15,6 +15,7 @@ const testLimits = Limits(
     'comm.edit.window_minutes': 60,
     'home.highlights.count': 5,
     'ui.feed.card.collapsed_lines': 8,
+    'ui.loading.slow_notice_seconds': 8,
   },
   flags: {'feature.pred.enabled': false},
 );

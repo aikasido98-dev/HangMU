@@ -6,6 +6,7 @@ import '../../../core/limits.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../application/profile.dart';
 import 'visibility_picker.dart';
+import '../../../core/load_states.dart';
 
 /// PRIV-01 (20 §20.5, 11 HM-PROF-101, HM-PROF-203): who sees each profile field and the follow
 /// lists. Each row saves on its own and is not optimistic (HM-UX-003): it shows progress, and goes
@@ -46,13 +47,8 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(text.privacy)),
       body: profile.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => Center(
-          child: TextButton(
-            onPressed: () => ref.invalidate(myProfileProvider),
-            child: Text('${text.networkError} ${text.retry}'),
-          ),
-        ),
+        loading: () => Loading(onRetry: () => ref.invalidate(myProfileProvider)),
+        error: (error, _) => Failed(error, onRetry: () => ref.invalidate(myProfileProvider)),
         data: (me) {
           final levels = me.fieldVisibility!.toJson();
           return ListView(

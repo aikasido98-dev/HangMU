@@ -88,6 +88,7 @@ prof.nickname_check.rate_per_minute: {type: int}
 qa.test_hooks.allowed_envs: {type: "list[str]"}
 sec.abuse.profile_views_per_hour: {type: int}
 ui.feed.card.collapsed_lines: {type: int, client: true}
+ui.loading.slow_notice_seconds: {type: int, client: true}  # HM-UX-002, DEC-066 item 11
 
 # Rate limits of spec 03 §3.2.3 (values checked against the chapter table, DEC-059)
 ratelimit.admin.per_minute: {type: int}

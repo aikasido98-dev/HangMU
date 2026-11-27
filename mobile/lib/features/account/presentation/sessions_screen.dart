@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../core/api_failure.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../application/account.dart';
+import '../../../core/load_states.dart';
 
 /// AUTH-11 (10 §10.5): each active session with its device, platform and last activity (never a
 /// place), "Thiết bị này" for the current one; sign out one, or every other one, after confirming.
@@ -47,8 +48,8 @@ class SessionsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(text.sessionsTitle)),
       body: sessions.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => Center(child: Text(text.networkError)),
+        loading: () => Loading(onRetry: () => ref.invalidate(mySessionsProvider)),
+        error: (error, _) => Failed(error, onRetry: () => ref.invalidate(mySessionsProvider)),
         data: (all) => ListView(
           children: [
             for (final session in all)

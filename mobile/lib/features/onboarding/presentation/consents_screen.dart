@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api_failure.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../application/onboarding.dart';
+import '../../../core/load_states.dart';
 
 /// AUTH-09 (10 §10.5, 20 §20.3.1): unticked boxes for the terms and the community standards, a
 /// box saying the privacy notice was read, all three needed; analytics is a separate switch, off
@@ -16,7 +17,9 @@ class ConsentsScreen extends ConsumerStatefulWidget {
 }
 
 class _ConsentsScreenState extends ConsumerState<ConsentsScreen> {
-  late final _documents = ref.read(onboardingProvider.notifier).documents();
+  late var _documents = ref.read(onboardingProvider.notifier).documents();
+
+  void _again() => setState(() => _documents = ref.read(onboardingProvider.notifier).documents());
   final _ticked = <String>{};
   bool _analytics = false;
   bool _busy = false;
@@ -63,9 +66,9 @@ class _ConsentsScreenState extends ConsumerState<ConsentsScreen> {
         builder: (context, snapshot) {
           final docs = snapshot.data;
           if (docs == null) {
-            return Center(
-              child: snapshot.hasError ? Text(text.networkError) : const CircularProgressIndicator(),
-            );
+            return snapshot.hasError
+                ? Failed(snapshot.error!, onRetry: _again)
+                : Loading(onRetry: _again);
           }
           return ListView(
             padding: const EdgeInsets.all(16),
@@ -89,7 +92,8 @@ class _ConsentsScreenState extends ConsumerState<ConsentsScreen> {
                 onChanged: (on) => setState(() => _analytics = on),
                 title: Text(text.allowAnalytics),
               ),
-              if (_notice != null) Padding(padding: const EdgeInsets.all(16), child: Text(_notice!)),
+              if (_notice != null)
+                Padding(padding: const EdgeInsets.all(16), child: Text(_notice!)),
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: _busy || _ticked.length < boxes.length ? null : () => _submit(docs),

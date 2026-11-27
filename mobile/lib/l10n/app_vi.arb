@@ -284,5 +284,12 @@
   "feedEmptyFollowed": "Những người bạn theo dõi chưa có bài nào. Xem các bài mới nhất trong cộng đồng nhé.",
   "@feedEmptyFollowed": {"description": "DEC-066"},
   "postsCount": "{count} bài",
-  "@postsCount": {"description": "PROF-01 (11 §11.5), DEC-066 mục 12", "placeholders": {"count": {"type": "String"}}}
+  "@postsCount": {"description": "PROF-01 (11 §11.5), DEC-066 mục 12", "placeholders": {"count": {"type": "String"}}},
+  "slowLoading": "Mạng chậm, vẫn đang tải…",
+  "@slowLoading": {"description": "HM-UX-002"},
+  "loadFailed": "Chưa tải được nội dung. Thử lại nhé.",
+  "@loadFailed": {"description": "Er (P-E E.0), DEC-066 mục 10"},
+  "copySupportCode": "Sao chép mã hỗ trợ",
+  "@copySupportCode": {"description": "P-E E.7 quy tắc 2"},
+  "supportCodeCopied": "Đã sao chép mã hỗ trợ"
 }

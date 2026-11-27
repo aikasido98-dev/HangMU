@@ -8,6 +8,7 @@ import '../../../core/providers.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../application/profile.dart';
 import 'preset_avatar.dart';
+import '../../../core/load_states.dart';
 
 /// PROF-04 (11 §11.5, HM-PROF-203): followers and following in two tabs, newest first, a page at a
 /// time by cursor. A row opens PROF-02 and has a follow button (not on your own row); a hidden list
@@ -135,13 +136,10 @@ class _MemberListState extends ConsumerState<_MemberList> {
             WidgetsBinding.instance.addPostFrameCallback((_) => _more());
           }
           return _failure != null
-              ? TextButton(onPressed: _more, child: Text('${text.networkError} ${text.retry}'))
+              ? Failed(_failure!, onRetry: _more)
               : _done
               ? const SizedBox.shrink()
-              : const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Center(child: CircularProgressIndicator()),
-                );
+              : Loading(onRetry: _more);
         }
         final row = _rows[index];
         final following = _following[row.id] ?? row.following;

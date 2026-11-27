@@ -14,8 +14,9 @@ import 'comment_composer.dart';
 import 'comment_tile.dart';
 import 'post_card.dart';
 import 'sheets.dart';
-import 'unavailable.dart';
 import 'write_failure.dart';
+import '../../../core/load_states.dart';
+import '../../shell/unavailable.dart';
 
 /// COMM-03 (12.5, P-E E.9.1): the post with its likes, then its top-level comments oldest first,
 /// read by cursor; the composer stays at the foot. A post that does not show to this member, for
@@ -64,15 +65,10 @@ class _PostScreenState extends ConsumerState<PostScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(text.postTitle)),
       body: post.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => Loading(onRetry: () => ref.invalidate(postDetailProvider(widget.id))),
         error: (error, _) => ApiFailure.of(error).code == 'NOT_FOUND'
             ? const Unavailable()
-            : Center(
-                child: TextButton(
-                  onPressed: () => ref.invalidate(postDetailProvider(widget.id)),
-                  child: Text('${text.networkError} ${text.retry}'),
-                ),
-              ),
+            : Failed(error, onRetry: () => ref.invalidate(postDetailProvider(widget.id))),
         data: (post) => Column(
           children: [
             Expanded(child: _thread(text, post)),
@@ -111,17 +107,9 @@ class _PostScreenState extends ConsumerState<PostScreen> {
               onDeleted: () => context.pop(),
             ),
             ...thread.when(
-              loading: () => [
-                const Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Center(child: CircularProgressIndicator()),
-                ),
-              ],
-              error: (_, _) => [
-                TextButton(
-                  onPressed: () => ref.invalidate(threadProvider(post.id)),
-                  child: Text('${text.networkError} ${text.retry}'),
-                ),
+              loading: () => [Loading(onRetry: () => ref.invalidate(threadProvider(post.id)))],
+              error: (error, _) => [
+                Failed(error, onRetry: () => ref.invalidate(threadProvider(post.id))),
               ],
               data: (page) => [
                 if (page.items.isEmpty && open)

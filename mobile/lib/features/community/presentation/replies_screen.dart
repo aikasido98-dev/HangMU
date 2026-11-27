@@ -14,6 +14,7 @@ import 'comment_composer.dart';
 import 'comment_tile.dart';
 import 'sheets.dart';
 import 'write_failure.dart';
+import '../../../core/load_states.dart';
 
 /// COMM-04 (12.5, HM-COMM-106): one top-level comment in the form it shows to this member, then
 /// its replies oldest first, read by cursor. A reply to a reply hangs under the top-level comment
@@ -80,15 +81,10 @@ class _RepliesScreenState extends ConsumerState<RepliesScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(text.repliesTitle)),
       body: replies.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => Loading(onRetry: () => ref.invalidate(repliesProvider(widget.commentId))),
         error: (error, _) => ApiFailure.of(error).code == 'NOT_FOUND'
             ? _BackToPost(widget.postId)
-            : Center(
-                child: TextButton(
-                  onPressed: () => ref.invalidate(repliesProvider(widget.commentId)),
-                  child: Text('${text.networkError} ${text.retry}'),
-                ),
-              ),
+            : Failed(error, onRetry: () => ref.invalidate(repliesProvider(widget.commentId))),
         data: (page) {
           final parent = page.parent;
           // Only a published top-level comment takes replies; one's own pending one does not.

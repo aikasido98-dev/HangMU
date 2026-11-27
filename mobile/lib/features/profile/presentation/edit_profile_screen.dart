@@ -11,6 +11,7 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../application/profile.dart';
 import 'preset_avatar.dart';
 import 'visibility_picker.dart';
+import '../../../core/load_states.dart';
 
 const _texts = ['bio', 'favorite_player_text', 'favorite_era_text', 'favorite_topics_text'];
 
@@ -178,14 +179,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           ],
         ),
         body: _me == null || limits == null
-            ? Center(
-                child: profile.hasError
-                    ? TextButton(
-                        onPressed: () => ref.invalidate(myProfileProvider),
-                        child: Text('${text.networkError} ${text.retry}'),
-                      )
-                    : const CircularProgressIndicator(),
-              )
+            ? profile.hasError
+                  ? Failed(profile.error!, onRetry: () => ref.invalidate(myProfileProvider))
+                  : Loading(onRetry: () => ref.invalidate(myProfileProvider))
             : _form(text, limits),
       ),
     );

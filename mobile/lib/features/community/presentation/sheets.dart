@@ -7,6 +7,7 @@ import '../../../core/api_failure.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../profile/presentation/preset_avatar.dart';
 import '../application/writing.dart';
+import '../../../core/load_states.dart';
 
 /// Deleting asks first, in a sheet that says what follows (HM-UX-005); true when confirmed.
 Future<bool> confirmDelete(BuildContext context, String question, String effect) async {
@@ -57,9 +58,10 @@ class _Likers extends ConsumerStatefulWidget {
 }
 
 class _LikersState extends ConsumerState<_Likers> {
-  late final Future<List<MemberSummary>> _members = ref
-      .read(writingProvider.notifier)
-      .likers(widget.type, widget.id);
+  late Future<List<MemberSummary>> _members = _read();
+
+  Future<List<MemberSummary>> _read() =>
+      ref.read(writingProvider.notifier).likers(widget.type, widget.id);
 
   @override
   Widget build(BuildContext context) {
@@ -92,21 +94,18 @@ class _LikersState extends ConsumerState<_Likers> {
               child: FutureBuilder<List<MemberSummary>>(
                 future: _members,
                 builder: (context, found) {
+                  void again() => setState(() => _members = _read());
                   if (found.hasError) {
-                    final failure = ApiFailure.of(found.error!);
-                    return Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text(
-                        failure.code == 'NETWORK' ? text.networkError : text.deniedGeneric,
-                      ),
-                    );
+                    return ApiFailure.of(found.error!).code == 'NOT_FOUND'
+                        ? Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Text(text.deniedGeneric),
+                          )
+                        : Failed(found.error!, onRetry: again);
                   }
                   final members = found.data;
                   if (members == null) {
-                    return const Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Center(child: CircularProgressIndicator()),
-                    );
+                    return Loading(onRetry: again);
                   }
                   return ListView(
                     shrinkWrap: true,

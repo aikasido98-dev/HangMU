@@ -3,7 +3,7 @@
 | Trường | Nội dung |
 | --- | --- |
 | ID | DEC-066 |
-| Trạng thái | Decided (27/11/2026, theo APR-003) |
+| Trạng thái | Decided (27/11/2026, theo APR-003). Bản 2 (27/11/2026): đã làm HM-UX-002 và "Sao chép mã hỗ trợ" ở mục 11 |
 | Câu hỏi | App làm COMM-02, COMM-03, COMM-04, khối Home và danh sách bài ở PROF-01, PROF-02. Bốn lượt đọc spec độc lập (12.5, 12.10, P-E E.3–E.9, P-F F.2, DEC-065) tìm ra các điểm spec không nói hoặc nói chưa đủ để làm. |
 | Bối cảnh | (1) DEC-065 mục 15 nói khi nào dùng lại và khi nào thay Idempotency-Key. Mục này không nói trường hợp chữ đổi sau một câu trả lời chưa phải câu cuối (hết giờ, 5xx). (2) HM-NAV-003 đòi hỏi "Bỏ bản nháp?" khi rời màn soạn có dữ liệu chưa lưu, trong khi HM-COMM-109 tự lưu nháp. (3) `common.error.rate_limited` tính bằng giây, nhưng giới hạn bài theo ngày (R4) có thể chờ tới 00:00. (4) Nhiều chữ hiển thị không có trong copy deck. |
 | Phương án | Theo từng mục ở phần Quyết định |
@@ -67,10 +67,10 @@
       - `COMM_EDIT_WINDOW_CLOSED`, `PRECONDITION_FAILED`, `ACCOUNT_RESTRICTED`, `MINR_AGE_RESTRICTED`.
       - `COMM_COMMENTS_CLOSED`: dùng "Bình luận đã bị khóa".
 11. **Để sau, ngoài phần app của slice 04.** Các mục này ghi trong `TIEN-DO.md`.
-    - Dùng chung cho mọi màn, sẽ làm một lượt riêng:
-      - HM-UX-002: thêm "Mạng chậm, vẫn đang tải…" khi tải quá `ui.loading.slow_notice_seconds`. Cần đánh dấu khóa này `client: true` trước.
-      - NAV-05 và dữ liệu ngoại tuyến: Home H8, COMM-01 Off.
-      - "Sao chép mã hỗ trợ": cần giữ `request_id` của lỗi.
+    - Dùng chung cho mọi màn:
+      - HM-UX-002: thêm "Mạng chậm, vẫn đang tải…" và "Thử lại" khi tải quá `ui.loading.slow_notice_seconds`. Khóa này đánh dấu `client: true`. Đã làm ở bản 2, cho mọi màn của slice 01–04.
+      - "Sao chép mã hỗ trợ" trên màn lỗi: app giữ `request_id` của lỗi. Đã làm ở bản 2.
+      - NAV-05 và dữ liệu ngoại tuyến (Home H8, COMM-01 Off): cần nguồn trạng thái mạng và cache theo người dùng. Làm một lượt riêng.
     - Mention hợp lệ hiển thị khác chữ thường: API chưa trả vị trí mention.
     - Mở từ thông báo tới đúng một trả lời: slice 14.
 12. **"Số bài" ở hồ sơ.**

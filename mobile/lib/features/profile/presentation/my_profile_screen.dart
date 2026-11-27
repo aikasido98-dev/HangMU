@@ -7,6 +7,7 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../community/presentation/member_posts.dart';
 import '../application/profile.dart';
 import 'preset_avatar.dart';
+import '../../../core/load_states.dart';
 
 /// PROF-01 (11 §11.5): the root of the Profile tab. Avatar, nickname, the self-declared fan-since
 /// year, bio and favourites, the post, follower and following counts, the gear to PROF-05, and the
@@ -33,13 +34,8 @@ class MyProfileScreen extends ConsumerWidget {
         ],
       ),
       body: profile.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => Center(
-          child: TextButton(
-            onPressed: () => ref.invalidate(myProfileProvider),
-            child: Text('${text.networkError} ${text.retry}'),
-          ),
-        ),
+        loading: () => Loading(onRetry: () => ref.invalidate(myProfileProvider)),
+        error: (error, _) => Failed(error, onRetry: () => ref.invalidate(myProfileProvider)),
         data: (me) => RefreshIndicator(
           onRefresh: () => ref.refresh(myProfileProvider.future),
           child: ListView(
