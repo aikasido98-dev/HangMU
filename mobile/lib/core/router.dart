@@ -11,6 +11,8 @@ import '../features/auth/presentation/phone_screen.dart';
 import '../features/auth/presentation/step_placeholder.dart';
 import '../features/auth/presentation/welcome_screen.dart';
 import '../features/community/presentation/community_screen.dart';
+import '../features/community/presentation/post_screen.dart';
+import '../features/community/presentation/replies_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/onboarding/presentation/consents_screen.dart';
 import '../features/onboarding/presentation/identity_screen.dart';
@@ -88,6 +90,21 @@ GoRouter router(Ref ref) {
             path: 'following',
             builder: (context, state) =>
                 FollowListsScreen(state.pathParameters['id']!, following: true),
+          ),
+        ],
+      ),
+      // Full screen over the tabs (HM-NAV-001); `/post/{id}` is the shared link (HM-COMM-101).
+      GoRoute(
+        path: '/post/:id',
+        builder: (context, state) => PostScreen(state.pathParameters['id']!),
+        routes: [
+          GoRoute(
+            path: 'c/:commentId',
+            builder: (context, state) => RepliesScreen(
+              state.pathParameters['id']!,
+              state.pathParameters['commentId']!,
+              reply: state.uri.queryParameters['reply'] == '1',
+            ),
           ),
         ],
       ),

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -12,6 +13,7 @@ import 'package:hangmu/core/claims.dart';
 import 'package:hangmu/core/limits.dart';
 import 'package:hangmu/core/local_database.dart';
 import 'package:hangmu/core/providers.dart';
+import 'package:hangmu/core/router.dart';
 import 'package:hangmu/features/auth/application/session.dart';
 import 'package:hangmu/features/startup/version_gate.dart';
 import 'package:hangmu_api/hangmu_api.dart';
@@ -92,6 +94,19 @@ Future<ProviderContainer> openSignedIn(
   await tester.pumpWidget(
     UncontrolledProviderScope(container: container, child: const HangMuApp()),
   );
+  await tester.pumpAndSettle();
+  return container;
+}
+
+/// The app signed in, then at [location] as if the member went there.
+Future<ProviderContainer> openAt(
+  WidgetTester tester,
+  FakeApi api,
+  String location, {
+  Claims claims = adult,
+}) async {
+  final container = await openSignedIn(tester, api, claims: claims);
+  unawaited(container.read(routerProvider).push(location));
   await tester.pumpAndSettle();
   return container;
 }

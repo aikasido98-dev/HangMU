@@ -3,6 +3,9 @@ library;
 
 const authorId = '0190a8f2-0000-7000-8000-000000000002';
 
+/// The member signed in by the harness (`adult`, `me()`).
+const meId = '0190a8f2-0000-7000-8000-000000000001';
+
 Map<String, Object?> author({String id = authorId, String nickname = 'Fan.Bac'}) => {
   'id': id,
   'nickname': nickname,
@@ -58,3 +61,10 @@ Map<String, Object?> page(List<Map<String, Object?>> data, {String? next}) => {
   'next_cursor': next,
   'has_more': next != null,
 };
+
+/// A post of the member signed in, as its author reads it: with `version` and `created_at`.
+Map<String, Object?> myPost(String id, {Map<String, Object?> changes = const {}}) => post(
+  id,
+  by: author(id: meId, nickname: 'Quy.Do'),
+  changes: {'version': 1, 'created_at': DateTime.now().toUtc().toIso8601String(), ...changes},
+);

@@ -241,6 +241,7 @@
   "reply": "Trả lời",
   "seeReplies": "Xem {n} câu trả lời",
   "@seeReplies": {"placeholders": {"n": {"type": "int"}}},
+  "repliesTitle": "Trả lời",
   "replyingTo": "Trả lời {name}",
   "@replyingTo": {"placeholders": {"name": {"type": "String"}}},
   "editingComment": "Đang sửa bình luận",
