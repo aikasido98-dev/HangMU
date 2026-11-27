@@ -48,6 +48,8 @@ import 'package:hangmu_api/src/model/session_list.dart';
 import 'package:hangmu_api/src/model/session_list_data_inner.dart';
 import 'package:hangmu_api/src/model/set_my_identity200_response.dart';
 import 'package:hangmu_api/src/model/set_my_identity_request.dart';
+import 'package:hangmu_api/src/model/staff_me.dart';
+import 'package:hangmu_api/src/model/staff_me_staff.dart';
 import 'package:hangmu_api/src/model/start_phone_change200_response.dart';
 import 'package:hangmu_api/src/model/start_phone_change_request.dart';
 import 'package:hangmu_api/src/model/token_pair.dart';
@@ -186,6 +188,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return SetMyIdentity200Response.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SetMyIdentityRequest':
           return SetMyIdentityRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'StaffMe':
+          return StaffMe.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'StaffMeStaff':
+          return StaffMeStaff.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'StartPhoneChange200Response':
           return StartPhoneChange200Response.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'StartPhoneChangeRequest':

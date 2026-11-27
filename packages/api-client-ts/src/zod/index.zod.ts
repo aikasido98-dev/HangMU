@@ -1,3 +1,4 @@
+export * from './admin/admin.zod';
 export * from './auth/auth.zod';
 export * from './community/community.zod';
 export * from './platform/platform.zod';

@@ -42,6 +42,8 @@ from .core.telemetry import (
     configure_telemetry,
     observe_database,
 )
+from .modules.admin.api import router as admin_router
+from .modules.admin.staff import StaffGuard, StaffPermissions, StaffSessions
 from .modules.auth.account import AccountService
 from .modules.auth.api import router as auth_router
 from .modules.auth.guard import Guard
@@ -153,6 +155,31 @@ def _attach_commands(app: FastAPI, database: Database | None, http: httpx2.Async
     app.state.mention_candidates = Candidates(community)
 
 
+def _bff_key(settings: Settings) -> bytes:
+    if settings.admin_bff_key is not None:
+        return settings.admin_bff_key.get_secret_value().encode()
+    if settings.app_env in ("local", "ci"):
+        return os.urandom(32)  # nobody reaches the admin until ADMIN_BFF_KEY is set
+    raise RuntimeError("ADMIN_BFF_KEY is required outside local and ci")
+
+
+def _attach_admin(app: FastAPI, database: Database | None) -> None:
+    """Staff sessions, permissions and the guard of /api/v1/admin (19, DEC-067)."""
+    app.state.staff_sessions = app.state.staff_guard = None
+    if database is None:
+        return
+    config, clock = app.state.config, app.state.clock
+    app.state.staff_sessions = StaffSessions(database, config, clock)
+    app.state.staff_permissions = StaffPermissions(config, clock)
+    app.state.staff_guard = StaffGuard(
+        database,
+        app.state.staff_sessions,
+        app.state.staff_permissions,
+        config,
+        _bff_key(app.state.settings),
+    )
+
+
 def _include_routers(app: FastAPI) -> None:
     for router in (
         config_router,
@@ -163,6 +190,7 @@ def _include_routers(app: FastAPI) -> None:
         community_router,
         comment_router,
         reaction_router,
+        admin_router,
     ):
         app.include_router(router)
 
@@ -245,6 +273,7 @@ def create_app(
     app.state.redis = redis
     app.state.rate_limiter = RateLimiter(redis, config, clock) if redis is not None else None
     _attach_commands(app, database, http)
+    _attach_admin(app, database)
     install_error_handlers(app)
     _include_routers(app)
     app.add_middleware(RateLimitHeadersMiddleware)

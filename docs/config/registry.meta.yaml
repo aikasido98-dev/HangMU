@@ -47,8 +47,18 @@ api.idempotency.ttl_hours: {type: int}
 api.page.default_limit: {type: int}
 api.page.max_size: {type: int}
 beta.invite_only: {type: bool}
+adm.network.allowlist:  # 19 S3, DEC-067 item 3: entered when an environment is set up
+  type: "list[str]"
+  parse: manual
+  source: "19 §19.9: IP ra của VPN doanh nghiệp, nhập khi dựng môi trường"
+  review: "Tech Lead nhập dải IP ra của VPN khi dựng staging và production; danh sách trống thì portal đóng (fail closed)"
+  values: {production: [], staging: [], local: ["127.0.0.0/8", "::1/128"], ci: ["127.0.0.0/8", "::1/128"]}
+adm.session.idle_timeout_minutes: {type: int}
+adm.session.max_hours: {type: int}
+adm.stepup.max_age_minutes: {type: int}
 cache.feed.latest_ttl_seconds: {type: int}
 cache.profile.ttl_seconds: {type: int}
+cache.staff_permissions.ttl_seconds: {type: int}
 beta.max_active_users: {type: int}
 comm.comment.max_chars: {type: int, client: true}  # DEC-065
 comm.comment.max_per_hour.default: {type: int}

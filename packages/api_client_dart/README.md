@@ -48,15 +48,13 @@ Please follow the [installation procedure](#installation--usage) and then run th
 import 'package:hangmu_api/hangmu_api.dart';
 
 
-final api = HangmuApi().getAuthApi();
-final String idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | UUID client sinh một lần cho mỗi ý định, giữ qua mọi lần thử lại (P-F F.4)
-final ConfirmOwnerRequest confirmOwnerRequest = ; // ConfirmOwnerRequest | 
+final api = HangmuApi().getAdminApi();
 
 try {
-    final response = await api.confirmOwner(idempotencyKey, confirmOwnerRequest);
+    final response = await api.readStaffMe();
     print(response);
 } on DioException catch (e) {
-    print("Exception when calling AuthApi->confirmOwner: $e\n");
+    print("Exception when calling AdminApi->readStaffMe: $e\n");
 }
 
 ```
@@ -67,6 +65,8 @@ All URIs are relative to */api/v1*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+[*AdminApi*](doc/AdminApi.md) | [**readStaffMe**](doc/AdminApi.md#readstaffme) | **GET** /admin/me | Nhân sự đang đăng nhập, vai trò và quyền (ADM-01)
+[*AdminApi*](doc/AdminApi.md) | [**staffLogout**](doc/AdminApi.md#stafflogout) | **POST** /admin/auth/logout | Kết thúc phiên nhân sự này (ADM-01)
 [*AuthApi*](doc/AuthApi.md) | [**confirmOwner**](doc/AuthApi.md#confirmowner) | **POST** /auth/owner-confirmation | Trả lời \&quot;Đây có phải tài khoản của bạn?\&quot; khi số bị tái cấp (AUTH-13)
 [*AuthApi*](doc/AuthApi.md) | [**endMySession**](doc/AuthApi.md#endmysession) | **DELETE** /me/sessions/{session_id} | Đăng xuất một phiên của tôi
 [*AuthApi*](doc/AuthApi.md) | [**endMySessions**](doc/AuthApi.md#endmysessions) | **DELETE** /me/sessions | Đăng xuất các thiết bị khác hoặc tất cả (AC-AUTH-03)
@@ -166,6 +166,8 @@ Class | Method | HTTP request | Description
  - [SessionListDataInner](doc/SessionListDataInner.md)
  - [SetMyIdentity200Response](doc/SetMyIdentity200Response.md)
  - [SetMyIdentityRequest](doc/SetMyIdentityRequest.md)
+ - [StaffMe](doc/StaffMe.md)
+ - [StaffMeStaff](doc/StaffMeStaff.md)
  - [StartPhoneChange200Response](doc/StartPhoneChange200Response.md)
  - [StartPhoneChangeRequest](doc/StartPhoneChangeRequest.md)
  - [TokenPair](doc/TokenPair.md)
@@ -180,6 +182,12 @@ Class | Method | HTTP request | Description
 
 
 Authentication schemes defined for the API:
+### staffSession
+
+- **Type**: API key
+- **API key parameter name**: Authorization
+- **Location**: HTTP header
+
 ### userBearer
 
 - **Type**: HTTP Bearer Token authentication (JWT)

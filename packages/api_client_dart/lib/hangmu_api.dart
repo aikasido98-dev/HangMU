@@ -9,6 +9,7 @@ export 'package:hangmu_api/src/auth/bearer_auth.dart';
 export 'package:hangmu_api/src/auth/oauth.dart';
 
 
+export 'package:hangmu_api/src/api/admin_api.dart';
 export 'package:hangmu_api/src/api/auth_api.dart';
 export 'package:hangmu_api/src/api/community_api.dart';
 export 'package:hangmu_api/src/api/platform_api.dart';
@@ -69,6 +70,8 @@ export 'package:hangmu_api/src/model/session_list.dart';
 export 'package:hangmu_api/src/model/session_list_data_inner.dart';
 export 'package:hangmu_api/src/model/set_my_identity200_response.dart';
 export 'package:hangmu_api/src/model/set_my_identity_request.dart';
+export 'package:hangmu_api/src/model/staff_me.dart';
+export 'package:hangmu_api/src/model/staff_me_staff.dart';
 export 'package:hangmu_api/src/model/start_phone_change200_response.dart';
 export 'package:hangmu_api/src/model/start_phone_change_request.dart';
 export 'package:hangmu_api/src/model/token_pair.dart';

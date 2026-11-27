@@ -46,3 +46,5 @@ PROF_FOLLOW_LIMIT: Bạn đã theo dõi số người tối đa. Bỏ theo dõi 
 COMM_EDIT_WINDOW_CLOSED: Đã quá thời gian được sửa nội dung này.
 COMM_CONTENT_BLOCKED: Nội dung này chưa đăng được vì không phù hợp quy tắc cộng đồng. Bạn sửa lại rồi gửi nhé.
 COMM_COMMENTS_CLOSED: Bài viết này đã đóng bình luận.
+ADM_SESSION_EXPIRED: Phiên làm việc đã hết. Vui lòng đăng nhập lại bằng khóa bảo mật.
+ADM_STEP_UP_REQUIRED: Thao tác này cần xác thực lại. Hãy chạm khóa bảo mật.

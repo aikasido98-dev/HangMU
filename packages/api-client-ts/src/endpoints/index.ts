@@ -1,9 +1,10 @@
-export type { HTTPStatusCode1xx } from './auth/auth';
-export type { HTTPStatusCode2xx } from './auth/auth';
-export type { HTTPStatusCode3xx } from './auth/auth';
-export type { HTTPStatusCode4xx } from './auth/auth';
-export type { HTTPStatusCode5xx } from './auth/auth';
-export type { HTTPStatusCodes } from './auth/auth';
+export type { HTTPStatusCode1xx } from './admin/admin';
+export type { HTTPStatusCode2xx } from './admin/admin';
+export type { HTTPStatusCode3xx } from './admin/admin';
+export type { HTTPStatusCode4xx } from './admin/admin';
+export type { HTTPStatusCode5xx } from './admin/admin';
+export type { HTTPStatusCodes } from './admin/admin';
+export * from './admin/admin';
 export * from './auth/auth';
 export * from './community/community';
 export * from './platform/platform';

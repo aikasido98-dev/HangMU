@@ -1363,8 +1363,59 @@ paths:
           $ref: '#/components/responses/RateLimited'
         default:
           $ref: '#/components/responses/Error'
+  /admin/me:
+    get:
+      operationId: readStaffMe
+      tags: [admin]
+      summary: Nhân sự đang đăng nhập, vai trò và quyền (ADM-01)
+      description: >-
+        Chỉ BFF gọi được: thiếu khóa BFF hoặc IP ngoài `adm.network.allowlist` thì 404 như ingress
+        (19 S3). Token app nhận 401 `AUTH_REQUIRED` (S1). Phiên rảnh quá
+        `adm.session.idle_timeout_minutes` hoặc quá `adm.session.max_hours` nhận 401
+        `ADM_SESSION_EXPIRED` (S5). `permissions` để web ẩn nút thiếu quyền; server vẫn kiểm mọi
+        request (HM-ADM-514).
+      x-requirements: [HM-ADM-501, HM-ADM-502, HM-ADM-514]
+      x-nfr-class: c4
+      x-rate-limit-class: admin
+      security: [{staffSession: []}]
+      responses:
+        '200':
+          description: Nhân sự, vai trò, quyền và hạn phiên
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/StaffMe'}
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/auth/logout:
+    post:
+      operationId: staffLogout
+      tags: [admin]
+      summary: Kết thúc phiên nhân sự này (ADM-01)
+      description: >-
+        Thu hồi phiên, ghi audit `staff.logout`. Lần gọi sau với cùng phiên nhận 401
+        `ADM_SESSION_EXPIRED` như mọi phiên đã kết thúc (19.6: idempotent tự nhiên).
+      x-requirements: [HM-ADM-502]
+      x-nfr-class: c4
+      x-rate-limit-class: admin
+      security: [{staffSession: []}]
+      responses:
+        '204':
+          description: Phiên đã kết thúc
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
 components:
   securitySchemes:
+    staffSession:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: >-
+        `Staff <token>` do BFF gửi kèm khóa `X-Hm-Bff-Key` và IP trình duyệt `X-Hm-Client-Ip`;
+        trình duyệt chỉ giữ cookie `__Host-hm_adm` (19 S4, DEC-067 mục 3)
     userBearer:
       type: http
       scheme: bearer
@@ -1525,6 +1576,31 @@ components:
           schema:
             $ref: '#/components/schemas/OtpChallenge'
   schemas:
+    StaffMe:
+      type: object
+      additionalProperties: false
+      required: [staff, roles, permissions, declared_user_id, session_expires_at]
+      properties:
+        staff:
+          type: object
+          additionalProperties: false
+          required: [id, display_name, status]
+          properties:
+            id: {type: string, format: uuid}
+            display_name: {type: string}
+            status: {type: string, enum: [invited, active, disabled, expired, sealed]}
+        roles:
+          type: array
+          items:
+            type: string
+            enum: [super_admin, safety_lead, moderator, compliance_officer, content_editor,
+              match_operator, analyst, tech_ops]
+        permissions: {type: array, items: {type: string}}
+        declared_user_id:
+          type: [string, 'null']
+          format: uuid
+          description: Tài khoản app của chính nhân sự (HM-ADM-513)
+        session_expires_at: {type: string, format: date-time}
     OtpChallenge:
       type: object
       additionalProperties: false
@@ -1756,6 +1832,8 @@ components:
         - COMM_EDIT_WINDOW_CLOSED
         - COMM_CONTENT_BLOCKED
         - COMM_COMMENTS_CLOSED
+        - ADM_SESSION_EXPIRED
+        - ADM_STEP_UP_REQUIRED
     Me:
       type: object
       additionalProperties: false

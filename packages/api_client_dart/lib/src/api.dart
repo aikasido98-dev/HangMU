@@ -7,6 +7,7 @@ import 'package:hangmu_api/src/auth/api_key_auth.dart';
 import 'package:hangmu_api/src/auth/basic_auth.dart';
 import 'package:hangmu_api/src/auth/bearer_auth.dart';
 import 'package:hangmu_api/src/auth/oauth.dart';
+import 'package:hangmu_api/src/api/admin_api.dart';
 import 'package:hangmu_api/src/api/auth_api.dart';
 import 'package:hangmu_api/src/api/community_api.dart';
 import 'package:hangmu_api/src/api/platform_api.dart';
@@ -102,6 +103,12 @@ class HangmuApi {
     if (this.dio.interceptors.any((i) => i is ApiKeyAuthInterceptor)) {
       (this.dio.interceptors.firstWhere((element) => element is ApiKeyAuthInterceptor) as ApiKeyAuthInterceptor).apiKeys.remove(name);
     }
+  }
+
+  /// Get AdminApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  AdminApi getAdminApi() {
+    return AdminApi(dio);
   }
 
   /// Get AuthApi instance, base route and serializer can be overridden by a given but be careful,

@@ -67,7 +67,7 @@
 12. **Mã lỗi, rate limit, NFR.**
     - Thêm các mã `ADM_*` của 19.6 vào registry lỗi.
     - Lớp rate limit `adm` dùng `ratelimit.admin.per_minute` cho mỗi nhân sự.
-    - Mọi operation admin khai `x-nfr-class: c4_admin`.
+    - Mọi operation admin khai `x-nfr-class: c4` (lớp c4 admin của 03 §3.12).
     - Mọi lệnh ghi bắt buộc `Idempotency-Key` và `reason_code` (thiếu thì 422 `ADM_REASON_REQUIRED`), ghi audit trong cùng transaction (HM-ADM-503).
 13. **Bổ sung DDL so với 19.7** (migration 0015):
     - `staff_sessions.token_hash`: DB không bao giờ giữ token dùng được (mục 3).
