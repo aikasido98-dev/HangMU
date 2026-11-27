@@ -6,16 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type StaffMeRolesItem = typeof StaffMeRolesItem[keyof typeof StaffMeRolesItem];
-
-
-export const StaffMeRolesItem = {
-  super_admin: 'super_admin',
-  safety_lead: 'safety_lead',
-  moderator: 'moderator',
-  compliance_officer: 'compliance_officer',
-  content_editor: 'content_editor',
-  match_operator: 'match_operator',
-  analyst: 'analyst',
-  tech_ops: 'tech_ops',
-} as const;
+/**
+ * PublicKeyCredential dạng JSON (WebAuthn L3)
+ */
+export type SecurityKeyAssertionCredential = { [key: string]: unknown };

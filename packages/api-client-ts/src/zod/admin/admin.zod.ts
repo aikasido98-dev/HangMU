@@ -30,3 +30,37 @@ export const ReadStaffMeResponse = zod.object({
  */
 export const StaffLogoutResponse = zod.void()
 
+/**
+ * Chỉ BFF gọi, trong allowlist (19 S3). Challenge dùng một lần, hết hạn sau vài phút; khóa phải xác minh người dùng (S2).
+ * @summary Challenge đăng nhập bằng khóa bảo mật (ADM-01)
+ */
+export const StaffSignInOptionsResponse = zod.object({
+  "challenge_id": zod.uuid(),
+  "public_key": zod.looseObject({
+
+}).describe('PublicKeyCredentialRequestOptions dạng JSON (WebAuthn L3)')
+})
+
+/**
+ * Khóa đúng thì mở phiên; `session_token` chỉ BFF giữ, trong cookie `__Host-hm_adm` (19 S4, DEC-067 mục 3). Sai thì 401 `ADM_WEBAUTHN_FAILED`; sai `adm.login.max_failures` lần trong 15 phút với cùng khóa và địa chỉ thì 429 `RATE_LIMITED` trong `adm.login.lock_minutes` (S7). Không có đường mật khẩu, SMS hay TOTP (AC-ADM-03).
+ * @summary Đăng nhập bằng khóa bảo mật (ADM-01)
+ */
+export const StaffSignInBody = zod.object({
+  "challenge_id": zod.uuid(),
+  "credential": zod.looseObject({
+
+}).describe('PublicKeyCredential dạng JSON (WebAuthn L3)')
+})
+
+export const StaffSignInResponse = zod.object({
+  "session_token": zod.string().describe('Chỉ BFF giữ'),
+  "session_expires_at": zod.iso.datetime({"offset":true}),
+  "staff": zod.object({
+  "id": zod.uuid(),
+  "display_name": zod.string(),
+  "status": zod.enum(['invited', 'active', 'disabled', 'expired', 'sealed'])
+}),
+  "roles": zod.array(zod.enum(['super_admin', 'safety_lead', 'moderator', 'compliance_officer', 'content_editor', 'match_operator', 'analyst', 'tech_ops'])),
+  "permissions": zod.array(zod.string())
+})
+

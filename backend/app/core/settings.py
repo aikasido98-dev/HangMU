@@ -49,6 +49,9 @@ class Settings(BaseSettings):
     auth_signing_key_id: str | None = None
     # Shared with the admin BFF only (19 S3, DEC-067 item 3); local and ci get a random one
     admin_bff_key: SecretStr | None = None
+    # WebAuthn relying party of the admin portal (DEC-067 item 4): its host name and exact origin
+    admin_rp_id: str | None = None
+    admin_origin: str | None = None
     # OTel Collector base URL (OTLP/HTTP); unset: spans stay in the process (spec 03 §3.11)
     otel_exporter_otlp_endpoint: str | None = None
     otel_service_name: str | None = None

@@ -67,12 +67,16 @@ lib/src/model/reaction_state.dart
 lib/src/model/refresh_request.dart
 lib/src/model/relationship.dart
 lib/src/model/reply_page.dart
+lib/src/model/security_key_assertion.dart
+lib/src/model/security_key_challenge.dart
 lib/src/model/session_list.dart
 lib/src/model/session_list_data_inner.dart
 lib/src/model/set_my_identity200_response.dart
 lib/src/model/set_my_identity_request.dart
+lib/src/model/staff_identity.dart
 lib/src/model/staff_me.dart
-lib/src/model/staff_me_staff.dart
+lib/src/model/staff_role.dart
+lib/src/model/staff_signed_in.dart
 lib/src/model/start_phone_change200_response.dart
 lib/src/model/start_phone_change_request.dart
 lib/src/model/token_pair.dart

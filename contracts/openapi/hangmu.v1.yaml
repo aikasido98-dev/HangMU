@@ -1407,6 +1407,57 @@ paths:
           $ref: '#/components/responses/RateLimited'
         default:
           $ref: '#/components/responses/Error'
+  /admin/auth/webauthn/options:
+    post:
+      operationId: staffSignInOptions
+      tags: [admin]
+      summary: Challenge đăng nhập bằng khóa bảo mật (ADM-01)
+      description: >-
+        Chỉ BFF gọi, trong allowlist (19 S3). Challenge dùng một lần, hết hạn sau vài phút;
+        khóa phải xác minh người dùng (S2).
+      x-requirements: [HM-ADM-502]
+      x-nfr-class: c4
+      x-rate-limit-class: admin
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SecurityKeyChallenge'}
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/auth/webauthn/verify:
+    post:
+      operationId: staffSignIn
+      tags: [admin]
+      summary: Đăng nhập bằng khóa bảo mật (ADM-01)
+      description: >-
+        Khóa đúng thì mở phiên; `session_token` chỉ BFF giữ, trong cookie `__Host-hm_adm`
+        (19 S4, DEC-067 mục 3). Sai thì 401 `ADM_WEBAUTHN_FAILED`; sai `adm.login.max_failures`
+        lần trong 15 phút với cùng khóa và địa chỉ thì 429 `RATE_LIMITED` trong
+        `adm.login.lock_minutes` (S7). Không có đường mật khẩu, SMS hay TOTP (AC-ADM-03).
+      x-requirements: [HM-ADM-502]
+      x-nfr-class: c4
+      x-rate-limit-class: admin
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SecurityKeyAssertion'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/StaffSignedIn'}
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
 components:
   securitySchemes:
     staffSession:
@@ -1576,25 +1627,53 @@ components:
           schema:
             $ref: '#/components/schemas/OtpChallenge'
   schemas:
+    SecurityKeyChallenge:
+      type: object
+      additionalProperties: false
+      required: [challenge_id, public_key]
+      properties:
+        challenge_id: {type: string, format: uuid}
+        public_key:
+          type: object
+          description: PublicKeyCredentialRequestOptions dạng JSON (WebAuthn L3)
+    SecurityKeyAssertion:
+      type: object
+      additionalProperties: false
+      required: [challenge_id, credential]
+      properties:
+        challenge_id: {type: string, format: uuid}
+        credential:
+          type: object
+          description: PublicKeyCredential dạng JSON (WebAuthn L3)
+    StaffSignedIn:
+      type: object
+      additionalProperties: false
+      required: [session_token, session_expires_at, staff, roles, permissions]
+      properties:
+        session_token: {type: string, description: Chỉ BFF giữ, không tới trình duyệt}
+        session_expires_at: {type: string, format: date-time}
+        staff: {$ref: '#/components/schemas/StaffIdentity'}
+        roles: {type: array, items: {$ref: '#/components/schemas/StaffRole'}}
+        permissions: {type: array, items: {type: string}}
+    StaffIdentity:
+      type: object
+      additionalProperties: false
+      required: [id, display_name, status]
+      properties:
+        id: {type: string, format: uuid}
+        display_name: {type: string}
+        status: {type: string, enum: [invited, active, disabled, expired, sealed]}
+    StaffRole:
+      type: string
+      enum: [super_admin, safety_lead, moderator, compliance_officer, content_editor,
+        match_operator, analyst, tech_ops]
     StaffMe:
       type: object
       additionalProperties: false
       required: [staff, roles, permissions, declared_user_id, session_expires_at]
       properties:
-        staff:
-          type: object
-          additionalProperties: false
-          required: [id, display_name, status]
-          properties:
-            id: {type: string, format: uuid}
-            display_name: {type: string}
-            status: {type: string, enum: [invited, active, disabled, expired, sealed]}
-        roles:
-          type: array
-          items:
-            type: string
-            enum: [super_admin, safety_lead, moderator, compliance_officer, content_editor,
-              match_operator, analyst, tech_ops]
+        staff: {$ref: '#/components/schemas/StaffIdentity'}
+        roles: {type: array, items: {$ref: '#/components/schemas/StaffRole'}}
         permissions: {type: array, items: {type: string}}
         declared_user_id:
           type: [string, 'null']
@@ -1834,6 +1913,7 @@ components:
         - COMM_COMMENTS_CLOSED
         - ADM_SESSION_EXPIRED
         - ADM_STEP_UP_REQUIRED
+        - ADM_WEBAUTHN_FAILED
     Me:
       type: object
       additionalProperties: false

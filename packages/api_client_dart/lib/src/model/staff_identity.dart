@@ -7,7 +7,7 @@ import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:equatable/src/equatable_utils.dart';
 
-part 'staff_me_staff.g.dart';
+part 'staff_identity.g.dart';
 
 
 @CopyWith()
@@ -17,9 +17,9 @@ part 'staff_me_staff.g.dart';
   disallowUnrecognizedKeys: false,
   explicitToJson: true,
 )
-class StaffMeStaff {
-  /// Returns a new [StaffMeStaff] instance.
-  StaffMeStaff({
+class StaffIdentity {
+  /// Returns a new [StaffIdentity] instance.
+  StaffIdentity({
 
     required  this.id,
 
@@ -60,14 +60,14 @@ class StaffMeStaff {
   )
 
 
-  final StaffMeStaffStatusEnum status;
+  final StaffIdentityStatusEnum status;
 
 
 
 
     bool operator ==(Object other) {
       return identical(this, other) ||
-      other is StaffMeStaff &&
+      other is StaffIdentity &&
       runtimeType == other.runtimeType &&
       equals(
         [
@@ -91,9 +91,9 @@ class StaffMeStaff {
         status,
     ],);
 
-  factory StaffMeStaff.fromJson(Map<String, dynamic> json) => _$StaffMeStaffFromJson(json);
+  factory StaffIdentity.fromJson(Map<String, dynamic> json) => _$StaffIdentityFromJson(json);
 
-  Map<String, dynamic> toJson() => _$StaffMeStaffToJson(this);
+  Map<String, dynamic> toJson() => _$StaffIdentityToJson(this);
 
   @override
   String toString() {
@@ -102,7 +102,7 @@ class StaffMeStaff {
 
 }
 
-enum StaffMeStaffStatusEnum {
+enum StaffIdentityStatusEnum {
 @JsonValue(r'invited')
 invited(r'invited'),
 @JsonValue(r'active')
@@ -114,7 +114,7 @@ expired(r'expired'),
 @JsonValue(r'sealed')
 sealed_(r'sealed');
 
-const StaffMeStaffStatusEnum(this.value);
+const StaffIdentityStatusEnum(this.value);
 
 final String value;
 

@@ -6,13 +6,16 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type StaffMeStaffStatus = typeof StaffMeStaffStatus[keyof typeof StaffMeStaffStatus];
+export type StaffRole = typeof StaffRole[keyof typeof StaffRole];
 
 
-export const StaffMeStaffStatus = {
-  invited: 'invited',
-  active: 'active',
-  disabled: 'disabled',
-  expired: 'expired',
-  sealed: 'sealed',
+export const StaffRole = {
+  super_admin: 'super_admin',
+  safety_lead: 'safety_lead',
+  moderator: 'moderator',
+  compliance_officer: 'compliance_officer',
+  content_editor: 'content_editor',
+  match_operator: 'match_operator',
+  analyst: 'analyst',
+  tech_ops: 'tech_ops',
 } as const;

@@ -10,7 +10,10 @@ import 'package:hangmu_api/src/deserialize.dart';
 import 'package:dio/dio.dart';
 
 import 'package:hangmu_api/src/model/error_envelope.dart';
+import 'package:hangmu_api/src/model/security_key_assertion.dart';
+import 'package:hangmu_api/src/model/security_key_challenge.dart';
 import 'package:hangmu_api/src/model/staff_me.dart';
+import 'package:hangmu_api/src/model/staff_signed_in.dart';
 
 class AdminApi {
 
@@ -145,6 +148,167 @@ _responseData = rawData == null ? null : deserialize<StaffMe, StaffMe>(rawData, 
     );
 
     return _response;
+  }
+
+  /// Đăng nhập bằng khóa bảo mật (ADM-01)
+  /// Khóa đúng thì mở phiên; &#x60;session_token&#x60; chỉ BFF giữ, trong cookie &#x60;__Host-hm_adm&#x60; (19 S4, DEC-067 mục 3). Sai thì 401 &#x60;ADM_WEBAUTHN_FAILED&#x60;; sai &#x60;adm.login.max_failures&#x60; lần trong 15 phút với cùng khóa và địa chỉ thì 429 &#x60;RATE_LIMITED&#x60; trong &#x60;adm.login.lock_minutes&#x60; (S7). Không có đường mật khẩu, SMS hay TOTP (AC-ADM-03).
+  ///
+  /// Parameters:
+  /// * [securityKeyAssertion] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [StaffSignedIn] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<StaffSignedIn>> staffSignIn({ 
+    required SecurityKeyAssertion securityKeyAssertion,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/admin/auth/webauthn/verify';
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      _bodyData = jsonEncode(securityKeyAssertion);
+
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    StaffSignedIn? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<StaffSignedIn, StaffSignedIn>(rawData, 'StaffSignedIn', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<StaffSignedIn>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Challenge đăng nhập bằng khóa bảo mật (ADM-01)
+  /// Chỉ BFF gọi, trong allowlist (19 S3). Challenge dùng một lần, hết hạn sau vài phút; khóa phải xác minh người dùng (S2).
+  ///
+  /// Parameters:
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [SecurityKeyChallenge] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<SecurityKeyChallenge>> staffSignInOptions({ 
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/admin/auth/webauthn/options';
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    SecurityKeyChallenge? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<SecurityKeyChallenge, SecurityKeyChallenge>(rawData, 'SecurityKeyChallenge', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<SecurityKeyChallenge>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
   }
 
 }

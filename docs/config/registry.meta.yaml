@@ -53,6 +53,8 @@ adm.network.allowlist:  # 19 S3, DEC-067 item 3: entered when an environment is 
   source: "19 §19.9: IP ra của VPN doanh nghiệp, nhập khi dựng môi trường"
   review: "Tech Lead nhập dải IP ra của VPN khi dựng staging và production; danh sách trống thì portal đóng (fail closed)"
   values: {production: [], staging: [], local: ["127.0.0.0/8", "::1/128"], ci: ["127.0.0.0/8", "::1/128"]}
+adm.login.lock_minutes: {type: int}
+adm.login.max_failures: {type: int}
 adm.session.idle_timeout_minutes: {type: int}
 adm.session.max_hours: {type: int}
 adm.stepup.max_age_minutes: {type: int}

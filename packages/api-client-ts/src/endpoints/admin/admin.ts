@@ -27,7 +27,10 @@ import type {
 import type {
   ErrorResponse,
   RateLimitedResponse,
-  StaffMe
+  SecurityKeyAssertion,
+  SecurityKeyChallenge,
+  StaffMe,
+  StaffSignedIn
 } from '../../model';
 
 
@@ -39,6 +42,26 @@ export type HTTPStatusCode5xx = 500 | 501 | 502 | 503 | 504 | 505 | 507 | 511;
 export type HTTPStatusCodes = HTTPStatusCode1xx | HTTPStatusCode2xx | HTTPStatusCode3xx | HTTPStatusCode4xx | HTTPStatusCode5xx;
 
 
+
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
 
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
@@ -305,4 +328,216 @@ export const useStaffLogout = <TError = RateLimitedResponse | ErrorResponse,
         TContext
       > => {
       return useMutation(getStaffLogoutMutationOptions(options), queryClient);
+    }
+    export type staffSignInOptionsResponse200 = {
+  data: SecurityKeyChallenge
+  status: 200
+}
+
+export type staffSignInOptionsResponse429 = {
+  data: RateLimitedResponse
+  status: 429
+}
+
+export type staffSignInOptionsResponseDefault = {
+  data: ErrorResponse
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type staffSignInOptionsResponseSuccess = (staffSignInOptionsResponse200) & {
+  headers: Headers;
+};
+export type staffSignInOptionsResponseError = (staffSignInOptionsResponse429 | staffSignInOptionsResponseDefault) & {
+  headers: Headers;
+};
+
+export type staffSignInOptionsResponse = (staffSignInOptionsResponseSuccess | staffSignInOptionsResponseError)
+
+export const getStaffSignInOptionsUrl = () => {
+
+
+
+
+  return `/bff/api/v1/admin/auth/webauthn/options`
+}
+
+/**
+ * Chỉ BFF gọi, trong allowlist (19 S3). Challenge dùng một lần, hết hạn sau vài phút; khóa phải xác minh người dùng (S2).
+ * @summary Challenge đăng nhập bằng khóa bảo mật (ADM-01)
+ */
+export const staffSignInOptions = async ( options?: RequestInit): Promise<staffSignInOptionsResponse> => {
+
+  const res = await fetch(getStaffSignInOptionsUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: staffSignInOptionsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as staffSignInOptionsResponse
+}
+
+
+
+
+
+export const getStaffSignInOptionsMutationKey = () => ['staffSignInOptions'] as const;
+
+export const getStaffSignInOptionsMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignInOptions>>, TError,void, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof staffSignInOptions>>, TError,void, TContext> => {
+
+const mutationKey = getStaffSignInOptionsMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof staffSignInOptions>>, void> = () => {
+
+
+          return  staffSignInOptions(fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StaffSignInOptionsMutationResult = NonNullable<Awaited<ReturnType<typeof staffSignInOptions>>>
+
+    export type StaffSignInOptionsMutationError = RateLimitedResponse | ErrorResponse
+
+
+    /**
+ * Chỉ BFF gọi, trong allowlist (19 S3). Challenge dùng một lần, hết hạn sau vài phút; khóa phải xác minh người dùng (S2).
+ * @summary Challenge đăng nhập bằng khóa bảo mật (ADM-01)
+ */
+export const useStaffSignInOptions = <TError = RateLimitedResponse | ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignInOptions>>, TError,void, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof staffSignInOptions>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getStaffSignInOptionsMutationOptions(options), queryClient);
+    }
+    export type staffSignInResponse200 = {
+  data: StaffSignedIn
+  status: 200
+}
+
+export type staffSignInResponse429 = {
+  data: RateLimitedResponse
+  status: 429
+}
+
+export type staffSignInResponseDefault = {
+  data: ErrorResponse
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type staffSignInResponseSuccess = (staffSignInResponse200) & {
+  headers: Headers;
+};
+export type staffSignInResponseError = (staffSignInResponse429 | staffSignInResponseDefault) & {
+  headers: Headers;
+};
+
+export type staffSignInResponse = (staffSignInResponseSuccess | staffSignInResponseError)
+
+export const getStaffSignInUrl = () => {
+
+
+
+
+  return `/bff/api/v1/admin/auth/webauthn/verify`
+}
+
+/**
+ * Khóa đúng thì mở phiên; `session_token` chỉ BFF giữ, trong cookie `__Host-hm_adm` (19 S4, DEC-067 mục 3). Sai thì 401 `ADM_WEBAUTHN_FAILED`; sai `adm.login.max_failures` lần trong 15 phút với cùng khóa và địa chỉ thì 429 `RATE_LIMITED` trong `adm.login.lock_minutes` (S7). Không có đường mật khẩu, SMS hay TOTP (AC-ADM-03).
+ * @summary Đăng nhập bằng khóa bảo mật (ADM-01)
+ */
+export const staffSignIn = async (securityKeyAssertion: SecurityKeyAssertion, options?: RequestInit): Promise<staffSignInResponse> => {
+
+  const res = await fetch(getStaffSignInUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(securityKeyAssertion)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: staffSignInResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as staffSignInResponse
+}
+
+
+
+
+
+export const getStaffSignInMutationKey = () => ['staffSignIn'] as const;
+
+export const getStaffSignInMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignIn>>, TError,StaffSignInMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof staffSignIn>>, TError,StaffSignInMutationVariables, TContext> => {
+
+const mutationKey = getStaffSignInMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof staffSignIn>>, StaffSignInMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  staffSignIn(data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StaffSignInMutationResult = NonNullable<Awaited<ReturnType<typeof staffSignIn>>>
+    export type StaffSignInMutationBody = SecurityKeyAssertion
+    export type StaffSignInMutationError = RateLimitedResponse | ErrorResponse
+    export type StaffSignInMutationVariables = {data: SecurityKeyAssertion}
+
+    /**
+ * Khóa đúng thì mở phiên; `session_token` chỉ BFF giữ, trong cookie `__Host-hm_adm` (19 S4, DEC-067 mục 3). Sai thì 401 `ADM_WEBAUTHN_FAILED`; sai `adm.login.max_failures` lần trong 15 phút với cùng khóa và địa chỉ thì 429 `RATE_LIMITED` trong `adm.login.lock_minutes` (S7). Không có đường mật khẩu, SMS hay TOTP (AC-ADM-03).
+ * @summary Đăng nhập bằng khóa bảo mật (ADM-01)
+ */
+export const useStaffSignIn = <TError = RateLimitedResponse | ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignIn>>, TError,StaffSignInMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof staffSignIn>>,
+        TError,
+        StaffSignInMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStaffSignInMutationOptions(options), queryClient);
     }

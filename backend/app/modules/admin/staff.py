@@ -62,6 +62,7 @@ _END_ALL = text(
     "UPDATE staff_sessions SET revoked_at = :now, revoke_reason = :reason"
     " WHERE staff_id = :staff AND revoked_at IS NULL"
 )
+_DESCRIBE = text("SELECT id, display_name, status FROM staff_users WHERE id = :id")
 _GRANTED = text(
     "SELECT a.role_code, p.permission, p.condition FROM staff_role_assignments a"
     " JOIN role_permissions p ON p.role_code = a.role_code"
@@ -188,6 +189,10 @@ class StaffGuard:
         if not any(address in ipaddress.ip_network(block) for block in allowed):
             raise AppError(CoreError.NOT_FOUND, "not found")
         return str(address)
+
+    async def describe(self, session: AsyncSession, staff: UUID) -> dict[str, Any]:
+        row = (await session.execute(_DESCRIBE, {"id": staff})).one()
+        return {"id": row.id, "display_name": row.display_name, "status": row.status}
 
     async def caller(self, request: Request) -> StaffCaller:
         self.client_ip(request)

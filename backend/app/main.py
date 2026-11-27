@@ -43,6 +43,8 @@ from .core.telemetry import (
     observe_database,
 )
 from .modules.admin.api import router as admin_router
+from .modules.admin.auth_api import router as admin_auth_router
+from .modules.admin.security_keys import SecurityKeys, StaffDeps
 from .modules.admin.staff import StaffGuard, StaffPermissions, StaffSessions
 from .modules.auth.account import AccountService
 from .modules.auth.api import router as auth_router
@@ -163,9 +165,17 @@ def _bff_key(settings: Settings) -> bytes:
     raise RuntimeError("ADMIN_BFF_KEY is required outside local and ci")
 
 
+def _relying_party(settings: Settings) -> tuple[str, str]:
+    if settings.admin_rp_id and settings.admin_origin:
+        return settings.admin_rp_id, settings.admin_origin
+    if settings.app_env in ("local", "ci"):
+        return "localhost", "http://localhost:3000"  # `pnpm dev` of web/
+    raise RuntimeError("ADMIN_RP_ID and ADMIN_ORIGIN are required outside local and ci")
+
+
 def _attach_admin(app: FastAPI, database: Database | None) -> None:
     """Staff sessions, permissions and the guard of /api/v1/admin (19, DEC-067)."""
-    app.state.staff_sessions = app.state.staff_guard = None
+    app.state.staff_sessions = app.state.staff_guard = app.state.security_keys = None
     if database is None:
         return
     config, clock = app.state.config, app.state.clock
@@ -178,6 +188,8 @@ def _attach_admin(app: FastAPI, database: Database | None) -> None:
         config,
         _bff_key(app.state.settings),
     )
+    deps = StaffDeps(database, config, clock, app.state.staff_sessions, app.state.staff_permissions)
+    app.state.security_keys = SecurityKeys(deps, _relying_party(app.state.settings))
 
 
 def _include_routers(app: FastAPI) -> None:
@@ -191,6 +203,7 @@ def _include_routers(app: FastAPI) -> None:
         comment_router,
         reaction_router,
         admin_router,
+        admin_auth_router,
     ):
         app.include_router(router)
 

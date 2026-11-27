@@ -3,7 +3,8 @@
 //
 
 // ignore_for_file: unused_element
-import 'package:hangmu_api/src/model/staff_me_staff.dart';
+import 'package:hangmu_api/src/model/staff_role.dart';
+import 'package:hangmu_api/src/model/staff_identity.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:equatable/src/equatable_utils.dart';
@@ -41,7 +42,7 @@ class StaffMe {
   )
 
 
-  final StaffMeStaff staff;
+  final StaffIdentity staff;
 
 
 
@@ -53,7 +54,7 @@ class StaffMe {
   )
 
 
-  final List<StaffMeRolesEnum> roles;
+  final List<StaffRole> roles;
 
 
 
@@ -137,31 +138,4 @@ class StaffMe {
   }
 
 }
-
-enum StaffMeRolesEnum {
-@JsonValue(r'super_admin')
-superAdmin(r'super_admin'),
-@JsonValue(r'safety_lead')
-safetyLead(r'safety_lead'),
-@JsonValue(r'moderator')
-moderator(r'moderator'),
-@JsonValue(r'compliance_officer')
-complianceOfficer(r'compliance_officer'),
-@JsonValue(r'content_editor')
-contentEditor(r'content_editor'),
-@JsonValue(r'match_operator')
-matchOperator(r'match_operator'),
-@JsonValue(r'analyst')
-analyst(r'analyst'),
-@JsonValue(r'tech_ops')
-techOps(r'tech_ops');
-
-const StaffMeRolesEnum(this.value);
-
-final String value;
-
-@override
-String toString() => value;
-}
-
 
