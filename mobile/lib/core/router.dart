@@ -11,6 +11,7 @@ import '../features/auth/presentation/phone_screen.dart';
 import '../features/auth/presentation/step_placeholder.dart';
 import '../features/auth/presentation/welcome_screen.dart';
 import '../features/community/presentation/community_screen.dart';
+import '../features/community/presentation/compose_screen.dart';
 import '../features/community/presentation/post_screen.dart';
 import '../features/community/presentation/replies_screen.dart';
 import '../features/home/home_screen.dart';
@@ -94,10 +95,18 @@ GoRouter router(Ref ref) {
         ],
       ),
       // Full screen over the tabs (HM-NAV-001); `/post/{id}` is the shared link (HM-COMM-101).
+      GoRoute(path: '/compose', builder: (context, state) => const ComposeScreen()),
       GoRoute(
         path: '/post/:id',
         builder: (context, state) => PostScreen(state.pathParameters['id']!),
         routes: [
+          GoRoute(
+            path: 'edit',
+            builder: (context, state) => ComposeScreen(
+              postId: state.pathParameters['id'],
+              openAfter: state.uri.queryParameters['open'] == '1',
+            ),
+          ),
           GoRoute(
             path: 'c/:commentId',
             builder: (context, state) => RepliesScreen(
