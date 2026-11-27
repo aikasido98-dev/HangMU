@@ -32,6 +32,8 @@ class StaffMe {
     required  this.declaredUserId,
 
     required  this.sessionExpiresAt,
+
+    required  this.sessionIdleSeconds,
   });
 
   @JsonKey(
@@ -95,6 +97,20 @@ class StaffMe {
 
 
 
+      /// Không có request nào trong khoảng này thì phiên hết (S5); portal đếm ngược đồng hồ phiên của mọi màn (19.5) tới lúc sớm hơn trong hai mốc
+          // minimum: 1
+  @JsonKey(
+    
+    name: r'session_idle_seconds',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int sessionIdleSeconds;
+
+
+
 
     bool operator ==(Object other) {
       return identical(this, other) ||
@@ -107,6 +123,7 @@ class StaffMe {
             permissions,
             declaredUserId,
             sessionExpiresAt,
+            sessionIdleSeconds,
         ],
         [
             other.staff,
@@ -114,6 +131,7 @@ class StaffMe {
             other.permissions,
             other.declaredUserId,
             other.sessionExpiresAt,
+            other.sessionIdleSeconds,
         ]
       );
     }
@@ -126,6 +144,7 @@ class StaffMe {
         permissions,
         declaredUserId,
         sessionExpiresAt,
+        sessionIdleSeconds,
     ],);
 
   factory StaffMe.fromJson(Map<String, dynamic> json) => _$StaffMeFromJson(json);

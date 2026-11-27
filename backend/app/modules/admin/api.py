@@ -29,12 +29,14 @@ async def read_staff_me(request: Request, caller: Staff) -> Any:
     (HM-ADM-514); the server still checks every request."""
     async with request.app.state.database.transaction() as session:
         staff = (await session.execute(_ME, {"id": caller.staff_id})).one()
+    idle = int(request.app.state.config.value("adm.session.idle_timeout_minutes"))
     return {
         "staff": {"id": staff.id, "display_name": staff.display_name, "status": staff.status},
         "roles": sorted(caller.grants.roles),
         "permissions": sorted(caller.grants.permissions),
         "declared_user_id": staff.declared_user_id,
         "session_expires_at": caller.expires_at,
+        "session_idle_seconds": idle * 60,  # the session clock of every screen (19.5)
     }
 
 

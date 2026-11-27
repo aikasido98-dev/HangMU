@@ -1806,7 +1806,8 @@ components:
     StaffMe:
       type: object
       additionalProperties: false
-      required: [staff, roles, permissions, declared_user_id, session_expires_at]
+      required:
+        [staff, roles, permissions, declared_user_id, session_expires_at, session_idle_seconds]
       properties:
         staff: {$ref: '#/components/schemas/StaffIdentity'}
         roles: {type: array, items: {$ref: '#/components/schemas/StaffRole'}}
@@ -1816,6 +1817,12 @@ components:
           format: uuid
           description: Tài khoản app của chính nhân sự (HM-ADM-513)
         session_expires_at: {type: string, format: date-time}
+        session_idle_seconds:
+          type: integer
+          minimum: 1
+          description: >-
+            Không có request nào trong khoảng này thì phiên hết (S5); portal đếm ngược đồng hồ
+            phiên của mọi màn (19.5) tới lúc sớm hơn trong hai mốc
     OtpChallenge:
       type: object
       additionalProperties: false

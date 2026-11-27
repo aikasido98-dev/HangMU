@@ -18,4 +18,9 @@ export interface StaffMe {
      */
   declared_user_id: string | null;
   session_expires_at: string;
+  /**
+     * Không có request nào trong khoảng này thì phiên hết (S5); portal đếm ngược đồng hồ phiên của mọi màn (19.5) tới lúc sớm hơn trong hai mốc
+     * @minimum 1
+     */
+  session_idle_seconds: number;
 }

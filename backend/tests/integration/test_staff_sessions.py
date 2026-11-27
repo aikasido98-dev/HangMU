@@ -89,6 +89,8 @@ async def test_s8_permissions_are_those_of_the_active_roles(w: SimpleNamespace) 
     assert me["roles"] == ["analyst"]
     assert "modr.case.read" not in me["permissions"] and "dashboard.view" in me["permissions"]
     assert me["staff"]["status"] == "active" and me["declared_user_id"] is None
+    idle = w.app.state.config.value("adm.session.idle_timeout_minutes")
+    assert me["session_idle_seconds"] == int(idle) * 60  # the session clock (19.5)
 
 
 @pytest.mark.anyio

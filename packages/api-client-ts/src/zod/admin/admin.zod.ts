@@ -12,6 +12,10 @@ import * as zod from 'zod';
  * Chỉ BFF gọi được: thiếu khóa BFF hoặc IP ngoài `adm.network.allowlist` thì 404 như ingress (19 S3). Token app nhận 401 `AUTH_REQUIRED` (S1). Phiên rảnh quá `adm.session.idle_timeout_minutes` hoặc quá `adm.session.max_hours` nhận 401 `ADM_SESSION_EXPIRED` (S5). `permissions` để web ẩn nút thiếu quyền; server vẫn kiểm mọi request (HM-ADM-514).
  * @summary Nhân sự đang đăng nhập, vai trò và quyền (ADM-01)
  */
+export const readStaffMeResponseSessionIdleSecondsMin = 1;
+
+
+
 export const ReadStaffMeResponse = zod.object({
   "staff": zod.object({
   "id": zod.uuid(),
@@ -21,7 +25,8 @@ export const ReadStaffMeResponse = zod.object({
   "roles": zod.array(zod.enum(['super_admin', 'safety_lead', 'moderator', 'compliance_officer', 'content_editor', 'match_operator', 'analyst', 'tech_ops'])),
   "permissions": zod.array(zod.string()),
   "declared_user_id": zod.uuid().nullable().describe('Tài khoản app của chính nhân sự (HM-ADM-513)'),
-  "session_expires_at": zod.iso.datetime({"offset":true})
+  "session_expires_at": zod.iso.datetime({"offset":true}),
+  "session_idle_seconds": zod.int().min(readStaffMeResponseSessionIdleSecondsMin).describe('Không có request nào trong khoảng này thì phiên hết (S5); portal đếm ngược đồng hồ phiên của mọi màn (19.5) tới lúc sớm hơn trong hai mốc')
 })
 
 /**
