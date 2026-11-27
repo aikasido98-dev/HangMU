@@ -6,6 +6,7 @@ import '../../../core/api_failure.dart';
 import '../../../core/claims.dart';
 import '../../../core/providers.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../profile/application/profile.dart';
 import '../application/community.dart';
 import 'post_card.dart';
 
@@ -46,7 +47,18 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
     final feed = ref.watch(feedProvider(_filter));
     final readsOnly = ref.watch(claimsProvider)?.readsOnly ?? false;
     return Scaffold(
-      appBar: AppBar(title: Text(text.communityTab)),
+      appBar: AppBar(
+        title: Text(text.communityTab),
+        actions: [
+          if (!readsOnly)
+            IconButton(
+              key: const Key('compose-button'),
+              tooltip: text.writePost,
+              icon: const Icon(Icons.edit_square),
+              onPressed: () => context.push('/compose'),
+            ),
+        ],
+      ),
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(feedProvider(_filter).future),
         child: NotificationListener<ScrollNotification>(
@@ -119,11 +131,17 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
 
   Widget _empty(AppLocalizations text, {required bool readsOnly}) {
     final following = _filter == 'following';
+    // "Bạn chưa theo dõi ai" would be false for a member who follows people who have not posted.
+    final follows = (ref.watch(myProfileProvider).value?.counts?.following ?? 0) > 0;
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
         children: [
-          Text(following ? text.feedEmptyFollowing : text.feedEmptyLatest),
+          Text(
+            following
+                ? (follows ? text.feedEmptyFollowed : text.feedEmptyFollowing)
+                : text.feedEmptyLatest,
+          ),
           const SizedBox(height: 12),
           if (following)
             FilledButton(onPressed: () => _choose('latest'), child: Text(text.seeLatest))

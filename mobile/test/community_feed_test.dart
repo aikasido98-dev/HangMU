@@ -10,8 +10,13 @@ import 'support/community.dart';
 
 const linkText = 'Xem https://tin.example/bai-viet nhé';
 
-FakeApi feedApi({Object? Function()? onLike}) => FakeApi({
-  'GET /me': (_) => me(),
+/// A member who follows nobody yet (the start of AC-COMM-30) unless [following] says otherwise.
+FakeApi feedApi({Object? Function()? onLike, int following = 0}) => FakeApi({
+  'GET /me': (_) => me(
+    changes: {
+      'counts': {'followers': 3, 'following': following},
+    },
+  ),
   'GET /feed': (request) => request.queryParameters['filter'] == 'following'
       ? page([])
       : page([post('p1'), post('p2', body: linkText)]),
@@ -24,7 +29,7 @@ Future<void> openCommunity(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('COMM-01 lists the feed, and an empty following feed leads back to the latest', (
+  testWidgets('AC-COMM-30: COMM-01 lists the feed; an empty "Theo dõi" leads to the latest', (
     tester,
   ) async {
     await openSignedIn(tester, feedApi());
@@ -37,6 +42,17 @@ void main() {
     await tester.tap(find.text('Xem bài mới nhất'));
     await tester.pumpAndSettle();
     expect(find.text('Hàng thủ chơi chắc chắn hôm nay.'), findsOneWidget);
+  });
+
+  testWidgets('a member who follows people with no posts is not told they follow nobody', (
+    tester,
+  ) async {
+    await openSignedIn(tester, feedApi(following: 2));
+    await openCommunity(tester);
+    await tester.tap(find.byKey(const Key('filter-following')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Bạn chưa theo dõi ai.'), findsNothing);
+    expect(find.text('Xem bài mới nhất'), findsOneWidget);
   });
 
   testWidgets('a member under 13 reads and likes but has no composer (R39)', (tester) async {

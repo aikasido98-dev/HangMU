@@ -225,5 +225,7 @@
   "@leaveApp": {"description": "HM-COMM-116", "placeholders": {"domain": {"type": "String"}}},
   "stay": "Ở lại",
   "goOn": "Tiếp tục",
-  "cannotLike": "Chưa thích được. Thử lại nhé."
+  "cannotLike": "Chưa thích được. Thử lại nhé.",
+  "feedEmptyFollowed": "Những người bạn theo dõi chưa có bài nào. Xem các bài mới nhất trong cộng đồng nhé.",
+  "@feedEmptyFollowed": {"description": "DEC-066"}
 }
