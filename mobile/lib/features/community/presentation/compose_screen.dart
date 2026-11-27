@@ -106,10 +106,11 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen> {
           ],
         ),
       );
-      if (resume ?? false) {
-        start = kept;
-      } else {
+      // Only "Bỏ" drops the draft; a back press on the question keeps it.
+      if (resume == false) {
         await _drafts.sent(_slot);
+      } else {
+        start = kept;
       }
     }
     if (!mounted) {
@@ -202,7 +203,14 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen> {
       } else {
         if (failure.code == 'PRECONDITION_FAILED' && widget.postId != null) {
           ref.invalidate(postDetailProvider(widget.postId!));
-          _editing = await ref.read(postDetailProvider(widget.postId!).future);
+          try {
+            _editing = await ref.read(postDetailProvider(widget.postId!).future);
+          } on Object {
+            if (mounted) {
+              setState(() => _gone = true); // the post went away meanwhile
+            }
+            return;
+          }
         }
         if (mounted) {
           ScaffoldMessenger.of(context)

@@ -119,4 +119,14 @@ void main() {
     expect(find.byKey(const Key('compose-field')), findsNothing);
     expect(await container.read(draftingProvider.notifier).load(postSlot()), 'Để sau');
   });
+
+  testWidgets('a back press on "Tiếp tục bản nháp?" keeps the draft', (tester) async {
+    final container = await openSignedIn(tester, composeApi());
+    await container.read(draftingProvider.notifier).save(postSlot(), 'Nháp còn dở');
+    unawaited(container.read(routerProvider).push('/compose'));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(await container.read(draftingProvider.notifier).load(postSlot()), 'Nháp còn dở');
+  });
 }
