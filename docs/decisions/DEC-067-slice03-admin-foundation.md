@@ -69,3 +69,10 @@
     - Lớp rate limit `adm` dùng `ratelimit.admin.per_minute` cho mỗi nhân sự.
     - Mọi operation admin khai `x-nfr-class: c4_admin`.
     - Mọi lệnh ghi bắt buộc `Idempotency-Key` và `reason_code` (thiếu thì 422 `ADM_REASON_REQUIRED`), ghi audit trong cùng transaction (HM-ADM-503).
+13. **Bổ sung DDL so với 19.7** (migration 0015):
+    - `staff_sessions.token_hash`: DB không bao giờ giữ token dùng được (mục 3).
+    - `staff_webauthn_challenges`: challenge một lần, kèm mục đích (`sign_in`, `step_up`, `register`) và hạn (mục 4).
+    - `staff_login_failures`: lần đăng nhập sai theo credential và IP, phục vụ S7.
+    - `staff_invites.cancelled_at`: lời mời bị hủy sau 5 lần nhập sai mã (S9).
+    - `staff_invites.approval_id` cho phép trống, chỉ với lời mời do `hangmu-admin bootstrap` tạo khi chưa có nhân sự nào để đề xuất hay duyệt (S13).
+    - `legal_metric_snapshots` làm ở slice 16, cùng dữ liệu của nó.
