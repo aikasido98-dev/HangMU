@@ -68,7 +68,7 @@ void main() {
     await tester.tap(find.byKey(const Key('like-p1')));
     await tester.pumpAndSettle();
     expect(
-      find.descendant(of: find.byKey(const Key('like-p1')), matching: find.text('4')),
+      find.descendant(of: find.byKey(const Key('likers-p1')), matching: find.text('4')),
       findsOne,
     );
   });
@@ -87,7 +87,7 @@ void main() {
     await tester.tap(find.byKey(const Key('like-p1')));
     await tester.pumpAndSettle();
     expect(
-      find.descendant(of: find.byKey(const Key('like-p1')), matching: find.text('3')),
+      find.descendant(of: find.byKey(const Key('likers-p1')), matching: find.text('3')),
       findsOne,
     );
     expect(find.text('Chưa thích được. Thử lại nhé.'), findsOneWidget);
