@@ -67,17 +67,42 @@ void main() {
     expect(await container.read(draftingProvider.notifier).load(postSlot()), isNull);
   });
 
-  test('a changed text gets a new key; a draft keeps its key while it is edited', () async {
+  test('a text keeps its key until the server answered for good (DEC-066)', () async {
     final container = containerFor(FakeApi({}));
     final drafts = container.read(draftingProvider.notifier);
     final first = await drafts.keyFor('post', 'Bản một');
-    await drafts.save('post', 'Bản một');
-    expect(await drafts.keyFor('post', 'Bản một'), first);
+    await drafts.save('post', 'Bản một sửa');
+    expect(await drafts.keyFor('post', 'Bản một sửa'), first); // no final answer yet
+    await drafts.settled('post');
+    expect(await drafts.load('post'), 'Bản một sửa');
     expect(await drafts.keyFor('post', 'Bản hai'), isNot(first));
-    await drafts.save('post', 'Bản ba đang gõ');
-    expect(await drafts.load('post'), 'Bản ba đang gõ');
     await drafts.sent('post');
     expect(await drafts.load('post'), isNull);
+  });
+
+  test('a refusal the server stored frees the key; a lost answer keeps it (DEC-066)', () async {
+    var answer = 503;
+    final api = FakeApi({
+      'POST /posts': (_) => answer == 201
+          ? FakeApi.json(201, post('p1'))
+          : FakeApi.json(answer, {
+              'error': {
+                'code': answer == 422 ? 'COMM_CONTENT_BLOCKED' : 'SERVICE_UNAVAILABLE',
+                'message': '',
+                'request_id': 'q',
+                'details': {},
+              },
+            }),
+    });
+    final writing = containerFor(api).read(writingProvider.notifier);
+    await expectLater(writing.publish('Một', const []), throwsA(isA<ApiFailure>()));
+    answer = 422;
+    await expectLater(writing.publish('Một sửa', const []), throwsA(isA<ApiFailure>()));
+    answer = 201;
+    await writing.publish('Hai', const []);
+    final keys = [for (final r in api.requests) r.headers['Idempotency-Key']];
+    expect(keys[1], keys[0]); // the text changed after a 503: the key stays
+    expect(keys[2], isNot(keys[1])); // after a stored 422: a new key
   });
 
   test('a like goes to the server for posts and comments alike', () async {

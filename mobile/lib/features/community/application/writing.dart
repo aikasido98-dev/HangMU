@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart' show Response;
 import 'package:drift/drift.dart' show Value;
 import 'package:hangmu_api/hangmu_api.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -10,16 +11,20 @@ import 'community.dart';
 
 part 'writing.g.dart';
 
-/// Slots of drafts (12 §12.10): a new post, the edit of a post, a comment, a reply.
+/// Slots of drafts (12 §12.10): a new post, the edit of a post, a comment, a reply, the edit of a
+/// comment.
 String postSlot() => 'post';
 String editSlot(String postId) => 'edit:$postId';
 String commentSlot(String postId) => 'comment:$postId';
 String replySlot(String commentId) => 'reply:$commentId';
+String commentEditSlot(String commentId) => 'edit-comment:$commentId';
 
-/// Drafts on the device and the Idempotency-Key of what is sent (DEC-065 items 13 and 15). A
-/// text goes with the key it was first sent with, so a resend after a timeout or a lost answer
-/// gets the first post back (AC-COMM-01) whether the app was closed in between or not; a different
-/// text gets a new key. The draft goes once the server took the text.
+/// Drafts on the device and the Idempotency-Key of what is sent (DEC-065 items 13 and 15, DEC-066).
+/// What is sent goes with the key it was first sent with, so a resend after a timeout or a lost
+/// answer gets the first post back (AC-COMM-01) whether the app was closed in between or not. The
+/// key stays even when the text changed, until the server answered for good: a text that did reach
+/// the server comes back IDEMPOTENCY_KEY_REUSED instead of being posted twice. The draft goes once
+/// the server took the text.
 @Riverpod(keepAlive: true)
 class Drafting extends _$Drafting {
   @override
@@ -57,24 +62,40 @@ class Drafting extends _$Drafting {
   Future<String> keyFor(String slot, String body) async {
     final user = _user;
     final row = user == null ? null : await _db.draftOf(user, slot);
-    if (row?.sentKey != null && row!.sentBody == body) {
-      return row.sentKey!;
-    }
-    final key = const Uuid().v4();
+    final key = row?.sentKey ?? const Uuid().v4();
     if (user != null) {
-      final now = DateTime.now().toUtc();
       await _db.keep(
         DraftsCompanion.insert(
           userId: user,
           slot: slot,
           body: body,
-          updatedAt: now,
+          updatedAt: DateTime.now().toUtc(),
           sentKey: Value(key),
           sentBody: Value(body),
         ),
       );
     }
     return key;
+  }
+
+  /// The server answered for good without taking the text (a stored 400, 404 or 422): the text
+  /// stays, and the next send gets a new key.
+  Future<void> settled(String slot) async {
+    final user = _user;
+    final row = user == null ? null : await _db.draftOf(user, slot);
+    if (row == null) {
+      return;
+    }
+    await _db.keep(
+      DraftsCompanion.insert(
+        userId: row.userId,
+        slot: slot,
+        body: row.body,
+        updatedAt: DateTime.now().toUtc(),
+        sentKey: const Value(null), // an upsert keeps the columns it is not given
+        sentBody: const Value(null),
+      ),
+    );
   }
 
   Future<void> sent(String slot) async {
@@ -94,13 +115,32 @@ class Writing extends _$Writing {
   Future<CommunityApi> get _api => communityApi(ref);
   Drafting get _drafts => ref.read(draftingProvider.notifier);
 
+  /// Sends what [slot] holds under its key; an answer the server stored frees the key (DEC-066).
+  Future<Response<T>> _keyed<T>(
+    String slot,
+    String body,
+    Future<Response<T>> Function(String key) send,
+  ) async {
+    final key = await _drafts.keyFor(slot, body);
+    try {
+      return await apiCall(() => send(key));
+    } on ApiFailure catch (failure) {
+      if (failure.stored) {
+        await _drafts.settled(slot);
+      }
+      rethrow;
+    }
+  }
+
   /// COMM-02: a new post; 201 with the post, maybe waiting for a moderator (R10, R40).
   Future<Post> publish(String body, List<String> mentions) async {
-    final key = await _drafts.keyFor(postSlot(), body);
     final api = await _api;
     final sent = CreatePostRequest(body: body, mentionUserIds: mentions);
-    final post = (await apiCall(() => api.createPost(idempotencyKey: key, createPostRequest: sent)))
-        .data!;
+    final post = (await _keyed(
+      postSlot(),
+      body,
+      (key) => api.createPost(idempotencyKey: key, createPostRequest: sent),
+    )).data!;
     await _drafts.sent(postSlot());
     ref
       ..invalidate(feedProvider)
@@ -133,32 +173,59 @@ class Writing extends _$Writing {
       ..invalidate(memberPostsProvider);
   }
 
-  /// COMM-03 and COMM-04: a comment, or a reply to [parentId] (R3), sent with its draft's key.
-  Future<Comment> comment(String postId, String slot, String body, {String? parentId}) async {
-    final key = await _drafts.keyFor(slot, body);
+  /// COMM-03 and COMM-04: a comment, or a reply to [parentId] (R3), sent with its draft's key. A
+  /// reply to a reply hangs under its top-level comment; the server adds the mention (R3).
+  Future<Comment> comment(
+    String postId,
+    String slot,
+    String body, {
+    String? parentId,
+    List<String> mentions = const [],
+  }) async {
     final api = await _api;
-    final sent = CreateCommentRequest(body: body, parentCommentId: parentId);
-    final made = (await apiCall(
-      () => api.createComment(postId: postId, idempotencyKey: key, createCommentRequest: sent),
+    final sent = CreateCommentRequest(
+      body: body,
+      parentCommentId: parentId,
+      mentionUserIds: mentions,
+    );
+    final made = (await _keyed(
+      slot,
+      body,
+      (key) => api.createComment(postId: postId, idempotencyKey: key, createCommentRequest: sent),
     )).data!;
     await _drafts.sent(slot);
-    ref
-      ..invalidate(threadProvider(postId))
-      ..invalidate(postDetailProvider(postId));
-    if (made.parentCommentId != null) {
-      ref.invalidate(repliesProvider(made.parentCommentId!));
-    }
+    _changed(postId, made.parentCommentId);
     return made;
+  }
+
+  /// The author's edit of a comment within the window, under If-Match of the version shown (R5).
+  Future<Comment> editComment(Comment comment, String body, List<String> mentions) async {
+    final api = await _api;
+    final sent = EditCommentRequest(body: body, mentionUserIds: mentions);
+    final edited = (await apiCall(
+      () => api.editComment(
+        commentId: comment.id,
+        ifMatch: '"v${comment.version}"',
+        editCommentRequest: sent,
+      ),
+    )).data!;
+    await _drafts.sent(commentEditSlot(comment.id));
+    _changed(comment.postId, comment.parentCommentId);
+    return edited;
   }
 
   Future<void> deleteComment(Comment comment) async {
     final api = await _api;
     await apiCall(() => api.deleteComment(commentId: comment.id));
+    _changed(comment.postId, comment.parentCommentId);
+  }
+
+  void _changed(String postId, String? parentId) {
     ref
-      ..invalidate(threadProvider(comment.postId))
-      ..invalidate(postDetailProvider(comment.postId));
-    if (comment.parentCommentId != null) {
-      ref.invalidate(repliesProvider(comment.parentCommentId!));
+      ..invalidate(threadProvider(postId))
+      ..invalidate(postDetailProvider(postId));
+    if (parentId != null) {
+      ref.invalidate(repliesProvider(parentId));
     }
   }
 

@@ -1,20 +1,22 @@
 import 'package:dio/dio.dart';
 
-/// The error envelope of spec 03 §3.2.4 as the screens read it.
+/// The error envelope of spec 03 §3.2.4 as the screens read it, with the HTTP status.
 class ApiFailure implements Exception {
-  const ApiFailure(this.code, [this.details = const {}]);
+  const ApiFailure(this.code, [this.details = const {}, this.status]);
 
   factory ApiFailure.of(Object error) {
     if (error is ApiFailure) {
       return error;
     }
-    final body = error is DioException ? error.response?.data : null;
+    final response = error is DioException ? error.response : null;
+    final body = response?.data;
     if (body is Map && body['error'] is Map) {
       final envelope = body['error'] as Map;
       final details = envelope['details'];
       return ApiFailure(
         envelope['code'] as String? ?? 'UNKNOWN',
         details is Map ? Map<String, dynamic>.from(details) : const {},
+        response?.statusCode,
       );
     }
     return const ApiFailure('NETWORK');
@@ -22,6 +24,11 @@ class ApiFailure implements Exception {
 
   final String code;
   final Map<String, dynamic> details;
+  final int? status;
+
+  /// The server stored this answer for its Idempotency-Key: 400, 404 and 422 come from the request
+  /// itself and are replayed as they are (P-F F.2 "Lưu kết quả"). Anything else may be retried.
+  bool get stored => status == 400 || status == 404 || status == 422;
 
   int? get retryAfterSeconds => details['retry_after_seconds'] as int?;
 
