@@ -65,3 +65,34 @@ class SoftKey:
                 "signature": bytes_to_base64url(signature),
             },
         }
+
+    def attestation(
+        self, options: dict[str, Any], *, verified: bool = True, origin: str = ORIGIN
+    ) -> dict[str, Any]:
+        """What navigator.credentials.create returns for ``options``, attestation "none"."""
+        flags = 0x45 if verified else 0x41  # UP | UV | AT, or without UV
+        rp = hashlib.sha256(RP_ID.encode()).digest()
+        attested = bytes(16) + struct.pack(">H", len(self.raw_id)) + self.raw_id + self.cose()
+        authenticator = rp + bytes([flags]) + struct.pack(">I", 0) + attested
+        statement = cbor2.dumps({"fmt": "none", "attStmt": {}, "authData": authenticator})
+        client = json.dumps(
+            {
+                "type": "webauthn.create",
+                "challenge": options["challenge"],
+                "origin": origin,
+                "crossOrigin": False,
+            }
+        ).encode()
+        raw = bytes_to_base64url(self.raw_id)
+        return {
+            "id": raw,
+            "rawId": raw,
+            "type": "public-key",
+            "authenticatorAttachment": "cross-platform",
+            "clientExtensionResults": {},
+            "response": {
+                "clientDataJSON": bytes_to_base64url(client),
+                "attestationObject": bytes_to_base64url(statement),
+                "transports": ["usb"],
+            },
+        }

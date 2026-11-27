@@ -51,15 +51,17 @@ async def admin_world(database_url: str) -> AsyncIterator[SimpleNamespace]:
             await grant(person, role)
         return person
 
-    granter = uuid4()  # the person who grants roles in tests; never one of them
-    await sql(
-        "INSERT INTO staff_users (id, email_normalized, display_name, status, created_at)"
-        " VALUES (:i, 'granter@hangmu.test', 'Người cấp quyền', 'active', :t)",
-        i=granter,
-        t=T0,
-    )
+    granter: list[UUID] = []  # the person who grants roles in tests, made on first use
 
     async def grant(person: UUID, role: str) -> UUID:
+        if not granter:
+            granter.append(uuid4())
+            await sql(
+                "INSERT INTO staff_users (id, email_normalized, display_name, status, created_at)"
+                " VALUES (:i, 'granter@hangmu.test', 'Người cấp quyền', 'active', :t)",
+                i=granter[0],
+                t=T0,
+            )
         assignment = uuid4()
         await sql(
             "INSERT INTO staff_role_assignments (id, staff_id, role_code, granted_by, granted_at)"
@@ -67,7 +69,7 @@ async def admin_world(database_url: str) -> AsyncIterator[SimpleNamespace]:
             i=assignment,
             s=person,
             r=role,
-            g=granter,
+            g=granter[0],
             t=clock.now(),
         )
         return assignment
