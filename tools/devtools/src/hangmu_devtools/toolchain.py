@@ -60,3 +60,10 @@ def openapi_generator() -> Path:
         if candidate.exists() and candidate.name == name:
             return candidate
     raise ToolMissingError(f"{name} not found (OPENAPI_GENERATOR_JAR, {OPT / 'openapi-generator'})")
+
+
+def pnpm() -> Path:
+    """pnpm for the Node workspace (ADR-007); its version is pinned by ``packageManager``."""
+    if found := shutil.which("pnpm"):
+        return Path(found)
+    raise ToolMissingError("pnpm not found on PATH (Node LTS and pnpm, ADR-001)")

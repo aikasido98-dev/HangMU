@@ -31,3 +31,9 @@ def test_only_the_pinned_generator_is_used(tmp_path: Path, monkeypatch: pytest.M
     pinned.write_bytes(b"")
     monkeypatch.setenv("OPENAPI_GENERATOR_JAR", str(pinned))
     assert toolchain.openapi_generator() == pinned
+
+
+def test_a_missing_pnpm_is_reported(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(toolchain.shutil, "which", lambda _name: None)
+    with pytest.raises(toolchain.ToolMissingError, match="pnpm"):
+        toolchain.pnpm()

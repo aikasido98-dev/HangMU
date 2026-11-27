@@ -1,0 +1,22 @@
+{
+  "name": "@hangmu/api-client",
+  "private": true,
+  "description": "Hang MU API client generated from contracts/openapi by Orval (do not edit)",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "gen": "orval --config orval.config.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "5.108.4",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "orval": "8.49.0",
+    "typescript": "6.0.3"
+  }
+}

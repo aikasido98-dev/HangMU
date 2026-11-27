@@ -75,11 +75,11 @@ register:
 trace:
     uv run hangmu-trace register --check
 
-# Regenerate the API clients from contracts/openapi (needs Java 21; packages/ is never edited by hand)
+# Regenerate the API clients from contracts/openapi (needs Java 21 and pnpm; packages/ is never edited by hand)
 gen:
     uv run hangmu-dev gen
 
-# The committed API clients match contracts/openapi (needs Java 21)
+# The committed API clients match contracts/openapi (needs Java 21 and pnpm)
 check-client:
     uv run hangmu-dev gen --check
 
