@@ -50,6 +50,7 @@ lib/src/model/member_page.dart
 lib/src/model/member_summary.dart
 lib/src/model/my_consents200_response.dart
 lib/src/model/my_consents200_response_data_inner.dart
+lib/src/model/my_counts.dart
 lib/src/model/nickname_availability200_response.dart
 lib/src/model/otp_challenge.dart
 lib/src/model/otp_resend.dart

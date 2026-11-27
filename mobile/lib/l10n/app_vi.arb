@@ -282,5 +282,7 @@
   "tooFastUntil": "Bạn đã dùng hết lượt cho lúc này. Thử lại lúc {time} nhé.",
   "@tooFastUntil": {"description": "DEC-066", "placeholders": {"time": {"type": "String"}}},
   "feedEmptyFollowed": "Những người bạn theo dõi chưa có bài nào. Xem các bài mới nhất trong cộng đồng nhé.",
-  "@feedEmptyFollowed": {"description": "DEC-066"}
+  "@feedEmptyFollowed": {"description": "DEC-066"},
+  "postsCount": "{count} bài",
+  "@postsCount": {"description": "PROF-01 (11 §11.5), DEC-066 mục 12", "placeholders": {"count": {"type": "String"}}}
 }

@@ -28,6 +28,7 @@ import 'package:hangmu_api/src/model/member_page.dart';
 import 'package:hangmu_api/src/model/member_summary.dart';
 import 'package:hangmu_api/src/model/my_consents200_response.dart';
 import 'package:hangmu_api/src/model/my_consents200_response_data_inner.dart';
+import 'package:hangmu_api/src/model/my_counts.dart';
 import 'package:hangmu_api/src/model/nickname_availability200_response.dart';
 import 'package:hangmu_api/src/model/otp_challenge.dart';
 import 'package:hangmu_api/src/model/otp_resend.dart';
@@ -145,6 +146,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return MyConsents200Response.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'MyConsents200ResponseDataInner':
           return MyConsents200ResponseDataInner.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'MyCounts':
+          return MyCounts.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'NicknameAvailability200Response':
           return NicknameAvailability200Response.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'OtpChallenge':

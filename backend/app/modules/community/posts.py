@@ -78,6 +78,11 @@ _EDIT = text(
     " status_changed_at = CASE WHEN status <> :status THEN :now ELSE status_changed_at END"
     " WHERE id = :id"
 )
+_POSTS_COUNT = text(
+    "INSERT INTO profile_counters (user_id, posts_count) VALUES (:u, GREATEST(:d, 0))"
+    " ON CONFLICT (user_id) DO UPDATE"
+    " SET posts_count = GREATEST(profile_counters.posts_count + :d, 0)"
+)
 _DELETE = text(
     "UPDATE posts SET status = 'deleted', deleted_at = :now, status_changed_at = :now,"
     " version = version + 1 WHERE id = :id"
@@ -138,6 +143,17 @@ def blocked(verdict: Verdict) -> AppError:
 def risen(before: str, verdict: Verdict) -> str:
     """The audience label after an edit: it only rises (R41)."""
     return "adults_only" if "adults_only" in (before, verdict.audience_restriction) else "all"
+
+
+async def count_published(
+    session: AsyncSession, author: UUID, before: str | None, after: str
+) -> None:
+    """Keep ``profile_counters.posts_count`` at the author's published posts: +1 when a post comes
+    into ``published``, -1 when it leaves (11 §11.6, DEC-066 item 12). Every change of a post's
+    state goes through here, moderators' too (slice 05); the nightly check fixes any drift."""
+    shift = (after == "published") - (before == "published")
+    if shift:
+        await session.execute(_POSTS_COUNT, {"u": author, "d": shift})
 
 
 class Posts:
@@ -210,6 +226,7 @@ class Posts:
         )
         place = Place(author, verdict.audience_restriction == "adults_only")
         await self._mentions.record(session, writer, place, ("post", post_id), draft.mention_ids)
+        await count_published(session, author, None, status)
         await self._changed(session, post_id, None, status, 1)
         return await self.read_in(session, author, post_id)
 
@@ -252,6 +269,7 @@ class Posts:
             key = f"post.updated:{post_id}:{version}"
             await self._outbox.add(session, NewEvent("post.updated", "post", post_id, payload, key))
             if status != row.status:
+                await count_published(session, author, row.status, status)
                 await self._changed(session, post_id, row.status, status, version)
             return await self.read_in(session, author, post_id)
 
@@ -266,6 +284,7 @@ class Posts:
             if row.status in KEPT:
                 raise AppError(CoreError.STATE_TRANSITION_INVALID, "this post cannot be deleted")
             await session.execute(_DELETE, {"id": post_id, "now": self._clock.now()})
+            await count_published(session, author, row.status, "deleted")
             await self._changed(session, post_id, row.status, "deleted", row.version + 1)
 
     async def _changed(

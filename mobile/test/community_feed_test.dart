@@ -14,7 +14,7 @@ const linkText = 'Xem https://tin.example/bai-viet nhé';
 FakeApi feedApi({Object? Function()? onLike, int following = 0}) => FakeApi({
   'GET /me': (_) => me(
     changes: {
-      'counts': {'followers': 3, 'following': following},
+      'counts': {'followers': 3, 'following': following, 'posts': 0},
     },
   ),
   'GET /feed': (request) => request.queryParameters['filter'] == 'following'

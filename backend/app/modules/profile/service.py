@@ -47,7 +47,9 @@ MEDIA_DISABLED = register_error("MEDIA_DISABLED", HTTPStatus.FORBIDDEN)
 
 _USER = "SELECT id, status, age_band, birth_date_enc FROM users WHERE id = :id"
 _PROFILE = "SELECT * FROM user_profiles WHERE user_id = :id"
-_COUNTS = text("SELECT followers_count, following_count FROM profile_counters WHERE user_id = :id")
+_COUNTS = text(
+    "SELECT followers_count, following_count, posts_count FROM profile_counters WHERE user_id = :id"
+)
 _FREE = text(
     "SELECT NOT EXISTS (SELECT 1 FROM user_profiles WHERE nickname_normalized = :n"
     " AND user_id <> :id) AND NOT EXISTS (SELECT 1 FROM nickname_reservations"
@@ -105,6 +107,7 @@ class Me:
     followers: int = 0
     following: int = 0
     nickname_changeable_at: datetime | None = None
+    posts: int = 0  # published posts (DEC-066 item 12)
 
 
 def _constraint(error: IntegrityError) -> str | None:
@@ -157,6 +160,7 @@ class ProfileService:
             counts.followers_count if counts else 0,
             counts.following_count if counts else 0,
             self._changeable_at(profile.nickname_changed_at),
+            counts.posts_count if counts else 0,
         )
 
     def _changeable_at(self, changed_at: datetime | None) -> datetime | None:

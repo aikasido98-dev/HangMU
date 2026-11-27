@@ -133,7 +133,7 @@ Map<String, Object?> me({Map<String, Object?> changes = const {}}) => {
     'follow_lists': 'public',
     'prediction_stats': 'public',
   },
-  'counts': {'followers': 1234, 'following': 56},
+  'counts': {'followers': 1234, 'following': 56, 'posts': 12},
   'nickname_changeable_at': null,
   ...changes,
 };

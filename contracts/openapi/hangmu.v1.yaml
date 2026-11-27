@@ -1776,7 +1776,7 @@ components:
         favorite_topics_text: {type: [string, 'null']}
         fan_since_year: {type: [integer, 'null']}
         field_visibility: {$ref: '#/components/schemas/FieldVisibility'}
-        counts: {$ref: '#/components/schemas/ProfileCounts'}
+        counts: {$ref: '#/components/schemas/MyCounts'}
         nickname_changeable_at:
           type: [string, 'null']
           format: date-time
@@ -1868,6 +1868,17 @@ components:
       properties:
         followers: {type: integer, minimum: 0}
         following: {type: integer, minimum: 0}
+    MyCounts:
+      type: object
+      additionalProperties: false
+      description: >-
+        Các số ở header PROF-01 (11 §11.5). `posts` đếm bài `published` của chính mình, như mọi
+        người khác đếm được; bài chờ duyệt có trong danh sách bài, kèm nhãn (DEC-066 mục 12).
+      required: [followers, following, posts]
+      properties:
+        followers: {type: integer, minimum: 0}
+        following: {type: integer, minimum: 0}
+        posts: {type: integer, minimum: 0}
     ClientConfig:
       type: object
       additionalProperties: false

@@ -1,4 +1,5 @@
-"""Nightly check of the follower counters (spec 11 §11.3 rule 5; DEC-064 item 11)."""
+"""Nightly check of the profile counters (spec 11 §11.3 rule 5, §11.6; DEC-064 item 11,
+DEC-066 item 12)."""
 
 import asyncio
 import sys
@@ -57,3 +58,12 @@ async def test_counters_that_drifted_are_fixed_once_a_night_from_two(w: SimpleNa
     clock.advance(timedelta(days=1))
     assert await job.run() == 1
     assert await counters(w) == healthy
+
+
+@pytest.mark.anyio
+async def test_a_post_count_that_drifted_is_fixed_too(w: SimpleNamespace) -> None:
+    member = await w.member()
+    await w.sql("UPDATE profile_counters SET posts_count = 3 WHERE user_id = :i", i=member)
+    assert await CounterReconciliation(w.db, FrozenClock(AFTER_TWO)).run() >= 1
+    fixed = await w.sql("SELECT posts_count FROM profile_counters WHERE user_id = :i", i=member)
+    assert fixed.scalar_one() == 0  # no published post

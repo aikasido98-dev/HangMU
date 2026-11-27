@@ -146,6 +146,7 @@ Class | Method | HTTP request | Description
  - [MemberSummary](doc/MemberSummary.md)
  - [MyConsents200Response](doc/MyConsents200Response.md)
  - [MyConsents200ResponseDataInner](doc/MyConsents200ResponseDataInner.md)
+ - [MyCounts](doc/MyCounts.md)
  - [NicknameAvailability200Response](doc/NicknameAvailability200Response.md)
  - [OtpChallenge](doc/OtpChallenge.md)
  - [OtpResend](doc/OtpResend.md)

@@ -1,11 +1,14 @@
-"""Nightly check of the follower and following counters (spec 11 §11.3 rule 5; DEC-064 item 11).
+"""Nightly check of the follower, following and post counters (spec 11 §11.3 rule 5, §11.6;
+DEC-064 item 11, DEC-066 item 12).
 
 The scheduler calls this every hour; it works once per Vietnam day, from 02:00, and records a
 successful run in ``maintenance_runs`` (a failed run tries again the next hour). Members whose
 counters disagree with ``follows``, or who have no counters row, are found without locks; each is
 then fixed in its own short transaction that locks their row first. Every writer of ``follows``
-takes that lock too (DEC-064 item 4), so the recount sees no follow in flight. Two runs at once
-are harmless.
+takes that lock too (DEC-064 item 4), so the recount sees no follow in flight. A post that comes
+into or leaves ``published`` moves ``posts_count`` in its own transaction, after its row; the
+recount counts only committed posts under the lock, so a change in flight is counted once, by its
+writer. Two runs at once are harmless.
 """
 
 from __future__ import annotations
@@ -30,13 +33,16 @@ _DRIFTED = text(
     " WHERE c.user_id IS NULL"
     " OR c.followers_count <> (SELECT count(*) FROM follows f WHERE f.followee_id = p.user_id)"
     " OR c.following_count <> (SELECT count(*) FROM follows f WHERE f.follower_id = p.user_id)"
+    " OR c.posts_count <> (SELECT count(*) FROM posts q"
+    " WHERE q.author_id = p.user_id AND q.status = 'published')"
 )
 _ENSURE = text("INSERT INTO profile_counters (user_id) VALUES (:u) ON CONFLICT DO NOTHING")
 _LOCK = text("SELECT 1 FROM profile_counters WHERE user_id = :u FOR UPDATE")
 _FIX = text(
     "UPDATE profile_counters SET"
     " followers_count = (SELECT count(*) FROM follows WHERE followee_id = :u),"
-    " following_count = (SELECT count(*) FROM follows WHERE follower_id = :u)"
+    " following_count = (SELECT count(*) FROM follows WHERE follower_id = :u),"
+    " posts_count = (SELECT count(*) FROM posts WHERE author_id = :u AND status = 'published')"
     " WHERE user_id = :u"
 )
 _RECORD = text(

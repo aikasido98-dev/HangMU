@@ -119,7 +119,7 @@ def as_json(me: Me, response: Response) -> dict[str, Any]:
         "next_step": me.next_step,
         **me.fields,
         "field_visibility": {key: level.value for key, level in me.visibility.items()},
-        "counts": {"followers": me.followers, "following": me.following},
+        "counts": {"followers": me.followers, "following": me.following, "posts": me.posts},
         "nickname_changeable_at": me.nickname_changeable_at,
     }
 

@@ -49,6 +49,7 @@ export 'package:hangmu_api/src/model/member_page.dart';
 export 'package:hangmu_api/src/model/member_summary.dart';
 export 'package:hangmu_api/src/model/my_consents200_response.dart';
 export 'package:hangmu_api/src/model/my_consents200_response_data_inner.dart';
+export 'package:hangmu_api/src/model/my_counts.dart';
 export 'package:hangmu_api/src/model/nickname_availability200_response.dart';
 export 'package:hangmu_api/src/model/otp_challenge.dart';
 export 'package:hangmu_api/src/model/otp_resend.dart';

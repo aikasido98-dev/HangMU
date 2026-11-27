@@ -9,7 +9,7 @@ import '../application/profile.dart';
 import 'preset_avatar.dart';
 
 /// PROF-01 (11 §11.5): the root of the Profile tab. Avatar, nickname, the self-declared fan-since
-/// year, bio and favourites, the follower and following counts, the gear to PROF-05, and the
+/// year, bio and favourites, the post, follower and following counts, the gear to PROF-05, and the
 /// member's posts with the label of those that wait or were refused (HM-COMM-122). Prediction stats
 /// (slices 09–10) join later, with no placeholder (P-E §E.1).
 class MyProfileScreen extends ConsumerWidget {
@@ -75,7 +75,13 @@ class MyProfileScreen extends ConsumerWidget {
               const SizedBox(height: 8),
               Wrap(
                 spacing: 16,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
+                  // Published posts, as anyone counts them (11 §11.5, DEC-066 item 12).
+                  Text(
+                    text.postsCount(count.format(me.counts?.posts ?? 0)),
+                    key: const Key('posts-count'),
+                  ),
                   TextButton(
                     key: const Key('followers'),
                     onPressed: () => context.push('/u/${me.id!}/followers'),

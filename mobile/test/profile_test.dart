@@ -19,6 +19,7 @@ void main() {
     expect(find.text('Thời kỳ yêu thích'), findsNothing); // empty fields are not shown
     expect(find.text('1.234 người theo dõi'), findsOneWidget);
     expect(find.text('56 đang theo dõi'), findsOneWidget);
+    expect(find.text('12 bài'), findsOneWidget); // published posts (DEC-066 item 12)
   });
 
   testWidgets('PROF-05 opens from the gear with the account, sign out and the version', (

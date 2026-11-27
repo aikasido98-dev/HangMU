@@ -88,7 +88,7 @@ async def test_auth_03_over_http_ends_onboarding(api: SimpleNamespace) -> None:
     )
     assert (done.status_code, done.headers["ETag"]) == (200, '"v1"')
     body = done.json()
-    assert body["counts"] == {"followers": 0, "following": 0} and body["bio"] is None
+    assert body["counts"] == {"followers": 0, "following": 0, "posts": 0} and body["bio"] is None
     assert set(body["field_visibility"].values()) == {"public"}
     fields = {"bio": "Fan" + chr(10) + "lâu năm", "fan_since_year": 2001}
     patch = {"field_visibility": {"bio": "followers"}} | fields
