@@ -1,12 +1,13 @@
-"""``hangmu-dev gen [--check]`` and ``hangmu-dev mobile-check`` (just gen, just check-client,
-just check-mobile).
+"""``hangmu-dev gen [--check]``, ``hangmu-dev mobile-check`` and ``hangmu-dev web-check`` (just gen,
+just check-client, just check-mobile, just check-web).
 
 gen: the Dart client in ``packages/api_client_dart`` is regenerated from the OpenAPI contract with
 OpenAPI Generator ``dart-dio`` (P-L ADR-008), and the TypeScript client in
 ``packages/api-client-ts/src`` with Orval (ADR-007); nobody edits them by hand. ``--check``
 regenerates into a temporary folder and fails when a committed client differs, so contract and
 clients move in the same PR. mobile-check: code generation, ``flutter analyze`` and
-``flutter test`` of ``mobile``.
+``flutter test`` of ``mobile``. web-check: install from the lockfile, then lint, typecheck and test
+the Node workspace.
 """
 
 from __future__ import annotations
@@ -131,15 +132,25 @@ def mobile_check() -> int:
     return 0
 
 
+def web_check() -> int:
+    tool = pnpm()
+    _run(tool, "install", "--frozen-lockfile")
+    for step in ("lint", "typecheck", "test"):
+        _run(tool, "-r", "--if-present", step)
+    return 0
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="hangmu-dev")
     commands = parser.add_subparsers(dest="command", required=True)
     gen_parser = commands.add_parser("gen", help="regenerate the API clients from the contract")
     gen_parser.add_argument("--check", action="store_true", help="fail when they are stale")
     commands.add_parser("mobile-check", help="codegen, analyze and test the Flutter app")
+    commands.add_parser("web-check", help="install, lint, typecheck and test the Node workspace")
     args = parser.parse_args()
+    checks = {"mobile-check": mobile_check, "web-check": web_check}
     try:
-        code = gen(args.check) if args.command == "gen" else mobile_check()
+        code = gen(args.check) if args.command == "gen" else checks[args.command]()
     except ToolMissingError as missing:
         print(missing, file=sys.stderr)
         code = 2

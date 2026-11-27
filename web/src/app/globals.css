@@ -1,0 +1,31 @@
+/* Desktop only, at least 1,280 px wide (19.1). The design system of the admin joins with its
+   screens; until then, system fonts and plain layout. */
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  min-width: 1280px;
+}
+
+main {
+  padding: 24px;
+}
+
+.env-banner {
+  padding: 4px 24px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #fff;
+  background: #3d4451;
+}
+
+.env-production {
+  background: #7a1f1f;
+}
+
+.env-staging {
+  background: #8a5a00;
+}

@@ -1,6 +1,7 @@
 # Node workspace (ADR-002, ADR-007): the admin web and the TypeScript client generated from the
 # OpenAPI contract. The lockfile is required; CI installs with --frozen-lockfile.
 packages:
+  - web
   - packages/api-client-ts
 
 # Install scripts stay off for these: their prebuilt binaries come as optional dependencies.

@@ -31,6 +31,7 @@ dist/
 coverage/
 *.tsbuildinfo
 .pnpm-store/
+next-env.d.ts
 
 # --- Flutter / Dart ---
 .dart_tool/

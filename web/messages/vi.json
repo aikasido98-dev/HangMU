@@ -1,0 +1,12 @@
+{
+  "app": {
+    "title": "Hang MU · Quản trị",
+    "heading": "Cổng quản trị Hang MU"
+  },
+  "environment": {
+    "local": "MÁY CỤC BỘ",
+    "ci": "KIỂM THỬ",
+    "staging": "STAGING",
+    "production": "PRODUCTION"
+  }
+}

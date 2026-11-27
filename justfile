@@ -87,5 +87,9 @@ check-client:
 check-mobile:
     uv run hangmu-dev mobile-check
 
+# Web gate: install from the lockfile, then lint, typecheck and test web/ and the TS client (ADR-007)
+check-web:
+    uv run hangmu-dev web-check
+
 # Every PR gate implemented so far (spec 03 §3.9)
-check: lint typecheck test-unit test-int trace check-client check-mobile
+check: lint typecheck test-unit test-int trace check-client check-mobile check-web
