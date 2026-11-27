@@ -69,6 +69,8 @@ Class | Method | HTTP request | Description
 [*AdminApi*](doc/AdminApi.md) | [**staffLogout**](doc/AdminApi.md#stafflogout) | **POST** /admin/auth/logout | Kết thúc phiên nhân sự này (ADM-01)
 [*AdminApi*](doc/AdminApi.md) | [**staffSignIn**](doc/AdminApi.md#staffsignin) | **POST** /admin/auth/webauthn/verify | Đăng nhập bằng khóa bảo mật (ADM-01)
 [*AdminApi*](doc/AdminApi.md) | [**staffSignInOptions**](doc/AdminApi.md#staffsigninoptions) | **POST** /admin/auth/webauthn/options | Challenge đăng nhập bằng khóa bảo mật (ADM-01)
+[*AdminApi*](doc/AdminApi.md) | [**staffStepUp**](doc/AdminApi.md#staffstepup) | **POST** /admin/auth/step-up/verify | Xác thực lại bằng khóa bảo mật (S6)
+[*AdminApi*](doc/AdminApi.md) | [**staffStepUpOptions**](doc/AdminApi.md#staffstepupoptions) | **POST** /admin/auth/step-up/options | Challenge xác thực lại trước thao tác nhạy cảm (S6)
 [*AuthApi*](doc/AuthApi.md) | [**confirmOwner**](doc/AuthApi.md#confirmowner) | **POST** /auth/owner-confirmation | Trả lời \&quot;Đây có phải tài khoản của bạn?\&quot; khi số bị tái cấp (AUTH-13)
 [*AuthApi*](doc/AuthApi.md) | [**endMySession**](doc/AuthApi.md#endmysession) | **DELETE** /me/sessions/{session_id} | Đăng xuất một phiên của tôi
 [*AuthApi*](doc/AuthApi.md) | [**endMySessions**](doc/AuthApi.md#endmysessions) | **DELETE** /me/sessions | Đăng xuất các thiết bị khác hoặc tất cả (AC-AUTH-03)
@@ -176,6 +178,7 @@ Class | Method | HTTP request | Description
  - [StaffSignedIn](doc/StaffSignedIn.md)
  - [StartPhoneChange200Response](doc/StartPhoneChange200Response.md)
  - [StartPhoneChangeRequest](doc/StartPhoneChangeRequest.md)
+ - [StepUpDone](doc/StepUpDone.md)
  - [TokenPair](doc/TokenPair.md)
  - [UpdateMeRequest](doc/UpdateMeRequest.md)
  - [VerifyPhoneChangeRequest](doc/VerifyPhoneChangeRequest.md)

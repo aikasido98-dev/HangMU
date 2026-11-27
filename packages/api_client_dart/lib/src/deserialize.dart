@@ -55,6 +55,7 @@ import 'package:hangmu_api/src/model/staff_me.dart';
 import 'package:hangmu_api/src/model/staff_signed_in.dart';
 import 'package:hangmu_api/src/model/start_phone_change200_response.dart';
 import 'package:hangmu_api/src/model/start_phone_change_request.dart';
+import 'package:hangmu_api/src/model/step_up_done.dart';
 import 'package:hangmu_api/src/model/token_pair.dart';
 import 'package:hangmu_api/src/model/update_me_request.dart';
 import 'package:hangmu_api/src/model/verify_phone_change_request.dart';
@@ -208,6 +209,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return StartPhoneChange200Response.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'StartPhoneChangeRequest':
           return StartPhoneChangeRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'StepUpDone':
+          return StepUpDone.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'TokenPair':
           return TokenPair.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UpdateMeRequest':

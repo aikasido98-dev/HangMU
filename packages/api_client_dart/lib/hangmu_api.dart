@@ -78,6 +78,7 @@ export 'package:hangmu_api/src/model/staff_role.dart';
 export 'package:hangmu_api/src/model/staff_signed_in.dart';
 export 'package:hangmu_api/src/model/start_phone_change200_response.dart';
 export 'package:hangmu_api/src/model/start_phone_change_request.dart';
+export 'package:hangmu_api/src/model/step_up_done.dart';
 export 'package:hangmu_api/src/model/token_pair.dart';
 export 'package:hangmu_api/src/model/update_me_request.dart';
 export 'package:hangmu_api/src/model/verify_phone_change_request.dart';

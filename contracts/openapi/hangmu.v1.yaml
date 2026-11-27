@@ -1458,6 +1458,54 @@ paths:
           $ref: '#/components/responses/RateLimited'
         default:
           $ref: '#/components/responses/Error'
+  /admin/auth/step-up/options:
+    post:
+      operationId: staffStepUpOptions
+      tags: [admin]
+      summary: Challenge xác thực lại trước thao tác nhạy cảm (S6)
+      description: >-
+        Chỉ nhận khóa của chính nhân sự đang đăng nhập.
+      x-requirements: [HM-ADM-502]
+      x-nfr-class: c4
+      x-rate-limit-class: admin
+      security: [{staffSession: []}]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SecurityKeyChallenge'}
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
+  /admin/auth/step-up/verify:
+    post:
+      operationId: staffStepUp
+      tags: [admin]
+      summary: Xác thực lại bằng khóa bảo mật (S6)
+      description: >-
+        Đặt lại thời điểm xác thực của phiên; client gửi lại thao tác bị 401
+        `ADM_STEP_UP_REQUIRED` với cùng `Idempotency-Key` (AC-ADM-13).
+      x-requirements: [HM-ADM-502]
+      x-nfr-class: c4
+      x-rate-limit-class: admin
+      security: [{staffSession: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SecurityKeyAssertion'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/StepUpDone'}
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
 components:
   securitySchemes:
     staffSession:
@@ -1655,6 +1703,12 @@ components:
         staff: {$ref: '#/components/schemas/StaffIdentity'}
         roles: {type: array, items: {$ref: '#/components/schemas/StaffRole'}}
         permissions: {type: array, items: {type: string}}
+    StepUpDone:
+      type: object
+      additionalProperties: false
+      required: [last_auth_at]
+      properties:
+        last_auth_at: {type: string, format: date-time}
     StaffIdentity:
       type: object
       additionalProperties: false

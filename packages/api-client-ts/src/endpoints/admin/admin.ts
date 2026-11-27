@@ -30,7 +30,8 @@ import type {
   SecurityKeyAssertion,
   SecurityKeyChallenge,
   StaffMe,
-  StaffSignedIn
+  StaffSignedIn,
+  StepUpDone
 } from '../../model';
 
 
@@ -540,4 +541,216 @@ export const useStaffSignIn = <TError = RateLimitedResponse | ErrorResponse,
         TContext
       > => {
       return useMutation(getStaffSignInMutationOptions(options), queryClient);
+    }
+    export type staffStepUpOptionsResponse200 = {
+  data: SecurityKeyChallenge
+  status: 200
+}
+
+export type staffStepUpOptionsResponse429 = {
+  data: RateLimitedResponse
+  status: 429
+}
+
+export type staffStepUpOptionsResponseDefault = {
+  data: ErrorResponse
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type staffStepUpOptionsResponseSuccess = (staffStepUpOptionsResponse200) & {
+  headers: Headers;
+};
+export type staffStepUpOptionsResponseError = (staffStepUpOptionsResponse429 | staffStepUpOptionsResponseDefault) & {
+  headers: Headers;
+};
+
+export type staffStepUpOptionsResponse = (staffStepUpOptionsResponseSuccess | staffStepUpOptionsResponseError)
+
+export const getStaffStepUpOptionsUrl = () => {
+
+
+
+
+  return `/bff/api/v1/admin/auth/step-up/options`
+}
+
+/**
+ * Chỉ nhận khóa của chính nhân sự đang đăng nhập.
+ * @summary Challenge xác thực lại trước thao tác nhạy cảm (S6)
+ */
+export const staffStepUpOptions = async ( options?: RequestInit): Promise<staffStepUpOptionsResponse> => {
+
+  const res = await fetch(getStaffStepUpOptionsUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: staffStepUpOptionsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as staffStepUpOptionsResponse
+}
+
+
+
+
+
+export const getStaffStepUpOptionsMutationKey = () => ['staffStepUpOptions'] as const;
+
+export const getStaffStepUpOptionsMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffStepUpOptions>>, TError,void, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof staffStepUpOptions>>, TError,void, TContext> => {
+
+const mutationKey = getStaffStepUpOptionsMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof staffStepUpOptions>>, void> = () => {
+
+
+          return  staffStepUpOptions(fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StaffStepUpOptionsMutationResult = NonNullable<Awaited<ReturnType<typeof staffStepUpOptions>>>
+
+    export type StaffStepUpOptionsMutationError = RateLimitedResponse | ErrorResponse
+
+
+    /**
+ * Chỉ nhận khóa của chính nhân sự đang đăng nhập.
+ * @summary Challenge xác thực lại trước thao tác nhạy cảm (S6)
+ */
+export const useStaffStepUpOptions = <TError = RateLimitedResponse | ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffStepUpOptions>>, TError,void, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof staffStepUpOptions>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getStaffStepUpOptionsMutationOptions(options), queryClient);
+    }
+    export type staffStepUpResponse200 = {
+  data: StepUpDone
+  status: 200
+}
+
+export type staffStepUpResponse429 = {
+  data: RateLimitedResponse
+  status: 429
+}
+
+export type staffStepUpResponseDefault = {
+  data: ErrorResponse
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type staffStepUpResponseSuccess = (staffStepUpResponse200) & {
+  headers: Headers;
+};
+export type staffStepUpResponseError = (staffStepUpResponse429 | staffStepUpResponseDefault) & {
+  headers: Headers;
+};
+
+export type staffStepUpResponse = (staffStepUpResponseSuccess | staffStepUpResponseError)
+
+export const getStaffStepUpUrl = () => {
+
+
+
+
+  return `/bff/api/v1/admin/auth/step-up/verify`
+}
+
+/**
+ * Đặt lại thời điểm xác thực của phiên; client gửi lại thao tác bị 401 `ADM_STEP_UP_REQUIRED` với cùng `Idempotency-Key` (AC-ADM-13).
+ * @summary Xác thực lại bằng khóa bảo mật (S6)
+ */
+export const staffStepUp = async (securityKeyAssertion: SecurityKeyAssertion, options?: RequestInit): Promise<staffStepUpResponse> => {
+
+  const res = await fetch(getStaffStepUpUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(securityKeyAssertion)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: staffStepUpResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as staffStepUpResponse
+}
+
+
+
+
+
+export const getStaffStepUpMutationKey = () => ['staffStepUp'] as const;
+
+export const getStaffStepUpMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffStepUp>>, TError,StaffStepUpMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof staffStepUp>>, TError,StaffStepUpMutationVariables, TContext> => {
+
+const mutationKey = getStaffStepUpMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof staffStepUp>>, StaffStepUpMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  staffStepUp(data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StaffStepUpMutationResult = NonNullable<Awaited<ReturnType<typeof staffStepUp>>>
+    export type StaffStepUpMutationBody = SecurityKeyAssertion
+    export type StaffStepUpMutationError = RateLimitedResponse | ErrorResponse
+    export type StaffStepUpMutationVariables = {data: SecurityKeyAssertion}
+
+    /**
+ * Đặt lại thời điểm xác thực của phiên; client gửi lại thao tác bị 401 `ADM_STEP_UP_REQUIRED` với cùng `Idempotency-Key` (AC-ADM-13).
+ * @summary Xác thực lại bằng khóa bảo mật (S6)
+ */
+export const useStaffStepUp = <TError = RateLimitedResponse | ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffStepUp>>, TError,StaffStepUpMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof staffStepUp>>,
+        TError,
+        StaffStepUpMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStaffStepUpMutationOptions(options), queryClient);
     }

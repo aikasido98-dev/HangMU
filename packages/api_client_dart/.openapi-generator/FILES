@@ -79,6 +79,7 @@ lib/src/model/staff_role.dart
 lib/src/model/staff_signed_in.dart
 lib/src/model/start_phone_change200_response.dart
 lib/src/model/start_phone_change_request.dart
+lib/src/model/step_up_done.dart
 lib/src/model/token_pair.dart
 lib/src/model/update_me_request.dart
 lib/src/model/verify_phone_change_request.dart

@@ -115,6 +115,7 @@ export * from './staffRole';
 export * from './staffSignedIn';
 export * from './startPhoneChange200';
 export * from './startPhoneChangeBody';
+export * from './stepUpDone';
 export * from './tokenPair';
 export * from './updateMeBody';
 export * from './verifyPhoneChangeBody';

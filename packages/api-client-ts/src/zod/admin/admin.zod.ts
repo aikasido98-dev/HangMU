@@ -64,3 +64,29 @@ export const StaffSignInResponse = zod.object({
   "permissions": zod.array(zod.string())
 })
 
+/**
+ * Chỉ nhận khóa của chính nhân sự đang đăng nhập.
+ * @summary Challenge xác thực lại trước thao tác nhạy cảm (S6)
+ */
+export const StaffStepUpOptionsResponse = zod.object({
+  "challenge_id": zod.uuid(),
+  "public_key": zod.looseObject({
+
+}).describe('PublicKeyCredentialRequestOptions dạng JSON (WebAuthn L3)')
+})
+
+/**
+ * Đặt lại thời điểm xác thực của phiên; client gửi lại thao tác bị 401 `ADM_STEP_UP_REQUIRED` với cùng `Idempotency-Key` (AC-ADM-13).
+ * @summary Xác thực lại bằng khóa bảo mật (S6)
+ */
+export const StaffStepUpBody = zod.object({
+  "challenge_id": zod.uuid(),
+  "credential": zod.looseObject({
+
+}).describe('PublicKeyCredential dạng JSON (WebAuthn L3)')
+})
+
+export const StaffStepUpResponse = zod.object({
+  "last_auth_at": zod.iso.datetime({"offset":true})
+})
+

@@ -3,18 +3,19 @@ these, from inside the allowlist (S3); it keeps the session token in its cookie 
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
 
 from app.core.ratelimit import LimitClass, limit_class_of
 
 from .security_keys import SecurityKeys
-from .staff import StaffGuard
+from .staff import StaffCaller, StaffGuard, any_staff
 
 router = APIRouter(prefix="/api/v1/admin/auth")
+Staff = Annotated[StaffCaller, Depends(any_staff)]
 ADMIN = limit_class_of(LimitClass.ADMIN)
 CLIENT_UA_HEADER = "x-hm-client-ua"
 
@@ -51,3 +52,14 @@ async def staff_sign_in(request: Request, body: Assertion) -> Any:
         "roles": sorted(done.grants.roles),
         "permissions": sorted(done.grants.permissions),
     }
+
+
+@router.post("/step-up/options", openapi_extra=ADMIN)
+async def staff_step_up_options(request: Request, caller: Staff) -> Any:
+    return await _keys(request).step_up_options(caller)
+
+
+@router.post("/step-up/verify", openapi_extra=ADMIN)
+async def staff_step_up(request: Request, caller: Staff, body: Assertion) -> Any:
+    when = await _keys(request).step_up(caller, body.challenge_id, body.credential)
+    return {"last_auth_at": when}
