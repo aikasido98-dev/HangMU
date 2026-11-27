@@ -205,6 +205,9 @@ importers:
       '@hangmu/api-client':
         specifier: workspace:*
         version: link:../packages/api-client-ts
+      '@hangmu/api-fetch':
+        specifier: workspace:*
+        version: link:../packages/api-client-ts/fetch
       '@tanstack/react-query':
         specifier: 5.108.4
         version: 5.108.4(@types/react@19.3.3)(react@19.3.1)

@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@hangmu/api-client": "workspace:*",
+    "@hangmu/api-fetch": "workspace:*",
     "@tanstack/react-query": "5.108.4",
     "next": "16.4.6",
     "next-intl": "4.16.2",
