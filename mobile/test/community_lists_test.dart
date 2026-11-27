@@ -32,7 +32,7 @@ void main() {
     expect(find.text('Đăng bài'), findsOneWidget);
   });
 
-  testWidgets('PROF-01 lists my posts with the label of one that waits (HM-COMM-122)', (
+  testWidgets('AC-COMM-13: PROF-01 lists my posts; one that waits has its label and R14 line', (
     tester,
   ) async {
     final api = FakeApi({
@@ -47,6 +47,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.byKey(const Key('like-p5')), 200);
     expect(find.text('Đang chờ duyệt'), findsOneWidget);
+    expect(
+      find.text('Bài viết đang chờ kiểm duyệt. Hiện chỉ bạn nhìn thấy bài này.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('PROF-02 lists the posts the server shows this member (HM-COMM-122)', (tester) async {

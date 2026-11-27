@@ -114,7 +114,9 @@ void main() {
     expect(find.byKey(const Key('menu-p1')), findsNothing); // back where it came from
   });
 
-  testWidgets('the author of a waiting post sees the banner and no composer (R14)', (tester) async {
+  testWidgets('AC-COMM-13: the author of a waiting post sees the R14 line, no composer', (
+    tester,
+  ) async {
     final api = postApi(
       shown: myPost('p1', changes: {'status': 'pending_moderation', 'published_at': null}),
       comments: [],
