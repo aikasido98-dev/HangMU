@@ -29,6 +29,9 @@ import type {
   RateLimitedResponse,
   SecurityKeyAssertion,
   SecurityKeyChallenge,
+  StaffActivated,
+  StaffActivation,
+  StaffActivationStart,
   StaffMe,
   StaffSignedIn,
   StepUpDone
@@ -753,4 +756,216 @@ export const useStaffStepUp = <TError = RateLimitedResponse | ErrorResponse,
         TContext
       > => {
       return useMutation(getStaffStepUpMutationOptions(options), queryClient);
+    }
+    export type staffActivationOptionsResponse200 = {
+  data: SecurityKeyChallenge
+  status: 200
+}
+
+export type staffActivationOptionsResponse429 = {
+  data: RateLimitedResponse
+  status: 429
+}
+
+export type staffActivationOptionsResponseDefault = {
+  data: ErrorResponse
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type staffActivationOptionsResponseSuccess = (staffActivationOptionsResponse200) & {
+  headers: Headers;
+};
+export type staffActivationOptionsResponseError = (staffActivationOptionsResponse429 | staffActivationOptionsResponseDefault) & {
+  headers: Headers;
+};
+
+export type staffActivationOptionsResponse = (staffActivationOptionsResponseSuccess | staffActivationOptionsResponseError)
+
+export const getStaffActivationOptionsUrl = () => {
+
+
+
+
+  return `/bff/api/v1/admin/staff/activations/options`
+}
+
+/**
+ * Lời mời còn hạn thì trả PublicKeyCredentialCreationOptions: khóa FIDO2 rời (`cross-platform`), lưu trên khóa (`residentKey = required`), xác minh người dùng (S2). Lời mời hết hạn, đã dùng hay đã hủy: 422 `ADM_INVITE_INVALID`.
+ * @summary Lời nhắc đăng ký khóa bảo mật khi kích hoạt (ADM-01)
+ */
+export const staffActivationOptions = async (staffActivationStart: StaffActivationStart, options?: RequestInit): Promise<staffActivationOptionsResponse> => {
+
+  const res = await fetch(getStaffActivationOptionsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(staffActivationStart)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: staffActivationOptionsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as staffActivationOptionsResponse
+}
+
+
+
+
+
+export const getStaffActivationOptionsMutationKey = () => ['staffActivationOptions'] as const;
+
+export const getStaffActivationOptionsMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffActivationOptions>>, TError,StaffActivationOptionsMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof staffActivationOptions>>, TError,StaffActivationOptionsMutationVariables, TContext> => {
+
+const mutationKey = getStaffActivationOptionsMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof staffActivationOptions>>, StaffActivationOptionsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  staffActivationOptions(data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StaffActivationOptionsMutationResult = NonNullable<Awaited<ReturnType<typeof staffActivationOptions>>>
+    export type StaffActivationOptionsMutationBody = StaffActivationStart
+    export type StaffActivationOptionsMutationError = RateLimitedResponse | ErrorResponse
+    export type StaffActivationOptionsMutationVariables = {data: StaffActivationStart}
+
+    /**
+ * Lời mời còn hạn thì trả PublicKeyCredentialCreationOptions: khóa FIDO2 rời (`cross-platform`), lưu trên khóa (`residentKey = required`), xác minh người dùng (S2). Lời mời hết hạn, đã dùng hay đã hủy: 422 `ADM_INVITE_INVALID`.
+ * @summary Lời nhắc đăng ký khóa bảo mật khi kích hoạt (ADM-01)
+ */
+export const useStaffActivationOptions = <TError = RateLimitedResponse | ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffActivationOptions>>, TError,StaffActivationOptionsMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof staffActivationOptions>>,
+        TError,
+        StaffActivationOptionsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStaffActivationOptionsMutationOptions(options), queryClient);
+    }
+    export type activateStaffResponse201 = {
+  data: StaffActivated
+  status: 201
+}
+
+export type activateStaffResponse429 = {
+  data: RateLimitedResponse
+  status: 429
+}
+
+export type activateStaffResponseDefault = {
+  data: ErrorResponse
+  status: Exclude<HTTPStatusCodes, 201 | 429>
+}
+
+export type activateStaffResponseSuccess = (activateStaffResponse201) & {
+  headers: Headers;
+};
+export type activateStaffResponseError = (activateStaffResponse429 | activateStaffResponseDefault) & {
+  headers: Headers;
+};
+
+export type activateStaffResponse = (activateStaffResponseSuccess | activateStaffResponseError)
+
+export const getActivateStaffUrl = () => {
+
+
+
+
+  return `/bff/api/v1/admin/staff/activations`
+}
+
+/**
+ * Link một lần, mã 8 ký tự do người mời đọc trực tiếp, hạn `adm.invite.ttl_hours`; sai mã 5 lần thì lời mời bị hủy (S9). Có thể khai tài khoản app của chính mình (HM-ADM-513). Không có đường mật khẩu, SMS hay TOTP (AC-ADM-03). Lời mời chỉ dùng một lần: gửi lại sau khi thành công nhận 422 như lời mời đã dùng, BFF đưa người dùng sang đăng nhập (idempotent tự nhiên, DEC-067 mục 14).
+ * @summary Kích hoạt nhân sự bằng link, mã và khóa bảo mật (ADM-01)
+ */
+export const activateStaff = async (staffActivation: StaffActivation, options?: RequestInit): Promise<activateStaffResponse> => {
+
+  const res = await fetch(getActivateStaffUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(staffActivation)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: activateStaffResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as activateStaffResponse
+}
+
+
+
+
+
+export const getActivateStaffMutationKey = () => ['activateStaff'] as const;
+
+export const getActivateStaffMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activateStaff>>, TError,ActivateStaffMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof activateStaff>>, TError,ActivateStaffMutationVariables, TContext> => {
+
+const mutationKey = getActivateStaffMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof activateStaff>>, ActivateStaffMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  activateStaff(data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ActivateStaffMutationResult = NonNullable<Awaited<ReturnType<typeof activateStaff>>>
+    export type ActivateStaffMutationBody = StaffActivation
+    export type ActivateStaffMutationError = RateLimitedResponse | ErrorResponse
+    export type ActivateStaffMutationVariables = {data: StaffActivation}
+
+    /**
+ * Link một lần, mã 8 ký tự do người mời đọc trực tiếp, hạn `adm.invite.ttl_hours`; sai mã 5 lần thì lời mời bị hủy (S9). Có thể khai tài khoản app của chính mình (HM-ADM-513). Không có đường mật khẩu, SMS hay TOTP (AC-ADM-03). Lời mời chỉ dùng một lần: gửi lại sau khi thành công nhận 422 như lời mời đã dùng, BFF đưa người dùng sang đăng nhập (idempotent tự nhiên, DEC-067 mục 14).
+ * @summary Kích hoạt nhân sự bằng link, mã và khóa bảo mật (ADM-01)
+ */
+export const useActivateStaff = <TError = RateLimitedResponse | ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activateStaff>>, TError,ActivateStaffMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof activateStaff>>,
+        TError,
+        ActivateStaffMutationVariables,
+        TContext
+      > => {
+      return useMutation(getActivateStaffMutationOptions(options), queryClient);
     }

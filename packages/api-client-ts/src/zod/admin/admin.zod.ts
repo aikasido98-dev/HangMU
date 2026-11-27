@@ -90,3 +90,53 @@ export const StaffStepUpResponse = zod.object({
   "last_auth_at": zod.iso.datetime({"offset":true})
 })
 
+/**
+ * Lời mời còn hạn thì trả PublicKeyCredentialCreationOptions: khóa FIDO2 rời (`cross-platform`), lưu trên khóa (`residentKey = required`), xác minh người dùng (S2). Lời mời hết hạn, đã dùng hay đã hủy: 422 `ADM_INVITE_INVALID`.
+ * @summary Lời nhắc đăng ký khóa bảo mật khi kích hoạt (ADM-01)
+ */
+export const staffActivationOptionsBodyTokenMin = 20;
+export const staffActivationOptionsBodyTokenMax = 200;
+
+
+
+export const StaffActivationOptionsBody = zod.object({
+  "token": zod.string().min(staffActivationOptionsBodyTokenMin).max(staffActivationOptionsBodyTokenMax)
+})
+
+export const StaffActivationOptionsResponse = zod.object({
+  "challenge_id": zod.uuid(),
+  "public_key": zod.looseObject({
+
+}).describe('PublicKeyCredentialRequestOptions dạng JSON (WebAuthn L3)')
+})
+
+/**
+ * Link một lần, mã 8 ký tự do người mời đọc trực tiếp, hạn `adm.invite.ttl_hours`; sai mã 5 lần thì lời mời bị hủy (S9). Có thể khai tài khoản app của chính mình (HM-ADM-513). Không có đường mật khẩu, SMS hay TOTP (AC-ADM-03). Lời mời chỉ dùng một lần: gửi lại sau khi thành công nhận 422 như lời mời đã dùng, BFF đưa người dùng sang đăng nhập (idempotent tự nhiên, DEC-067 mục 14).
+ * @summary Kích hoạt nhân sự bằng link, mã và khóa bảo mật (ADM-01)
+ */
+export const activateStaffBodyTokenMin = 20;
+export const activateStaffBodyTokenMax = 200;
+
+export const activateStaffBodyActivationCodeMin = 8;
+export const activateStaffBodyActivationCodeMax = 8;
+
+
+
+export const ActivateStaffBody = zod.object({
+  "token": zod.string().min(activateStaffBodyTokenMin).max(activateStaffBodyTokenMax),
+  "activation_code": zod.string().min(activateStaffBodyActivationCodeMin).max(activateStaffBodyActivationCodeMax),
+  "challenge_id": zod.uuid(),
+  "attestation": zod.looseObject({
+
+}).describe('PublicKeyCredential dạng JSON (WebAuthn L3)'),
+  "declared_user_id": zod.uuid().nullish()
+})
+
+export const ActivateStaffResponse = zod.object({
+  "staff": zod.object({
+  "id": zod.uuid(),
+  "display_name": zod.string(),
+  "status": zod.enum(['invited', 'active', 'disabled', 'expired', 'sealed'])
+})
+})
+

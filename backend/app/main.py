@@ -42,8 +42,10 @@ from .core.telemetry import (
     configure_telemetry,
     observe_database,
 )
+from .modules.admin.activation_api import router as admin_activation_router
 from .modules.admin.api import router as admin_router
 from .modules.admin.auth_api import router as admin_auth_router
+from .modules.admin.invites import Invites
 from .modules.admin.security_keys import SecurityKeys, StaffDeps
 from .modules.admin.staff import StaffGuard, StaffPermissions, StaffSessions
 from .modules.auth.account import AccountService
@@ -176,6 +178,7 @@ def _relying_party(settings: Settings) -> tuple[str, str]:
 def _attach_admin(app: FastAPI, database: Database | None) -> None:
     """Staff sessions, permissions and the guard of /api/v1/admin (19, DEC-067)."""
     app.state.staff_sessions = app.state.staff_guard = app.state.security_keys = None
+    app.state.invites = None
     if database is None:
         return
     config, clock = app.state.config, app.state.clock
@@ -189,7 +192,9 @@ def _attach_admin(app: FastAPI, database: Database | None) -> None:
         _bff_key(app.state.settings),
     )
     deps = StaffDeps(database, config, clock, app.state.staff_sessions, app.state.staff_permissions)
-    app.state.security_keys = SecurityKeys(deps, _relying_party(app.state.settings))
+    relying_party = _relying_party(app.state.settings)
+    app.state.security_keys = SecurityKeys(deps, relying_party)
+    app.state.invites = Invites(deps, relying_party)
 
 
 def _include_routers(app: FastAPI) -> None:
@@ -204,6 +209,7 @@ def _include_routers(app: FastAPI) -> None:
         reaction_router,
         admin_router,
         admin_auth_router,
+        admin_activation_router,
     ):
         app.include_router(router)
 

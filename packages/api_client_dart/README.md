@@ -49,12 +49,13 @@ import 'package:hangmu_api/hangmu_api.dart';
 
 
 final api = HangmuApi().getAdminApi();
+final StaffActivation staffActivation = ; // StaffActivation | 
 
 try {
-    final response = await api.readStaffMe();
+    final response = await api.activateStaff(staffActivation);
     print(response);
 } on DioException catch (e) {
-    print("Exception when calling AdminApi->readStaffMe: $e\n");
+    print("Exception when calling AdminApi->activateStaff: $e\n");
 }
 
 ```
@@ -65,7 +66,9 @@ All URIs are relative to */api/v1*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+[*AdminApi*](doc/AdminApi.md) | [**activateStaff**](doc/AdminApi.md#activatestaff) | **POST** /admin/staff/activations | Kích hoạt nhân sự bằng link, mã và khóa bảo mật (ADM-01)
 [*AdminApi*](doc/AdminApi.md) | [**readStaffMe**](doc/AdminApi.md#readstaffme) | **GET** /admin/me | Nhân sự đang đăng nhập, vai trò và quyền (ADM-01)
+[*AdminApi*](doc/AdminApi.md) | [**staffActivationOptions**](doc/AdminApi.md#staffactivationoptions) | **POST** /admin/staff/activations/options | Lời nhắc đăng ký khóa bảo mật khi kích hoạt (ADM-01)
 [*AdminApi*](doc/AdminApi.md) | [**staffLogout**](doc/AdminApi.md#stafflogout) | **POST** /admin/auth/logout | Kết thúc phiên nhân sự này (ADM-01)
 [*AdminApi*](doc/AdminApi.md) | [**staffSignIn**](doc/AdminApi.md#staffsignin) | **POST** /admin/auth/webauthn/verify | Đăng nhập bằng khóa bảo mật (ADM-01)
 [*AdminApi*](doc/AdminApi.md) | [**staffSignInOptions**](doc/AdminApi.md#staffsigninoptions) | **POST** /admin/auth/webauthn/options | Challenge đăng nhập bằng khóa bảo mật (ADM-01)
@@ -172,6 +175,9 @@ Class | Method | HTTP request | Description
  - [SessionListDataInner](doc/SessionListDataInner.md)
  - [SetMyIdentity200Response](doc/SetMyIdentity200Response.md)
  - [SetMyIdentityRequest](doc/SetMyIdentityRequest.md)
+ - [StaffActivated](doc/StaffActivated.md)
+ - [StaffActivation](doc/StaffActivation.md)
+ - [StaffActivationStart](doc/StaffActivationStart.md)
  - [StaffIdentity](doc/StaffIdentity.md)
  - [StaffMe](doc/StaffMe.md)
  - [StaffRole](doc/StaffRole.md)

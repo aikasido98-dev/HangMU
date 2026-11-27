@@ -50,6 +50,9 @@ import 'package:hangmu_api/src/model/session_list.dart';
 import 'package:hangmu_api/src/model/session_list_data_inner.dart';
 import 'package:hangmu_api/src/model/set_my_identity200_response.dart';
 import 'package:hangmu_api/src/model/set_my_identity_request.dart';
+import 'package:hangmu_api/src/model/staff_activated.dart';
+import 'package:hangmu_api/src/model/staff_activation.dart';
+import 'package:hangmu_api/src/model/staff_activation_start.dart';
 import 'package:hangmu_api/src/model/staff_identity.dart';
 import 'package:hangmu_api/src/model/staff_me.dart';
 import 'package:hangmu_api/src/model/staff_signed_in.dart';
@@ -196,6 +199,12 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return SetMyIdentity200Response.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SetMyIdentityRequest':
           return SetMyIdentityRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'StaffActivated':
+          return StaffActivated.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'StaffActivation':
+          return StaffActivation.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'StaffActivationStart':
+          return StaffActivationStart.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'StaffIdentity':
           return StaffIdentity.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'StaffMe':

@@ -45,6 +45,7 @@
 6. **Bootstrap và break-glass.**
    - `hangmu-admin bootstrap` chạy khi `staff_users` rỗng. Lệnh tạo 2 lời mời `super_admin` và tài khoản break-glass. In link và mã kích hoạt một lần ra terminal; audit `staff.bootstrap`.
    - Tài khoản break-glass được đăng ký khóa ngay trong buổi bootstrap, có người giám sát, rồi chuyển `sealed`. Khóa cất niêm phong (S14).
+   - Hai `super_admin` đầu tiên cấp vai trò cho nhau: chưa có nhân sự nào khác, và không ai tự cấp vai trò cho mình (CHECK `granted_by <> staff_id`). Vai trò của tài khoản break-glass do `super_admin` thứ nhất cấp.
 7. **Gửi lời mời.**
    - Mọi email đi qua interface `StaffMailer`. Môi trường dev và CI dùng test sink (`tools/test_sinks`).
    - Staging và production gửi qua SMTP relay của hệ thống email công việc của Hang MU. Đó là hạ tầng nội bộ, không phải nhà cung cấp mới: ASM-405.
@@ -76,3 +77,7 @@
     - `staff_invites.cancelled_at`: lời mời bị hủy sau 5 lần nhập sai mã (S9).
     - `staff_invites.approval_id` cho phép trống, chỉ với lời mời do `hangmu-admin bootstrap` tạo khi chưa có nhân sự nào để đề xuất hay duyệt (S13).
     - `legal_metric_snapshots` làm ở slice 16, cùng dữ liệu của nó.
+14. **Kích hoạt.**
+    - Thêm `POST /admin/staff/activations/options`: trả lời nhắc đăng ký khóa cho lời mời còn hạn. 19.6 chỉ ghi lệnh kích hoạt, nhưng challenge đăng ký phải có trước đó.
+    - Lệnh kích hoạt dùng idempotency tự nhiên thay cho `Idempotency-Key`. Lời mời chỉ dùng được một lần, nên gửi lại sau khi thành công nhận 422 `ADM_INVITE_INVALID` như lời mời đã dùng; BFF đưa người dùng sang đăng nhập.
+    - Lý do không dùng kho idempotency: kho này rollback lần sai mã cùng câu trả lời 422 được lưu, nên đếm 5 lần sai (S9) sẽ không bao giờ tới.
