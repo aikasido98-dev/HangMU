@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/api_failure.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../community/presentation/member_posts.dart';
 import '../application/profile.dart';
 import 'my_profile_screen.dart';
 import 'preset_avatar.dart';
@@ -13,8 +14,9 @@ import 'preset_avatar.dart';
 /// PROF-02 (11 §11.5): another member's profile as the server filtered it; only the fields it sent
 /// are shown. A missing, hidden or blocked profile shows one message whatever the reason (HM-NAV-008,
 /// 03 §3.2.1). "Theo dõi" is optimistic (HM-UX-003): it turns at once and goes back if the server
-/// refuses, with one message whatever the reason, so nothing tells an age (22.5). Messaging (slice
-/// 11), report and block (slice 05) join later. Your own id opens PROF-01.
+/// refuses, with one message whatever the reason, so nothing tells an age (22.5). Then the posts the
+/// server shows this member (HM-COMM-122). Messaging (slice 11), report and block (slice 05) join
+/// later. Your own id opens PROF-01.
 class MemberProfileScreen extends ConsumerStatefulWidget {
   const MemberProfileScreen(this.id, {super.key});
 
@@ -133,6 +135,7 @@ class _MemberProfileScreenState extends ConsumerState<MemberProfileScreen> {
             onPressed: () => _toggle(false, text),
             child: Text(text.follow),
           ),
+        MemberPostsSection(member.id),
       ],
     );
   }

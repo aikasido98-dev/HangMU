@@ -4,12 +4,14 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
+import '../../community/presentation/member_posts.dart';
 import '../application/profile.dart';
 import 'preset_avatar.dart';
 
 /// PROF-01 (11 §11.5): the root of the Profile tab. Avatar, nickname, the self-declared fan-since
-/// year, bio and favourites, the follower and following counts, and the gear to PROF-05. Posts
-/// (slice 04) and prediction stats (slices 09–10) join later, with no placeholder (P-E §E.1).
+/// year, bio and favourites, the follower and following counts, the gear to PROF-05, and the
+/// member's posts with the label of those that wait or were refused (HM-COMM-122). Prediction stats
+/// (slices 09–10) join later, with no placeholder (P-E §E.1).
 class MyProfileScreen extends ConsumerWidget {
   const MyProfileScreen({super.key});
 
@@ -91,6 +93,7 @@ class MyProfileScreen extends ConsumerWidget {
                 onPressed: () => context.push('/profile/edit'),
                 child: Text(text.editProfile),
               ),
+              MemberPostsSection(me.id!),
             ],
           ),
         ),
