@@ -3,6 +3,7 @@
 packages:
   - web
   - packages/api-client-ts
+  - packages/api-client-ts/fetch
 
 # Install scripts stay off for these: their prebuilt binaries come as optional dependencies.
 allowBuilds:

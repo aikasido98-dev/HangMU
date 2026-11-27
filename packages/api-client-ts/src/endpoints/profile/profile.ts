@@ -37,6 +37,8 @@ import type {
   UpdateMeBody
 } from '../../model';
 
+import { hmFetch } from '@hangmu/api-fetch';
+import type { ErrorType } from '@hangmu/api-fetch';
 
 export type HTTPStatusCode1xx = 100 | 101 | 102 | 103;
 export type HTTPStatusCode2xx = 200 | 201 | 202 | 203 | 204 | 205 | 206 | 207;
@@ -45,6 +47,8 @@ export type HTTPStatusCode4xx = 400 | 401 | 402 | 403 | 404 | 405 | 406 | 407 | 
 export type HTTPStatusCode5xx = 500 | 501 | 502 | 503 | 504 | 505 | 507 | 511;
 export type HTTPStatusCodes = HTTPStatusCode1xx | HTTPStatusCode2xx | HTTPStatusCode3xx | HTTPStatusCode4xx | HTTPStatusCode5xx;
 
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
@@ -119,23 +123,16 @@ export const getReadMeUrl = () => {
  * Phiên chờ câu trả lời AUTH-13 (`pending.owner_check`) chỉ nhận `nickname`, `avatar_preset`, `next_step` và không có ETag, vì người giữ máy có thể không phải chủ tài khoản (ASM-399).
  * @summary Hồ sơ của tôi kèm mức hiển thị, bộ đếm và bước onboarding tiếp theo (PROF-01)
  */
-export const readMe = async ( options?: RequestInit): Promise<readMeResponse> => {
+export const readMe = async ( options?: Parameters<typeof hmFetch>[1]): Promise<readMeResponse> => {
 
-  const res = await fetch(getReadMeUrl(),
+  return hmFetch<readMeResponse>(getReadMeUrl(),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: readMeResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as readMeResponse
-}
+);}
 
 
 
@@ -148,16 +145,16 @@ export const getReadMeQueryKey = () => {
     }
 
 
-export const getReadMeQueryOptions = <TData = Awaited<ReturnType<typeof readMe>>, TError = RateLimitedResponse | ErrorResponse>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readMe>>, TError, TData>>, fetch?: RequestInit}
+export const getReadMeQueryOptions = <TData = Awaited<ReturnType<typeof readMe>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readMe>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getReadMeQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof readMe>>> = ({ signal }) => readMe({ signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readMe>>> = ({ signal }) => readMe({ signal, ...requestOptions });
 
 
 
@@ -167,51 +164,51 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 }
 
 export type ReadMeQueryResult = NonNullable<Awaited<ReturnType<typeof readMe>>>
-export type ReadMeQueryError = RateLimitedResponse | ErrorResponse
+export type ReadMeQueryError = ErrorType<RateLimitedResponse | ErrorResponse>
 
 
 /**
  * Phiên chờ câu trả lời AUTH-13 (`pending.owner_check`) chỉ nhận `nickname`, `avatar_preset`, `next_step` và không có ETag, vì người giữ máy có thể không phải chủ tài khoản (ASM-399).
  * @summary Hồ sơ của tôi kèm mức hiển thị, bộ đếm và bước onboarding tiếp theo (PROF-01)
  */
-export function useReadMe<TData = Awaited<ReturnType<typeof readMe>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useReadMe<TData = Awaited<ReturnType<typeof readMe>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof readMe>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof readMe>>,
           TError,
           Awaited<ReturnType<typeof readMe>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Phiên chờ câu trả lời AUTH-13 (`pending.owner_check`) chỉ nhận `nickname`, `avatar_preset`, `next_step` và không có ETag, vì người giữ máy có thể không phải chủ tài khoản (ASM-399).
  * @summary Hồ sơ của tôi kèm mức hiển thị, bộ đếm và bước onboarding tiếp theo (PROF-01)
  */
-export function useReadMe<TData = Awaited<ReturnType<typeof readMe>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useReadMe<TData = Awaited<ReturnType<typeof readMe>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readMe>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof readMe>>,
           TError,
           Awaited<ReturnType<typeof readMe>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Phiên chờ câu trả lời AUTH-13 (`pending.owner_check`) chỉ nhận `nickname`, `avatar_preset`, `next_step` và không có ETag, vì người giữ máy có thể không phải chủ tài khoản (ASM-399).
  * @summary Hồ sơ của tôi kèm mức hiển thị, bộ đếm và bước onboarding tiếp theo (PROF-01)
  */
-export function useReadMe<TData = Awaited<ReturnType<typeof readMe>>, TError = RateLimitedResponse | ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readMe>>, TError, TData>>, fetch?: RequestInit}
+export function useReadMe<TData = Awaited<ReturnType<typeof readMe>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readMe>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Phiên chờ câu trả lời AUTH-13 (`pending.owner_check`) chỉ nhận `nickname`, `avatar_preset`, `next_step` và không có ETag, vì người giữ máy có thể không phải chủ tài khoản (ASM-399).
  * @summary Hồ sơ của tôi kèm mức hiển thị, bộ đếm và bước onboarding tiếp theo (PROF-01)
  */
-export function useReadMe<TData = Awaited<ReturnType<typeof readMe>>, TError = RateLimitedResponse | ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readMe>>, TError, TData>>, fetch?: RequestInit}
+export function useReadMe<TData = Awaited<ReturnType<typeof readMe>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readMe>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -263,23 +260,16 @@ export const getUpdateMeUrl = () => {
  * JSON Merge Patch: trường vắng giữ nguyên, `null` xóa trường tùy chọn (HM-API-202). Khi tài khoản còn `pending`, lần ghi đầu là bước AUTH-03: cần xong AUTH-08 và AUTH-09 (hoặc luồng phụ huynh), rồi tài khoản chuyển `active` trong cùng transaction; client gọi `POST /auth/refresh` để nhận scope `user`. Đổi nickname: lần đổi sau phải cách `prof.nickname.change_per_days` ngày, sớm hơn thì 429 `NICKNAME_CHANGE_TOO_SOON` kèm `Retry-After`; tên cũ được giữ cho chủ cũ (DEC-061, ASM-395). Chữ được chuẩn hóa (NFC, bỏ ký tự điều khiển và bidi), độ dài theo `prof.bio.max_chars`, `prof.favorite_text.max_chars`; `fan_since_year` từ `prof.fan_since.min_year` tới năm hiện tại (DEC-064 mục 6). Hồ sơ mới nhận mức hiển thị mặc định theo nhóm tuổi (DEC-064 mục 1).
  * @summary Sửa hồ sơ và mức hiển thị (AUTH-03, PROF-03, PRIV-01)
  */
-export const updateMe = async (updateMeBody: UpdateMeBody, options?: RequestInit): Promise<updateMeResponse> => {
+export const updateMe = async (updateMeBody: UpdateMeBody, options?: Parameters<typeof hmFetch>[1]): Promise<updateMeResponse> => {
 
-  const res = await fetch(getUpdateMeUrl(),
+  return hmFetch<updateMeResponse>(getUpdateMeUrl(),
   {
     ...options,
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateMeBody)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: updateMeResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as updateMeResponse
-}
+);}
 
 
 
@@ -287,16 +277,16 @@ export const updateMe = async (updateMeBody: UpdateMeBody, options?: RequestInit
 
 export const getUpdateMeMutationKey = () => ['updateMe'] as const;
 
-export const getUpdateMeMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMe>>, TError,UpdateMeMutationVariables, TContext>, fetch?: RequestInit}
+export const getUpdateMeMutationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMe>>, TError,UpdateMeMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateMe>>, TError,UpdateMeMutationVariables, TContext> => {
 
 const mutationKey = getUpdateMeMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -304,7 +294,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateMe>>, UpdateMeMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  updateMe(data,fetchOptions)
+          return  updateMe(data,requestOptions)
         }
 
 
@@ -316,15 +306,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type UpdateMeMutationResult = NonNullable<Awaited<ReturnType<typeof updateMe>>>
     export type UpdateMeMutationBody = UpdateMeBody
-    export type UpdateMeMutationError = RateLimitedResponse | ErrorResponse
+    export type UpdateMeMutationError = ErrorType<RateLimitedResponse | ErrorResponse>
     export type UpdateMeMutationVariables = {data: UpdateMeBody}
 
     /**
  * JSON Merge Patch: trường vắng giữ nguyên, `null` xóa trường tùy chọn (HM-API-202). Khi tài khoản còn `pending`, lần ghi đầu là bước AUTH-03: cần xong AUTH-08 và AUTH-09 (hoặc luồng phụ huynh), rồi tài khoản chuyển `active` trong cùng transaction; client gọi `POST /auth/refresh` để nhận scope `user`. Đổi nickname: lần đổi sau phải cách `prof.nickname.change_per_days` ngày, sớm hơn thì 429 `NICKNAME_CHANGE_TOO_SOON` kèm `Retry-After`; tên cũ được giữ cho chủ cũ (DEC-061, ASM-395). Chữ được chuẩn hóa (NFC, bỏ ký tự điều khiển và bidi), độ dài theo `prof.bio.max_chars`, `prof.favorite_text.max_chars`; `fan_since_year` từ `prof.fan_since.min_year` tới năm hiện tại (DEC-064 mục 6). Hồ sơ mới nhận mức hiển thị mặc định theo nhóm tuổi (DEC-064 mục 1).
  * @summary Sửa hồ sơ và mức hiển thị (AUTH-03, PROF-03, PRIV-01)
  */
-export const useUpdateMe = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMe>>, TError,UpdateMeMutationVariables, TContext>, fetch?: RequestInit}
+export const useUpdateMe = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMe>>, TError,UpdateMeMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateMe>>,
         TError,
@@ -375,23 +365,16 @@ export const getNicknameAvailabilityUrl = (params: NicknameAvailabilityParams,) 
 /**
  * @summary Nickname còn dùng được không (chỉ có hoặc không, không nêu lý do)
  */
-export const nicknameAvailability = async (params: NicknameAvailabilityParams, options?: RequestInit): Promise<nicknameAvailabilityResponse> => {
+export const nicknameAvailability = async (params: NicknameAvailabilityParams, options?: Parameters<typeof hmFetch>[1]): Promise<nicknameAvailabilityResponse> => {
 
-  const res = await fetch(getNicknameAvailabilityUrl(params),
+  return hmFetch<nicknameAvailabilityResponse>(getNicknameAvailabilityUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: nicknameAvailabilityResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as nicknameAvailabilityResponse
-}
+);}
 
 
 
@@ -404,16 +387,16 @@ export const getNicknameAvailabilityQueryKey = (params?: NicknameAvailabilityPar
     }
 
 
-export const getNicknameAvailabilityQueryOptions = <TData = Awaited<ReturnType<typeof nicknameAvailability>>, TError = RateLimitedResponse | ErrorResponse>(params: NicknameAvailabilityParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof nicknameAvailability>>, TError, TData>>, fetch?: RequestInit}
+export const getNicknameAvailabilityQueryOptions = <TData = Awaited<ReturnType<typeof nicknameAvailability>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(params: NicknameAvailabilityParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof nicknameAvailability>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getNicknameAvailabilityQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof nicknameAvailability>>> = ({ signal }) => nicknameAvailability(params, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof nicknameAvailability>>> = ({ signal }) => nicknameAvailability(params, { signal, ...requestOptions });
 
 
 
@@ -423,39 +406,39 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 }
 
 export type NicknameAvailabilityQueryResult = NonNullable<Awaited<ReturnType<typeof nicknameAvailability>>>
-export type NicknameAvailabilityQueryError = RateLimitedResponse | ErrorResponse
+export type NicknameAvailabilityQueryError = ErrorType<RateLimitedResponse | ErrorResponse>
 
 
 /** @summary Nickname còn dùng được không (chỉ có hoặc không, không nêu lý do) */
-export function useNicknameAvailability<TData = Awaited<ReturnType<typeof nicknameAvailability>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useNicknameAvailability<TData = Awaited<ReturnType<typeof nicknameAvailability>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  params: NicknameAvailabilityParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof nicknameAvailability>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof nicknameAvailability>>,
           TError,
           Awaited<ReturnType<typeof nicknameAvailability>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Nickname còn dùng được không (chỉ có hoặc không, không nêu lý do) */
-export function useNicknameAvailability<TData = Awaited<ReturnType<typeof nicknameAvailability>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useNicknameAvailability<TData = Awaited<ReturnType<typeof nicknameAvailability>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  params: NicknameAvailabilityParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof nicknameAvailability>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof nicknameAvailability>>,
           TError,
           Awaited<ReturnType<typeof nicknameAvailability>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Nickname còn dùng được không (chỉ có hoặc không, không nêu lý do) */
-export function useNicknameAvailability<TData = Awaited<ReturnType<typeof nicknameAvailability>>, TError = RateLimitedResponse | ErrorResponse>(
- params: NicknameAvailabilityParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof nicknameAvailability>>, TError, TData>>, fetch?: RequestInit}
+export function useNicknameAvailability<TData = Awaited<ReturnType<typeof nicknameAvailability>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
+ params: NicknameAvailabilityParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof nicknameAvailability>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Nickname còn dùng được không (chỉ có hoặc không, không nêu lý do) */
-export function useNicknameAvailability<TData = Awaited<ReturnType<typeof nicknameAvailability>>, TError = RateLimitedResponse | ErrorResponse>(
- params: NicknameAvailabilityParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof nicknameAvailability>>, TError, TData>>, fetch?: RequestInit}
+export function useNicknameAvailability<TData = Awaited<ReturnType<typeof nicknameAvailability>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
+ params: NicknameAvailabilityParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof nicknameAvailability>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -507,23 +490,16 @@ export const getReadProfileUrl = (userId: string,) => {
  * Trường tùy chọn chỉ có mặt khi người xem được thấy và trường có giá trị; trường bị ẩn và trường trống đều vắng mặt, để không lộ mức hiển thị hay nhóm tuổi (DEC-064 mục 3). Hồ sơ ẩn với người xem (tài khoản không hoạt động, đang chờ xóa, quan hệ chặn, người lớn xem trẻ dưới 16 tuổi…) trả 404 `NOT_FOUND`, không nói lý do (11 §11.3 mục 2, DEC-064 mục 2). Mỗi lần gọi đếm vào `ratelimit.read.per_minute` và `sec.abuse.profile_views_per_hour`.
  * @summary Hồ sơ người khác theo mức hiển thị (PROF-02)
  */
-export const readProfile = async (userId: string, options?: RequestInit): Promise<readProfileResponse> => {
+export const readProfile = async (userId: string, options?: Parameters<typeof hmFetch>[1]): Promise<readProfileResponse> => {
 
-  const res = await fetch(getReadProfileUrl(userId),
+  return hmFetch<readProfileResponse>(getReadProfileUrl(userId),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: readProfileResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as readProfileResponse
-}
+);}
 
 
 
@@ -536,16 +512,16 @@ export const getReadProfileQueryKey = (userId: string,) => {
     }
 
 
-export const getReadProfileQueryOptions = <TData = Awaited<ReturnType<typeof readProfile>>, TError = RateLimitedResponse | ErrorResponse>(userId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readProfile>>, TError, TData>>, fetch?: RequestInit}
+export const getReadProfileQueryOptions = <TData = Awaited<ReturnType<typeof readProfile>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(userId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readProfile>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getReadProfileQueryKey(userId);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof readProfile>>> = ({ signal }) => readProfile(userId, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readProfile>>> = ({ signal }) => readProfile(userId, { signal, ...requestOptions });
 
 
 
@@ -555,51 +531,51 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 }
 
 export type ReadProfileQueryResult = NonNullable<Awaited<ReturnType<typeof readProfile>>>
-export type ReadProfileQueryError = RateLimitedResponse | ErrorResponse
+export type ReadProfileQueryError = ErrorType<RateLimitedResponse | ErrorResponse>
 
 
 /**
  * Trường tùy chọn chỉ có mặt khi người xem được thấy và trường có giá trị; trường bị ẩn và trường trống đều vắng mặt, để không lộ mức hiển thị hay nhóm tuổi (DEC-064 mục 3). Hồ sơ ẩn với người xem (tài khoản không hoạt động, đang chờ xóa, quan hệ chặn, người lớn xem trẻ dưới 16 tuổi…) trả 404 `NOT_FOUND`, không nói lý do (11 §11.3 mục 2, DEC-064 mục 2). Mỗi lần gọi đếm vào `ratelimit.read.per_minute` và `sec.abuse.profile_views_per_hour`.
  * @summary Hồ sơ người khác theo mức hiển thị (PROF-02)
  */
-export function useReadProfile<TData = Awaited<ReturnType<typeof readProfile>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useReadProfile<TData = Awaited<ReturnType<typeof readProfile>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  userId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof readProfile>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof readProfile>>,
           TError,
           Awaited<ReturnType<typeof readProfile>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Trường tùy chọn chỉ có mặt khi người xem được thấy và trường có giá trị; trường bị ẩn và trường trống đều vắng mặt, để không lộ mức hiển thị hay nhóm tuổi (DEC-064 mục 3). Hồ sơ ẩn với người xem (tài khoản không hoạt động, đang chờ xóa, quan hệ chặn, người lớn xem trẻ dưới 16 tuổi…) trả 404 `NOT_FOUND`, không nói lý do (11 §11.3 mục 2, DEC-064 mục 2). Mỗi lần gọi đếm vào `ratelimit.read.per_minute` và `sec.abuse.profile_views_per_hour`.
  * @summary Hồ sơ người khác theo mức hiển thị (PROF-02)
  */
-export function useReadProfile<TData = Awaited<ReturnType<typeof readProfile>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useReadProfile<TData = Awaited<ReturnType<typeof readProfile>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  userId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readProfile>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof readProfile>>,
           TError,
           Awaited<ReturnType<typeof readProfile>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Trường tùy chọn chỉ có mặt khi người xem được thấy và trường có giá trị; trường bị ẩn và trường trống đều vắng mặt, để không lộ mức hiển thị hay nhóm tuổi (DEC-064 mục 3). Hồ sơ ẩn với người xem (tài khoản không hoạt động, đang chờ xóa, quan hệ chặn, người lớn xem trẻ dưới 16 tuổi…) trả 404 `NOT_FOUND`, không nói lý do (11 §11.3 mục 2, DEC-064 mục 2). Mỗi lần gọi đếm vào `ratelimit.read.per_minute` và `sec.abuse.profile_views_per_hour`.
  * @summary Hồ sơ người khác theo mức hiển thị (PROF-02)
  */
-export function useReadProfile<TData = Awaited<ReturnType<typeof readProfile>>, TError = RateLimitedResponse | ErrorResponse>(
- userId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readProfile>>, TError, TData>>, fetch?: RequestInit}
+export function useReadProfile<TData = Awaited<ReturnType<typeof readProfile>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
+ userId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readProfile>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Trường tùy chọn chỉ có mặt khi người xem được thấy và trường có giá trị; trường bị ẩn và trường trống đều vắng mặt, để không lộ mức hiển thị hay nhóm tuổi (DEC-064 mục 3). Hồ sơ ẩn với người xem (tài khoản không hoạt động, đang chờ xóa, quan hệ chặn, người lớn xem trẻ dưới 16 tuổi…) trả 404 `NOT_FOUND`, không nói lý do (11 §11.3 mục 2, DEC-064 mục 2). Mỗi lần gọi đếm vào `ratelimit.read.per_minute` và `sec.abuse.profile_views_per_hour`.
  * @summary Hồ sơ người khác theo mức hiển thị (PROF-02)
  */
-export function useReadProfile<TData = Awaited<ReturnType<typeof readProfile>>, TError = RateLimitedResponse | ErrorResponse>(
- userId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readProfile>>, TError, TData>>, fetch?: RequestInit}
+export function useReadProfile<TData = Awaited<ReturnType<typeof readProfile>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
+ userId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readProfile>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -651,23 +627,16 @@ export const getFollowUserUrl = (userId: string,) => {
  * Tự nhiên idempotent: đã theo dõi thì vẫn 204, không đổi gì (HM-PROF-201). Hồ sơ ẩn với người gọi, hoặc cặp mà 22.5 không cho, trả 404 `NOT_FOUND` như hồ sơ (DEC-064 mục 2, 4). Đủ `prof.follow.max_following` thì 409 `PROF_FOLLOW_LIMIT` kèm `details.max`.
  * @summary Theo dõi (PROF-02, PROF-04)
  */
-export const followUser = async (userId: string, options?: RequestInit): Promise<followUserResponse> => {
+export const followUser = async (userId: string, options?: Parameters<typeof hmFetch>[1]): Promise<followUserResponse> => {
 
-  const res = await fetch(getFollowUserUrl(userId),
+  return hmFetch<followUserResponse>(getFollowUserUrl(userId),
   {
     ...options,
     method: 'PUT'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: followUserResponse['data'] = body ? JSON.parse(body) : undefined
-  return { data, status: res.status, headers: res.headers } as followUserResponse
-}
+);}
 
 
 
@@ -675,16 +644,16 @@ export const followUser = async (userId: string, options?: RequestInit): Promise
 
 export const getFollowUserMutationKey = () => ['followUser'] as const;
 
-export const getFollowUserMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof followUser>>, TError,FollowUserMutationVariables, TContext>, fetch?: RequestInit}
+export const getFollowUserMutationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof followUser>>, TError,FollowUserMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof followUser>>, TError,FollowUserMutationVariables, TContext> => {
 
 const mutationKey = getFollowUserMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -692,7 +661,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof followUser>>, FollowUserMutationVariables> = (props) => {
           const {userId} = props ?? {};
 
-          return  followUser(userId,fetchOptions)
+          return  followUser(userId,requestOptions)
         }
 
 
@@ -704,15 +673,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type FollowUserMutationResult = NonNullable<Awaited<ReturnType<typeof followUser>>>
 
-    export type FollowUserMutationError = RateLimitedResponse | ErrorResponse
+    export type FollowUserMutationError = ErrorType<RateLimitedResponse | ErrorResponse>
     export type FollowUserMutationVariables = {userId: string}
 
     /**
  * Tự nhiên idempotent: đã theo dõi thì vẫn 204, không đổi gì (HM-PROF-201). Hồ sơ ẩn với người gọi, hoặc cặp mà 22.5 không cho, trả 404 `NOT_FOUND` như hồ sơ (DEC-064 mục 2, 4). Đủ `prof.follow.max_following` thì 409 `PROF_FOLLOW_LIMIT` kèm `details.max`.
  * @summary Theo dõi (PROF-02, PROF-04)
  */
-export const useFollowUser = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof followUser>>, TError,FollowUserMutationVariables, TContext>, fetch?: RequestInit}
+export const useFollowUser = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof followUser>>, TError,FollowUserMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof followUser>>,
         TError,
@@ -757,23 +726,16 @@ export const getUnfollowUserUrl = (userId: string,) => {
  * Luôn 204, kể cả khi chưa theo dõi hay hồ sơ đã ẩn (HM-PROF-201, DEC-064 mục 4).
  * @summary Bỏ theo dõi
  */
-export const unfollowUser = async (userId: string, options?: RequestInit): Promise<unfollowUserResponse> => {
+export const unfollowUser = async (userId: string, options?: Parameters<typeof hmFetch>[1]): Promise<unfollowUserResponse> => {
 
-  const res = await fetch(getUnfollowUserUrl(userId),
+  return hmFetch<unfollowUserResponse>(getUnfollowUserUrl(userId),
   {
     ...options,
     method: 'DELETE'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: unfollowUserResponse['data'] = body ? JSON.parse(body) : undefined
-  return { data, status: res.status, headers: res.headers } as unfollowUserResponse
-}
+);}
 
 
 
@@ -781,16 +743,16 @@ export const unfollowUser = async (userId: string, options?: RequestInit): Promi
 
 export const getUnfollowUserMutationKey = () => ['unfollowUser'] as const;
 
-export const getUnfollowUserMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unfollowUser>>, TError,UnfollowUserMutationVariables, TContext>, fetch?: RequestInit}
+export const getUnfollowUserMutationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unfollowUser>>, TError,UnfollowUserMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof unfollowUser>>, TError,UnfollowUserMutationVariables, TContext> => {
 
 const mutationKey = getUnfollowUserMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -798,7 +760,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof unfollowUser>>, UnfollowUserMutationVariables> = (props) => {
           const {userId} = props ?? {};
 
-          return  unfollowUser(userId,fetchOptions)
+          return  unfollowUser(userId,requestOptions)
         }
 
 
@@ -810,15 +772,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type UnfollowUserMutationResult = NonNullable<Awaited<ReturnType<typeof unfollowUser>>>
 
-    export type UnfollowUserMutationError = RateLimitedResponse | ErrorResponse
+    export type UnfollowUserMutationError = ErrorType<RateLimitedResponse | ErrorResponse>
     export type UnfollowUserMutationVariables = {userId: string}
 
     /**
  * Luôn 204, kể cả khi chưa theo dõi hay hồ sơ đã ẩn (HM-PROF-201, DEC-064 mục 4).
  * @summary Bỏ theo dõi
  */
-export const useUnfollowUser = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unfollowUser>>, TError,UnfollowUserMutationVariables, TContext>, fetch?: RequestInit}
+export const useUnfollowUser = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unfollowUser>>, TError,UnfollowUserMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof unfollowUser>>,
         TError,
@@ -872,23 +834,16 @@ export const getListFollowersUrl = (userId: string,
  * @summary Người theo dõi (PROF-04)
  */
 export const listFollowers = async (userId: string,
-    params?: ListFollowersParams, options?: RequestInit): Promise<listFollowersResponse> => {
+    params?: ListFollowersParams, options?: Parameters<typeof hmFetch>[1]): Promise<listFollowersResponse> => {
 
-  const res = await fetch(getListFollowersUrl(userId,params),
+  return hmFetch<listFollowersResponse>(getListFollowersUrl(userId,params),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: listFollowersResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as listFollowersResponse
-}
+);}
 
 
 
@@ -902,17 +857,17 @@ export const getListFollowersQueryKey = (userId: string,
     }
 
 
-export const getListFollowersQueryOptions = <TData = Awaited<ReturnType<typeof listFollowers>>, TError = RateLimitedResponse | ErrorResponse>(userId: string,
-    params?: ListFollowersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFollowers>>, TError, TData>>, fetch?: RequestInit}
+export const getListFollowersQueryOptions = <TData = Awaited<ReturnType<typeof listFollowers>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(userId: string,
+    params?: ListFollowersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFollowers>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getListFollowersQueryKey(userId,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listFollowers>>> = ({ signal }) => listFollowers(userId,params, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listFollowers>>> = ({ signal }) => listFollowers(userId,params, { signal, ...requestOptions });
 
 
 
@@ -922,14 +877,14 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 }
 
 export type ListFollowersQueryResult = NonNullable<Awaited<ReturnType<typeof listFollowers>>>
-export type ListFollowersQueryError = RateLimitedResponse | ErrorResponse
+export type ListFollowersQueryError = ErrorType<RateLimitedResponse | ErrorResponse>
 
 
 /**
  * Hồ sơ ẩn với người xem, hoặc mức `follow_lists` không cho người xem, trả 404 `NOT_FOUND`. Bỏ người có hồ sơ ẩn với người xem; riêng danh sách người theo dõi của chính mình vẫn có dòng của trẻ dưới 16 tuổi đang theo dõi mình (DEC-064 mục 3). Mới nhất trước. Mỗi trang đếm vào `sec.abuse.profile_views_per_hour`.
  * @summary Người theo dõi (PROF-04)
  */
-export function useListFollowers<TData = Awaited<ReturnType<typeof listFollowers>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useListFollowers<TData = Awaited<ReturnType<typeof listFollowers>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  userId: string,
     params: undefined |  ListFollowersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFollowers>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -937,14 +892,14 @@ export function useListFollowers<TData = Awaited<ReturnType<typeof listFollowers
           TError,
           Awaited<ReturnType<typeof listFollowers>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Hồ sơ ẩn với người xem, hoặc mức `follow_lists` không cho người xem, trả 404 `NOT_FOUND`. Bỏ người có hồ sơ ẩn với người xem; riêng danh sách người theo dõi của chính mình vẫn có dòng của trẻ dưới 16 tuổi đang theo dõi mình (DEC-064 mục 3). Mới nhất trước. Mỗi trang đếm vào `sec.abuse.profile_views_per_hour`.
  * @summary Người theo dõi (PROF-04)
  */
-export function useListFollowers<TData = Awaited<ReturnType<typeof listFollowers>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useListFollowers<TData = Awaited<ReturnType<typeof listFollowers>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  userId: string,
     params?: ListFollowersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFollowers>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -952,25 +907,25 @@ export function useListFollowers<TData = Awaited<ReturnType<typeof listFollowers
           TError,
           Awaited<ReturnType<typeof listFollowers>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Hồ sơ ẩn với người xem, hoặc mức `follow_lists` không cho người xem, trả 404 `NOT_FOUND`. Bỏ người có hồ sơ ẩn với người xem; riêng danh sách người theo dõi của chính mình vẫn có dòng của trẻ dưới 16 tuổi đang theo dõi mình (DEC-064 mục 3). Mới nhất trước. Mỗi trang đếm vào `sec.abuse.profile_views_per_hour`.
  * @summary Người theo dõi (PROF-04)
  */
-export function useListFollowers<TData = Awaited<ReturnType<typeof listFollowers>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useListFollowers<TData = Awaited<ReturnType<typeof listFollowers>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  userId: string,
-    params?: ListFollowersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFollowers>>, TError, TData>>, fetch?: RequestInit}
+    params?: ListFollowersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFollowers>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Hồ sơ ẩn với người xem, hoặc mức `follow_lists` không cho người xem, trả 404 `NOT_FOUND`. Bỏ người có hồ sơ ẩn với người xem; riêng danh sách người theo dõi của chính mình vẫn có dòng của trẻ dưới 16 tuổi đang theo dõi mình (DEC-064 mục 3). Mới nhất trước. Mỗi trang đếm vào `sec.abuse.profile_views_per_hour`.
  * @summary Người theo dõi (PROF-04)
  */
-export function useListFollowers<TData = Awaited<ReturnType<typeof listFollowers>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useListFollowers<TData = Awaited<ReturnType<typeof listFollowers>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  userId: string,
-    params?: ListFollowersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFollowers>>, TError, TData>>, fetch?: RequestInit}
+    params?: ListFollowersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFollowers>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -1031,23 +986,16 @@ export const getListFollowingUrl = (userId: string,
  * @summary Đang theo dõi (PROF-04)
  */
 export const listFollowing = async (userId: string,
-    params?: ListFollowingParams, options?: RequestInit): Promise<listFollowingResponse> => {
+    params?: ListFollowingParams, options?: Parameters<typeof hmFetch>[1]): Promise<listFollowingResponse> => {
 
-  const res = await fetch(getListFollowingUrl(userId,params),
+  return hmFetch<listFollowingResponse>(getListFollowingUrl(userId,params),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: listFollowingResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as listFollowingResponse
-}
+);}
 
 
 
@@ -1061,17 +1009,17 @@ export const getListFollowingQueryKey = (userId: string,
     }
 
 
-export const getListFollowingQueryOptions = <TData = Awaited<ReturnType<typeof listFollowing>>, TError = RateLimitedResponse | ErrorResponse>(userId: string,
-    params?: ListFollowingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFollowing>>, TError, TData>>, fetch?: RequestInit}
+export const getListFollowingQueryOptions = <TData = Awaited<ReturnType<typeof listFollowing>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(userId: string,
+    params?: ListFollowingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFollowing>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getListFollowingQueryKey(userId,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listFollowing>>> = ({ signal }) => listFollowing(userId,params, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listFollowing>>> = ({ signal }) => listFollowing(userId,params, { signal, ...requestOptions });
 
 
 
@@ -1081,14 +1029,14 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 }
 
 export type ListFollowingQueryResult = NonNullable<Awaited<ReturnType<typeof listFollowing>>>
-export type ListFollowingQueryError = RateLimitedResponse | ErrorResponse
+export type ListFollowingQueryError = ErrorType<RateLimitedResponse | ErrorResponse>
 
 
 /**
  * Như `listFollowers`, cho những người mà `user_id` đang theo dõi (DEC-064 mục 3).
  * @summary Đang theo dõi (PROF-04)
  */
-export function useListFollowing<TData = Awaited<ReturnType<typeof listFollowing>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useListFollowing<TData = Awaited<ReturnType<typeof listFollowing>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  userId: string,
     params: undefined |  ListFollowingParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFollowing>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -1096,14 +1044,14 @@ export function useListFollowing<TData = Awaited<ReturnType<typeof listFollowing
           TError,
           Awaited<ReturnType<typeof listFollowing>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Như `listFollowers`, cho những người mà `user_id` đang theo dõi (DEC-064 mục 3).
  * @summary Đang theo dõi (PROF-04)
  */
-export function useListFollowing<TData = Awaited<ReturnType<typeof listFollowing>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useListFollowing<TData = Awaited<ReturnType<typeof listFollowing>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  userId: string,
     params?: ListFollowingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFollowing>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -1111,25 +1059,25 @@ export function useListFollowing<TData = Awaited<ReturnType<typeof listFollowing
           TError,
           Awaited<ReturnType<typeof listFollowing>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Như `listFollowers`, cho những người mà `user_id` đang theo dõi (DEC-064 mục 3).
  * @summary Đang theo dõi (PROF-04)
  */
-export function useListFollowing<TData = Awaited<ReturnType<typeof listFollowing>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useListFollowing<TData = Awaited<ReturnType<typeof listFollowing>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  userId: string,
-    params?: ListFollowingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFollowing>>, TError, TData>>, fetch?: RequestInit}
+    params?: ListFollowingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFollowing>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Như `listFollowers`, cho những người mà `user_id` đang theo dõi (DEC-064 mục 3).
  * @summary Đang theo dõi (PROF-04)
  */
-export function useListFollowing<TData = Awaited<ReturnType<typeof listFollowing>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useListFollowing<TData = Awaited<ReturnType<typeof listFollowing>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  userId: string,
-    params?: ListFollowingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFollowing>>, TError, TData>>, fetch?: RequestInit}
+    params?: ListFollowingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFollowing>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 

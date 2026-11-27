@@ -48,6 +48,8 @@ import type {
   ReplyPage
 } from '../../model';
 
+import { hmFetch } from '@hangmu/api-fetch';
+import type { ErrorType } from '@hangmu/api-fetch';
 
 export type HTTPStatusCode1xx = 100 | 101 | 102 | 103;
 export type HTTPStatusCode2xx = 200 | 201 | 202 | 203 | 204 | 205 | 206 | 207;
@@ -56,6 +58,8 @@ export type HTTPStatusCode4xx = 400 | 401 | 402 | 403 | 404 | 405 | 406 | 407 | 
 export type HTTPStatusCode5xx = 500 | 501 | 502 | 503 | 504 | 505 | 507 | 511;
 export type HTTPStatusCodes = HTTPStatusCode1xx | HTTPStatusCode2xx | HTTPStatusCode3xx | HTTPStatusCode4xx | HTTPStatusCode5xx;
 
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
@@ -130,23 +134,16 @@ export const getCreatePostUrl = () => {
  * Gửi lại cùng Idempotency-Key và cùng nội dung, tuần tự hay song song, đều nhận đúng bài đầu tiên kèm `Idempotent-Replayed: true` (AC-COMM-01, DEC-065 mục 13). Bài qua hook kiểm duyệt trước: bị giữ thì `status = pending_moderation`; tác giả 13–15 tuổi luôn chờ duyệt (R40); bị chặn thì 422 `COMM_CONTENT_BLOCKED` kèm `details.reason_code`. Chữ chuẩn hóa (NFC, bỏ ký tự điều khiển và bidi), dài tới `comm.post.max_chars`. Mention vượt `comm.mention.max_per_item.*` là 422; mention không hợp lệ thành chữ thường, không báo lỗi (R7). Vượt `comm.post.max_per_day.*` trong ngày giờ Việt Nam: 429 kèm `Retry-After` (R4). Có `media_ids`: dưới 16 tuổi 403 `MINR_AGE_RESTRICTED`, còn lại 403 `FEATURE_DISABLED` vì CsamGate đóng tới slice 06 (DEC-065 mục 3).
  * @summary Đăng bài chữ (COMM-02)
  */
-export const createPost = async (createPostBody: CreatePostBody, options?: RequestInit): Promise<createPostResponse> => {
+export const createPost = async (createPostBody: CreatePostBody, options?: Parameters<typeof hmFetch>[1]): Promise<createPostResponse> => {
 
-  const res = await fetch(getCreatePostUrl(),
+  return hmFetch<createPostResponse>(getCreatePostUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createPostBody)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: createPostResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as createPostResponse
-}
+);}
 
 
 
@@ -154,16 +151,16 @@ export const createPost = async (createPostBody: CreatePostBody, options?: Reque
 
 export const getCreatePostMutationKey = () => ['createPost'] as const;
 
-export const getCreatePostMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPost>>, TError,CreatePostMutationVariables, TContext>, fetch?: RequestInit}
+export const getCreatePostMutationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPost>>, TError,CreatePostMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createPost>>, TError,CreatePostMutationVariables, TContext> => {
 
 const mutationKey = getCreatePostMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -171,7 +168,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPost>>, CreatePostMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  createPost(data,fetchOptions)
+          return  createPost(data,requestOptions)
         }
 
 
@@ -183,15 +180,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type CreatePostMutationResult = NonNullable<Awaited<ReturnType<typeof createPost>>>
     export type CreatePostMutationBody = CreatePostBody
-    export type CreatePostMutationError = RateLimitedResponse | ErrorResponse
+    export type CreatePostMutationError = ErrorType<RateLimitedResponse | ErrorResponse>
     export type CreatePostMutationVariables = {data: CreatePostBody}
 
     /**
  * Gửi lại cùng Idempotency-Key và cùng nội dung, tuần tự hay song song, đều nhận đúng bài đầu tiên kèm `Idempotent-Replayed: true` (AC-COMM-01, DEC-065 mục 13). Bài qua hook kiểm duyệt trước: bị giữ thì `status = pending_moderation`; tác giả 13–15 tuổi luôn chờ duyệt (R40); bị chặn thì 422 `COMM_CONTENT_BLOCKED` kèm `details.reason_code`. Chữ chuẩn hóa (NFC, bỏ ký tự điều khiển và bidi), dài tới `comm.post.max_chars`. Mention vượt `comm.mention.max_per_item.*` là 422; mention không hợp lệ thành chữ thường, không báo lỗi (R7). Vượt `comm.post.max_per_day.*` trong ngày giờ Việt Nam: 429 kèm `Retry-After` (R4). Có `media_ids`: dưới 16 tuổi 403 `MINR_AGE_RESTRICTED`, còn lại 403 `FEATURE_DISABLED` vì CsamGate đóng tới slice 06 (DEC-065 mục 3).
  * @summary Đăng bài chữ (COMM-02)
  */
-export const useCreatePost = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPost>>, TError,CreatePostMutationVariables, TContext>, fetch?: RequestInit}
+export const useCreatePost = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPost>>, TError,CreatePostMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createPost>>,
         TError,
@@ -236,23 +233,16 @@ export const getReadPostUrl = (postId: string,) => {
  * 404 khi bài không hiện với người xem (R16, R42): chưa đăng, đã xóa, quan hệ chặn, tác giả bị ẩn, bài `adults_only` với người chưa phải người lớn. Tác giả thấy bài của mình ở mọi trạng thái trừ `deleted` (DEC-065 mục 5) và là người duy nhất nhận ETag.
  * @summary Chi tiết bài (COMM-03, link chia sẻ)
  */
-export const readPost = async (postId: string, options?: RequestInit): Promise<readPostResponse> => {
+export const readPost = async (postId: string, options?: Parameters<typeof hmFetch>[1]): Promise<readPostResponse> => {
 
-  const res = await fetch(getReadPostUrl(postId),
+  return hmFetch<readPostResponse>(getReadPostUrl(postId),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: readPostResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as readPostResponse
-}
+);}
 
 
 
@@ -265,16 +255,16 @@ export const getReadPostQueryKey = (postId: string,) => {
     }
 
 
-export const getReadPostQueryOptions = <TData = Awaited<ReturnType<typeof readPost>>, TError = RateLimitedResponse | ErrorResponse>(postId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readPost>>, TError, TData>>, fetch?: RequestInit}
+export const getReadPostQueryOptions = <TData = Awaited<ReturnType<typeof readPost>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(postId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readPost>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getReadPostQueryKey(postId);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof readPost>>> = ({ signal }) => readPost(postId, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readPost>>> = ({ signal }) => readPost(postId, { signal, ...requestOptions });
 
 
 
@@ -284,51 +274,51 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 }
 
 export type ReadPostQueryResult = NonNullable<Awaited<ReturnType<typeof readPost>>>
-export type ReadPostQueryError = RateLimitedResponse | ErrorResponse
+export type ReadPostQueryError = ErrorType<RateLimitedResponse | ErrorResponse>
 
 
 /**
  * 404 khi bài không hiện với người xem (R16, R42): chưa đăng, đã xóa, quan hệ chặn, tác giả bị ẩn, bài `adults_only` với người chưa phải người lớn. Tác giả thấy bài của mình ở mọi trạng thái trừ `deleted` (DEC-065 mục 5) và là người duy nhất nhận ETag.
  * @summary Chi tiết bài (COMM-03, link chia sẻ)
  */
-export function useReadPost<TData = Awaited<ReturnType<typeof readPost>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useReadPost<TData = Awaited<ReturnType<typeof readPost>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  postId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof readPost>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof readPost>>,
           TError,
           Awaited<ReturnType<typeof readPost>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * 404 khi bài không hiện với người xem (R16, R42): chưa đăng, đã xóa, quan hệ chặn, tác giả bị ẩn, bài `adults_only` với người chưa phải người lớn. Tác giả thấy bài của mình ở mọi trạng thái trừ `deleted` (DEC-065 mục 5) và là người duy nhất nhận ETag.
  * @summary Chi tiết bài (COMM-03, link chia sẻ)
  */
-export function useReadPost<TData = Awaited<ReturnType<typeof readPost>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useReadPost<TData = Awaited<ReturnType<typeof readPost>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  postId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readPost>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof readPost>>,
           TError,
           Awaited<ReturnType<typeof readPost>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * 404 khi bài không hiện với người xem (R16, R42): chưa đăng, đã xóa, quan hệ chặn, tác giả bị ẩn, bài `adults_only` với người chưa phải người lớn. Tác giả thấy bài của mình ở mọi trạng thái trừ `deleted` (DEC-065 mục 5) và là người duy nhất nhận ETag.
  * @summary Chi tiết bài (COMM-03, link chia sẻ)
  */
-export function useReadPost<TData = Awaited<ReturnType<typeof readPost>>, TError = RateLimitedResponse | ErrorResponse>(
- postId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readPost>>, TError, TData>>, fetch?: RequestInit}
+export function useReadPost<TData = Awaited<ReturnType<typeof readPost>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
+ postId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readPost>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * 404 khi bài không hiện với người xem (R16, R42): chưa đăng, đã xóa, quan hệ chặn, tác giả bị ẩn, bài `adults_only` với người chưa phải người lớn. Tác giả thấy bài của mình ở mọi trạng thái trừ `deleted` (DEC-065 mục 5) và là người duy nhất nhận ETag.
  * @summary Chi tiết bài (COMM-03, link chia sẻ)
  */
-export function useReadPost<TData = Awaited<ReturnType<typeof readPost>>, TError = RateLimitedResponse | ErrorResponse>(
- postId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readPost>>, TError, TData>>, fetch?: RequestInit}
+export function useReadPost<TData = Awaited<ReturnType<typeof readPost>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
+ postId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readPost>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -381,23 +371,16 @@ export const getEditPostUrl = (postId: string,) => {
  * @summary Sửa chữ của bài (COMM-02)
  */
 export const editPost = async (postId: string,
-    editPostBody: EditPostBody, options?: RequestInit): Promise<editPostResponse> => {
+    editPostBody: EditPostBody, options?: Parameters<typeof hmFetch>[1]): Promise<editPostResponse> => {
 
-  const res = await fetch(getEditPostUrl(postId),
+  return hmFetch<editPostResponse>(getEditPostUrl(postId),
   {
     ...options,
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(editPostBody)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: editPostResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as editPostResponse
-}
+);}
 
 
 
@@ -405,16 +388,16 @@ export const editPost = async (postId: string,
 
 export const getEditPostMutationKey = () => ['editPost'] as const;
 
-export const getEditPostMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof editPost>>, TError,EditPostMutationVariables, TContext>, fetch?: RequestInit}
+export const getEditPostMutationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof editPost>>, TError,EditPostMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof editPost>>, TError,EditPostMutationVariables, TContext> => {
 
 const mutationKey = getEditPostMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -422,7 +405,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof editPost>>, EditPostMutationVariables> = (props) => {
           const {postId,data} = props ?? {};
 
-          return  editPost(postId,data,fetchOptions)
+          return  editPost(postId,data,requestOptions)
         }
 
 
@@ -434,15 +417,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type EditPostMutationResult = NonNullable<Awaited<ReturnType<typeof editPost>>>
     export type EditPostMutationBody = EditPostBody
-    export type EditPostMutationError = RateLimitedResponse | ErrorResponse
+    export type EditPostMutationError = ErrorType<RateLimitedResponse | ErrorResponse>
     export type EditPostMutationVariables = {postId: string;data: EditPostBody}
 
     /**
  * Chỉ tác giả, trong `comm.edit.window_minutes` phút từ lúc tạo, ở `pending_moderation` hoặc `published`. Thứ tự lỗi: 404 (không phải tác giả hoặc đã xóa), 428, 412, 409 `COMM_EDIT_WINDOW_CLOSED`, 409 `STATE_TRANSITION_INVALID` (DEC-065 mục 3). Bản cũ vào lịch sử sửa; hook chạy lại: bị giữ thì bài về `pending_moderation`, bị chặn thì giữ bản cũ và trả 422; nhãn `adults_only` không bao giờ bị hạ (R12, R40, R41).
  * @summary Sửa chữ của bài (COMM-02)
  */
-export const useEditPost = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof editPost>>, TError,EditPostMutationVariables, TContext>, fetch?: RequestInit}
+export const useEditPost = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof editPost>>, TError,EditPostMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof editPost>>,
         TError,
@@ -487,23 +470,16 @@ export const getDeletePostUrl = (postId: string,) => {
  * Tác giả xóa bài đang chờ duyệt, đã đăng hoặc bị ẩn; gọi lại vẫn 204. Bài bị gỡ hoặc bị từ chối được giữ làm bằng chứng: 409 `STATE_TRANSITION_INVALID` (bảng 12.4, DEC-065 mục 8). Bài xóa rồi trả 404 với mọi người, kể cả tác giả; bình luận của bài không còn hiện (R6, HM-COMM-120). Người khác nhận 404.
  * @summary Xóa bài (COMM-03)
  */
-export const deletePost = async (postId: string, options?: RequestInit): Promise<deletePostResponse> => {
+export const deletePost = async (postId: string, options?: Parameters<typeof hmFetch>[1]): Promise<deletePostResponse> => {
 
-  const res = await fetch(getDeletePostUrl(postId),
+  return hmFetch<deletePostResponse>(getDeletePostUrl(postId),
   {
     ...options,
     method: 'DELETE'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: deletePostResponse['data'] = body ? JSON.parse(body) : undefined
-  return { data, status: res.status, headers: res.headers } as deletePostResponse
-}
+);}
 
 
 
@@ -511,16 +487,16 @@ export const deletePost = async (postId: string, options?: RequestInit): Promise
 
 export const getDeletePostMutationKey = () => ['deletePost'] as const;
 
-export const getDeletePostMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePost>>, TError,DeletePostMutationVariables, TContext>, fetch?: RequestInit}
+export const getDeletePostMutationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePost>>, TError,DeletePostMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deletePost>>, TError,DeletePostMutationVariables, TContext> => {
 
 const mutationKey = getDeletePostMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -528,7 +504,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof deletePost>>, DeletePostMutationVariables> = (props) => {
           const {postId} = props ?? {};
 
-          return  deletePost(postId,fetchOptions)
+          return  deletePost(postId,requestOptions)
         }
 
 
@@ -540,15 +516,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type DeletePostMutationResult = NonNullable<Awaited<ReturnType<typeof deletePost>>>
 
-    export type DeletePostMutationError = RateLimitedResponse | ErrorResponse
+    export type DeletePostMutationError = ErrorType<RateLimitedResponse | ErrorResponse>
     export type DeletePostMutationVariables = {postId: string}
 
     /**
  * Tác giả xóa bài đang chờ duyệt, đã đăng hoặc bị ẩn; gọi lại vẫn 204. Bài bị gỡ hoặc bị từ chối được giữ làm bằng chứng: 409 `STATE_TRANSITION_INVALID` (bảng 12.4, DEC-065 mục 8). Bài xóa rồi trả 404 với mọi người, kể cả tác giả; bình luận của bài không còn hiện (R6, HM-COMM-120). Người khác nhận 404.
  * @summary Xóa bài (COMM-03)
  */
-export const useDeletePost = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePost>>, TError,DeletePostMutationVariables, TContext>, fetch?: RequestInit}
+export const useDeletePost = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePost>>, TError,DeletePostMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deletePost>>,
         TError,
@@ -600,23 +576,16 @@ export const getListFeedUrl = (params?: ListFeedParams,) => {
  * Bài đã đăng hiện với người xem (R16, R42), mới nhất trước theo (`published_at`, `id`). "Theo dõi" gồm bài của người đang theo dõi và của chính người xem (AC-COMM-30). Cursor gắn người xem và bộ lọc; bài đăng sau khi tải trang 1 không chen vào các trang sau (AC-COMM-04). Trang đầu của "Mới nhất" đi qua cache `feed:latest:ids` (R19, DEC-065 mục 10).
  * @summary Bảng tin "Mới nhất" hoặc "Theo dõi" (COMM-01, khối Home)
  */
-export const listFeed = async (params?: ListFeedParams, options?: RequestInit): Promise<listFeedResponse> => {
+export const listFeed = async (params?: ListFeedParams, options?: Parameters<typeof hmFetch>[1]): Promise<listFeedResponse> => {
 
-  const res = await fetch(getListFeedUrl(params),
+  return hmFetch<listFeedResponse>(getListFeedUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: listFeedResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as listFeedResponse
-}
+);}
 
 
 
@@ -629,16 +598,16 @@ export const getListFeedQueryKey = (params?: ListFeedParams,) => {
     }
 
 
-export const getListFeedQueryOptions = <TData = Awaited<ReturnType<typeof listFeed>>, TError = RateLimitedResponse | ErrorResponse>(params?: ListFeedParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFeed>>, TError, TData>>, fetch?: RequestInit}
+export const getListFeedQueryOptions = <TData = Awaited<ReturnType<typeof listFeed>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(params?: ListFeedParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFeed>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getListFeedQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listFeed>>> = ({ signal }) => listFeed(params, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listFeed>>> = ({ signal }) => listFeed(params, { signal, ...requestOptions });
 
 
 
@@ -648,51 +617,51 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 }
 
 export type ListFeedQueryResult = NonNullable<Awaited<ReturnType<typeof listFeed>>>
-export type ListFeedQueryError = RateLimitedResponse | ErrorResponse
+export type ListFeedQueryError = ErrorType<RateLimitedResponse | ErrorResponse>
 
 
 /**
  * Bài đã đăng hiện với người xem (R16, R42), mới nhất trước theo (`published_at`, `id`). "Theo dõi" gồm bài của người đang theo dõi và của chính người xem (AC-COMM-30). Cursor gắn người xem và bộ lọc; bài đăng sau khi tải trang 1 không chen vào các trang sau (AC-COMM-04). Trang đầu của "Mới nhất" đi qua cache `feed:latest:ids` (R19, DEC-065 mục 10).
  * @summary Bảng tin "Mới nhất" hoặc "Theo dõi" (COMM-01, khối Home)
  */
-export function useListFeed<TData = Awaited<ReturnType<typeof listFeed>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useListFeed<TData = Awaited<ReturnType<typeof listFeed>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  params: undefined |  ListFeedParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFeed>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listFeed>>,
           TError,
           Awaited<ReturnType<typeof listFeed>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Bài đã đăng hiện với người xem (R16, R42), mới nhất trước theo (`published_at`, `id`). "Theo dõi" gồm bài của người đang theo dõi và của chính người xem (AC-COMM-30). Cursor gắn người xem và bộ lọc; bài đăng sau khi tải trang 1 không chen vào các trang sau (AC-COMM-04). Trang đầu của "Mới nhất" đi qua cache `feed:latest:ids` (R19, DEC-065 mục 10).
  * @summary Bảng tin "Mới nhất" hoặc "Theo dõi" (COMM-01, khối Home)
  */
-export function useListFeed<TData = Awaited<ReturnType<typeof listFeed>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useListFeed<TData = Awaited<ReturnType<typeof listFeed>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  params?: ListFeedParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFeed>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listFeed>>,
           TError,
           Awaited<ReturnType<typeof listFeed>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Bài đã đăng hiện với người xem (R16, R42), mới nhất trước theo (`published_at`, `id`). "Theo dõi" gồm bài của người đang theo dõi và của chính người xem (AC-COMM-30). Cursor gắn người xem và bộ lọc; bài đăng sau khi tải trang 1 không chen vào các trang sau (AC-COMM-04). Trang đầu của "Mới nhất" đi qua cache `feed:latest:ids` (R19, DEC-065 mục 10).
  * @summary Bảng tin "Mới nhất" hoặc "Theo dõi" (COMM-01, khối Home)
  */
-export function useListFeed<TData = Awaited<ReturnType<typeof listFeed>>, TError = RateLimitedResponse | ErrorResponse>(
- params?: ListFeedParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFeed>>, TError, TData>>, fetch?: RequestInit}
+export function useListFeed<TData = Awaited<ReturnType<typeof listFeed>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
+ params?: ListFeedParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFeed>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Bài đã đăng hiện với người xem (R16, R42), mới nhất trước theo (`published_at`, `id`). "Theo dõi" gồm bài của người đang theo dõi và của chính người xem (AC-COMM-30). Cursor gắn người xem và bộ lọc; bài đăng sau khi tải trang 1 không chen vào các trang sau (AC-COMM-04). Trang đầu của "Mới nhất" đi qua cache `feed:latest:ids` (R19, DEC-065 mục 10).
  * @summary Bảng tin "Mới nhất" hoặc "Theo dõi" (COMM-01, khối Home)
  */
-export function useListFeed<TData = Awaited<ReturnType<typeof listFeed>>, TError = RateLimitedResponse | ErrorResponse>(
- params?: ListFeedParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFeed>>, TError, TData>>, fetch?: RequestInit}
+export function useListFeed<TData = Awaited<ReturnType<typeof listFeed>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
+ params?: ListFeedParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFeed>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -751,23 +720,16 @@ export const getListMentionCandidatesUrl = (params: ListMentionCandidatesParams,
  * Nickname bắt đầu bằng `q` (đã chuẩn hóa), tối đa `api.page.default_limit` người thỏa R7, R43 theo người gọi. Danh sách không đổi theo bài, để không lộ tuổi hay quan hệ chặn của người khác; điều kiện theo bài chỉ áp khi lưu mention (DEC-065 mục 11). `post_id` không hiện với người gọi trả 422 như ID không tồn tại. Người dưới 13 tuổi, tài khoản đang xét tuổi hoặc chưa đồng ý điều khoản nhận 403 (R39, R46).
  * @summary Gợi ý khi gõ "@" (COMM-02, COMM-03)
  */
-export const listMentionCandidates = async (params: ListMentionCandidatesParams, options?: RequestInit): Promise<listMentionCandidatesResponse> => {
+export const listMentionCandidates = async (params: ListMentionCandidatesParams, options?: Parameters<typeof hmFetch>[1]): Promise<listMentionCandidatesResponse> => {
 
-  const res = await fetch(getListMentionCandidatesUrl(params),
+  return hmFetch<listMentionCandidatesResponse>(getListMentionCandidatesUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: listMentionCandidatesResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as listMentionCandidatesResponse
-}
+);}
 
 
 
@@ -780,16 +742,16 @@ export const getListMentionCandidatesQueryKey = (params?: ListMentionCandidatesP
     }
 
 
-export const getListMentionCandidatesQueryOptions = <TData = Awaited<ReturnType<typeof listMentionCandidates>>, TError = RateLimitedResponse | ErrorResponse>(params: ListMentionCandidatesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMentionCandidates>>, TError, TData>>, fetch?: RequestInit}
+export const getListMentionCandidatesQueryOptions = <TData = Awaited<ReturnType<typeof listMentionCandidates>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(params: ListMentionCandidatesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMentionCandidates>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getListMentionCandidatesQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMentionCandidates>>> = ({ signal }) => listMentionCandidates(params, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMentionCandidates>>> = ({ signal }) => listMentionCandidates(params, { signal, ...requestOptions });
 
 
 
@@ -799,51 +761,51 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 }
 
 export type ListMentionCandidatesQueryResult = NonNullable<Awaited<ReturnType<typeof listMentionCandidates>>>
-export type ListMentionCandidatesQueryError = RateLimitedResponse | ErrorResponse
+export type ListMentionCandidatesQueryError = ErrorType<RateLimitedResponse | ErrorResponse>
 
 
 /**
  * Nickname bắt đầu bằng `q` (đã chuẩn hóa), tối đa `api.page.default_limit` người thỏa R7, R43 theo người gọi. Danh sách không đổi theo bài, để không lộ tuổi hay quan hệ chặn của người khác; điều kiện theo bài chỉ áp khi lưu mention (DEC-065 mục 11). `post_id` không hiện với người gọi trả 422 như ID không tồn tại. Người dưới 13 tuổi, tài khoản đang xét tuổi hoặc chưa đồng ý điều khoản nhận 403 (R39, R46).
  * @summary Gợi ý khi gõ "@" (COMM-02, COMM-03)
  */
-export function useListMentionCandidates<TData = Awaited<ReturnType<typeof listMentionCandidates>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useListMentionCandidates<TData = Awaited<ReturnType<typeof listMentionCandidates>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  params: ListMentionCandidatesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMentionCandidates>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listMentionCandidates>>,
           TError,
           Awaited<ReturnType<typeof listMentionCandidates>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Nickname bắt đầu bằng `q` (đã chuẩn hóa), tối đa `api.page.default_limit` người thỏa R7, R43 theo người gọi. Danh sách không đổi theo bài, để không lộ tuổi hay quan hệ chặn của người khác; điều kiện theo bài chỉ áp khi lưu mention (DEC-065 mục 11). `post_id` không hiện với người gọi trả 422 như ID không tồn tại. Người dưới 13 tuổi, tài khoản đang xét tuổi hoặc chưa đồng ý điều khoản nhận 403 (R39, R46).
  * @summary Gợi ý khi gõ "@" (COMM-02, COMM-03)
  */
-export function useListMentionCandidates<TData = Awaited<ReturnType<typeof listMentionCandidates>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useListMentionCandidates<TData = Awaited<ReturnType<typeof listMentionCandidates>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  params: ListMentionCandidatesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMentionCandidates>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listMentionCandidates>>,
           TError,
           Awaited<ReturnType<typeof listMentionCandidates>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Nickname bắt đầu bằng `q` (đã chuẩn hóa), tối đa `api.page.default_limit` người thỏa R7, R43 theo người gọi. Danh sách không đổi theo bài, để không lộ tuổi hay quan hệ chặn của người khác; điều kiện theo bài chỉ áp khi lưu mention (DEC-065 mục 11). `post_id` không hiện với người gọi trả 422 như ID không tồn tại. Người dưới 13 tuổi, tài khoản đang xét tuổi hoặc chưa đồng ý điều khoản nhận 403 (R39, R46).
  * @summary Gợi ý khi gõ "@" (COMM-02, COMM-03)
  */
-export function useListMentionCandidates<TData = Awaited<ReturnType<typeof listMentionCandidates>>, TError = RateLimitedResponse | ErrorResponse>(
- params: ListMentionCandidatesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMentionCandidates>>, TError, TData>>, fetch?: RequestInit}
+export function useListMentionCandidates<TData = Awaited<ReturnType<typeof listMentionCandidates>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
+ params: ListMentionCandidatesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMentionCandidates>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Nickname bắt đầu bằng `q` (đã chuẩn hóa), tối đa `api.page.default_limit` người thỏa R7, R43 theo người gọi. Danh sách không đổi theo bài, để không lộ tuổi hay quan hệ chặn của người khác; điều kiện theo bài chỉ áp khi lưu mention (DEC-065 mục 11). `post_id` không hiện với người gọi trả 422 như ID không tồn tại. Người dưới 13 tuổi, tài khoản đang xét tuổi hoặc chưa đồng ý điều khoản nhận 403 (R39, R46).
  * @summary Gợi ý khi gõ "@" (COMM-02, COMM-03)
  */
-export function useListMentionCandidates<TData = Awaited<ReturnType<typeof listMentionCandidates>>, TError = RateLimitedResponse | ErrorResponse>(
- params: ListMentionCandidatesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMentionCandidates>>, TError, TData>>, fetch?: RequestInit}
+export function useListMentionCandidates<TData = Awaited<ReturnType<typeof listMentionCandidates>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
+ params: ListMentionCandidatesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMentionCandidates>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -904,23 +866,16 @@ export const getListMemberPostsUrl = (userId: string,
  * @summary Bài của một người (PROF-01, PROF-02)
  */
 export const listMemberPosts = async (userId: string,
-    params?: ListMemberPostsParams, options?: RequestInit): Promise<listMemberPostsResponse> => {
+    params?: ListMemberPostsParams, options?: Parameters<typeof hmFetch>[1]): Promise<listMemberPostsResponse> => {
 
-  const res = await fetch(getListMemberPostsUrl(userId,params),
+  return hmFetch<listMemberPostsResponse>(getListMemberPostsUrl(userId,params),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: listMemberPostsResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as listMemberPostsResponse
-}
+);}
 
 
 
@@ -934,17 +889,17 @@ export const getListMemberPostsQueryKey = (userId: string,
     }
 
 
-export const getListMemberPostsQueryOptions = <TData = Awaited<ReturnType<typeof listMemberPosts>>, TError = RateLimitedResponse | ErrorResponse>(userId: string,
-    params?: ListMemberPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMemberPosts>>, TError, TData>>, fetch?: RequestInit}
+export const getListMemberPostsQueryOptions = <TData = Awaited<ReturnType<typeof listMemberPosts>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(userId: string,
+    params?: ListMemberPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMemberPosts>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getListMemberPostsQueryKey(userId,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMemberPosts>>> = ({ signal }) => listMemberPosts(userId,params, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMemberPosts>>> = ({ signal }) => listMemberPosts(userId,params, { signal, ...requestOptions });
 
 
 
@@ -954,14 +909,14 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 }
 
 export type ListMemberPostsQueryResult = NonNullable<Awaited<ReturnType<typeof listMemberPosts>>>
-export type ListMemberPostsQueryError = RateLimitedResponse | ErrorResponse
+export type ListMemberPostsQueryError = ErrorType<RateLimitedResponse | ErrorResponse>
 
 
 /**
  * Hồ sơ ẩn với người xem trả 404 (DEC-064 mục 2). Chủ hồ sơ thấy mọi trạng thái trừ `deleted`, theo (`created_at`, `id`) giảm; người khác thấy bài hiện với họ theo (`published_at`, `id`) giảm (DEC-065 mục 10, 16).
  * @summary Bài của một người (PROF-01, PROF-02)
  */
-export function useListMemberPosts<TData = Awaited<ReturnType<typeof listMemberPosts>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useListMemberPosts<TData = Awaited<ReturnType<typeof listMemberPosts>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  userId: string,
     params: undefined |  ListMemberPostsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMemberPosts>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -969,14 +924,14 @@ export function useListMemberPosts<TData = Awaited<ReturnType<typeof listMemberP
           TError,
           Awaited<ReturnType<typeof listMemberPosts>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Hồ sơ ẩn với người xem trả 404 (DEC-064 mục 2). Chủ hồ sơ thấy mọi trạng thái trừ `deleted`, theo (`created_at`, `id`) giảm; người khác thấy bài hiện với họ theo (`published_at`, `id`) giảm (DEC-065 mục 10, 16).
  * @summary Bài của một người (PROF-01, PROF-02)
  */
-export function useListMemberPosts<TData = Awaited<ReturnType<typeof listMemberPosts>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useListMemberPosts<TData = Awaited<ReturnType<typeof listMemberPosts>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  userId: string,
     params?: ListMemberPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMemberPosts>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -984,25 +939,25 @@ export function useListMemberPosts<TData = Awaited<ReturnType<typeof listMemberP
           TError,
           Awaited<ReturnType<typeof listMemberPosts>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Hồ sơ ẩn với người xem trả 404 (DEC-064 mục 2). Chủ hồ sơ thấy mọi trạng thái trừ `deleted`, theo (`created_at`, `id`) giảm; người khác thấy bài hiện với họ theo (`published_at`, `id`) giảm (DEC-065 mục 10, 16).
  * @summary Bài của một người (PROF-01, PROF-02)
  */
-export function useListMemberPosts<TData = Awaited<ReturnType<typeof listMemberPosts>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useListMemberPosts<TData = Awaited<ReturnType<typeof listMemberPosts>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  userId: string,
-    params?: ListMemberPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMemberPosts>>, TError, TData>>, fetch?: RequestInit}
+    params?: ListMemberPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMemberPosts>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Hồ sơ ẩn với người xem trả 404 (DEC-064 mục 2). Chủ hồ sơ thấy mọi trạng thái trừ `deleted`, theo (`created_at`, `id`) giảm; người khác thấy bài hiện với họ theo (`published_at`, `id`) giảm (DEC-065 mục 10, 16).
  * @summary Bài của một người (PROF-01, PROF-02)
  */
-export function useListMemberPosts<TData = Awaited<ReturnType<typeof listMemberPosts>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useListMemberPosts<TData = Awaited<ReturnType<typeof listMemberPosts>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  userId: string,
-    params?: ListMemberPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMemberPosts>>, TError, TData>>, fetch?: RequestInit}
+    params?: ListMemberPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMemberPosts>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -1063,23 +1018,16 @@ export const getListCommentsUrl = (postId: string,
  * @summary Bình luận cấp 1 của bài (COMM-03)
  */
 export const listComments = async (postId: string,
-    params?: ListCommentsParams, options?: RequestInit): Promise<listCommentsResponse> => {
+    params?: ListCommentsParams, options?: Parameters<typeof hmFetch>[1]): Promise<listCommentsResponse> => {
 
-  const res = await fetch(getListCommentsUrl(postId,params),
+  return hmFetch<listCommentsResponse>(getListCommentsUrl(postId,params),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: listCommentsResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as listCommentsResponse
-}
+);}
 
 
 
@@ -1093,17 +1041,17 @@ export const getListCommentsQueryKey = (postId: string,
     }
 
 
-export const getListCommentsQueryOptions = <TData = Awaited<ReturnType<typeof listComments>>, TError = RateLimitedResponse | ErrorResponse>(postId: string,
-    params?: ListCommentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listComments>>, TError, TData>>, fetch?: RequestInit}
+export const getListCommentsQueryOptions = <TData = Awaited<ReturnType<typeof listComments>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(postId: string,
+    params?: ListCommentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listComments>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getListCommentsQueryKey(postId,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listComments>>> = ({ signal }) => listComments(postId,params, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listComments>>> = ({ signal }) => listComments(postId,params, { signal, ...requestOptions });
 
 
 
@@ -1113,14 +1061,14 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 }
 
 export type ListCommentsQueryResult = NonNullable<Awaited<ReturnType<typeof listComments>>>
-export type ListCommentsQueryError = RateLimitedResponse | ErrorResponse
+export type ListCommentsQueryError = ErrorType<RateLimitedResponse | ErrorResponse>
 
 
 /**
  * Cũ nhất trước theo (`created_at`, `id`). Mỗi dòng là bình luận, placeholder `hidden_for_minor` hoặc tombstone (chỉ khi còn trả lời hiện); mọi bộ lọc nằm trong truy vấn trước khi cắt trang (DEC-065 mục 6). Bài không hiện với người xem trả 404.
  * @summary Bình luận cấp 1 của bài (COMM-03)
  */
-export function useListComments<TData = Awaited<ReturnType<typeof listComments>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useListComments<TData = Awaited<ReturnType<typeof listComments>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  postId: string,
     params: undefined |  ListCommentsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listComments>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -1128,14 +1076,14 @@ export function useListComments<TData = Awaited<ReturnType<typeof listComments>>
           TError,
           Awaited<ReturnType<typeof listComments>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Cũ nhất trước theo (`created_at`, `id`). Mỗi dòng là bình luận, placeholder `hidden_for_minor` hoặc tombstone (chỉ khi còn trả lời hiện); mọi bộ lọc nằm trong truy vấn trước khi cắt trang (DEC-065 mục 6). Bài không hiện với người xem trả 404.
  * @summary Bình luận cấp 1 của bài (COMM-03)
  */
-export function useListComments<TData = Awaited<ReturnType<typeof listComments>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useListComments<TData = Awaited<ReturnType<typeof listComments>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  postId: string,
     params?: ListCommentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listComments>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -1143,25 +1091,25 @@ export function useListComments<TData = Awaited<ReturnType<typeof listComments>>
           TError,
           Awaited<ReturnType<typeof listComments>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Cũ nhất trước theo (`created_at`, `id`). Mỗi dòng là bình luận, placeholder `hidden_for_minor` hoặc tombstone (chỉ khi còn trả lời hiện); mọi bộ lọc nằm trong truy vấn trước khi cắt trang (DEC-065 mục 6). Bài không hiện với người xem trả 404.
  * @summary Bình luận cấp 1 của bài (COMM-03)
  */
-export function useListComments<TData = Awaited<ReturnType<typeof listComments>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useListComments<TData = Awaited<ReturnType<typeof listComments>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  postId: string,
-    params?: ListCommentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listComments>>, TError, TData>>, fetch?: RequestInit}
+    params?: ListCommentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listComments>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Cũ nhất trước theo (`created_at`, `id`). Mỗi dòng là bình luận, placeholder `hidden_for_minor` hoặc tombstone (chỉ khi còn trả lời hiện); mọi bộ lọc nằm trong truy vấn trước khi cắt trang (DEC-065 mục 6). Bài không hiện với người xem trả 404.
  * @summary Bình luận cấp 1 của bài (COMM-03)
  */
-export function useListComments<TData = Awaited<ReturnType<typeof listComments>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useListComments<TData = Awaited<ReturnType<typeof listComments>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  postId: string,
-    params?: ListCommentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listComments>>, TError, TData>>, fetch?: RequestInit}
+    params?: ListCommentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listComments>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -1214,23 +1162,16 @@ export const getCreateCommentUrl = (postId: string,) => {
  * @summary Bình luận hoặc trả lời (COMM-03, COMM-04)
  */
 export const createComment = async (postId: string,
-    createCommentBody: CreateCommentBody, options?: RequestInit): Promise<createCommentResponse> => {
+    createCommentBody: CreateCommentBody, options?: Parameters<typeof hmFetch>[1]): Promise<createCommentResponse> => {
 
-  const res = await fetch(getCreateCommentUrl(postId),
+  return hmFetch<createCommentResponse>(getCreateCommentUrl(postId),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createCommentBody)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: createCommentResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as createCommentResponse
-}
+);}
 
 
 
@@ -1238,16 +1179,16 @@ export const createComment = async (postId: string,
 
 export const getCreateCommentMutationKey = () => ['createComment'] as const;
 
-export const getCreateCommentMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createComment>>, TError,CreateCommentMutationVariables, TContext>, fetch?: RequestInit}
+export const getCreateCommentMutationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createComment>>, TError,CreateCommentMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createComment>>, TError,CreateCommentMutationVariables, TContext> => {
 
 const mutationKey = getCreateCommentMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1255,7 +1196,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof createComment>>, CreateCommentMutationVariables> = (props) => {
           const {postId,data} = props ?? {};
 
-          return  createComment(postId,data,fetchOptions)
+          return  createComment(postId,data,requestOptions)
         }
 
 
@@ -1267,15 +1208,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type CreateCommentMutationResult = NonNullable<Awaited<ReturnType<typeof createComment>>>
     export type CreateCommentMutationBody = CreateCommentBody
-    export type CreateCommentMutationError = RateLimitedResponse | ErrorResponse
+    export type CreateCommentMutationError = ErrorType<RateLimitedResponse | ErrorResponse>
     export type CreateCommentMutationVariables = {postId: string;data: CreateCommentBody}
 
     /**
  * Gửi lại cùng Idempotency-Key nhận đúng bình luận đầu tiên. Bài không hiện với người viết: 404; bài chưa đăng hoặc đã khóa bình luận: 409 `COMM_COMMENTS_CLOSED` (AC-COMM-24). `parent_comment_id` phải là bình luận của bài hiện đầy đủ với người viết, nếu không thì 404; trả lời một trả lời thì gắn vào bình luận cấp 1 và nhắc tác giả được trả lời (R3, DEC-065 mục 3). Chữ 1 tới `comm.comment.max_chars` ký tự; giới hạn `comm.comment.max_per_hour.*`.
  * @summary Bình luận hoặc trả lời (COMM-03, COMM-04)
  */
-export const useCreateComment = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createComment>>, TError,CreateCommentMutationVariables, TContext>, fetch?: RequestInit}
+export const useCreateComment = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createComment>>, TError,CreateCommentMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createComment>>,
         TError,
@@ -1329,23 +1270,16 @@ export const getListRepliesUrl = (commentId: string,
  * @summary Luồng trả lời (COMM-04)
  */
 export const listReplies = async (commentId: string,
-    params?: ListRepliesParams, options?: RequestInit): Promise<listRepliesResponse> => {
+    params?: ListRepliesParams, options?: Parameters<typeof hmFetch>[1]): Promise<listRepliesResponse> => {
 
-  const res = await fetch(getListRepliesUrl(commentId,params),
+  return hmFetch<listRepliesResponse>(getListRepliesUrl(commentId,params),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: listRepliesResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as listRepliesResponse
-}
+);}
 
 
 
@@ -1359,17 +1293,17 @@ export const getListRepliesQueryKey = (commentId: string,
     }
 
 
-export const getListRepliesQueryOptions = <TData = Awaited<ReturnType<typeof listReplies>>, TError = RateLimitedResponse | ErrorResponse>(commentId: string,
-    params?: ListRepliesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReplies>>, TError, TData>>, fetch?: RequestInit}
+export const getListRepliesQueryOptions = <TData = Awaited<ReturnType<typeof listReplies>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(commentId: string,
+    params?: ListRepliesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReplies>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getListRepliesQueryKey(commentId,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listReplies>>> = ({ signal }) => listReplies(commentId,params, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listReplies>>> = ({ signal }) => listReplies(commentId,params, { signal, ...requestOptions });
 
 
 
@@ -1379,14 +1313,14 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 }
 
 export type ListRepliesQueryResult = NonNullable<Awaited<ReturnType<typeof listReplies>>>
-export type ListRepliesQueryError = RateLimitedResponse | ErrorResponse
+export type ListRepliesQueryError = ErrorType<RateLimitedResponse | ErrorResponse>
 
 
 /**
  * 404 trừ khi bình luận cấp 1 hiện với người xem, kể cả dưới dạng tombstone hay placeholder; `parent` là bình luận đó ở đúng dạng ấy (DEC-065 mục 6).
  * @summary Luồng trả lời (COMM-04)
  */
-export function useListReplies<TData = Awaited<ReturnType<typeof listReplies>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useListReplies<TData = Awaited<ReturnType<typeof listReplies>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  commentId: string,
     params: undefined |  ListRepliesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReplies>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -1394,14 +1328,14 @@ export function useListReplies<TData = Awaited<ReturnType<typeof listReplies>>, 
           TError,
           Awaited<ReturnType<typeof listReplies>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * 404 trừ khi bình luận cấp 1 hiện với người xem, kể cả dưới dạng tombstone hay placeholder; `parent` là bình luận đó ở đúng dạng ấy (DEC-065 mục 6).
  * @summary Luồng trả lời (COMM-04)
  */
-export function useListReplies<TData = Awaited<ReturnType<typeof listReplies>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useListReplies<TData = Awaited<ReturnType<typeof listReplies>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  commentId: string,
     params?: ListRepliesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReplies>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -1409,25 +1343,25 @@ export function useListReplies<TData = Awaited<ReturnType<typeof listReplies>>, 
           TError,
           Awaited<ReturnType<typeof listReplies>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * 404 trừ khi bình luận cấp 1 hiện với người xem, kể cả dưới dạng tombstone hay placeholder; `parent` là bình luận đó ở đúng dạng ấy (DEC-065 mục 6).
  * @summary Luồng trả lời (COMM-04)
  */
-export function useListReplies<TData = Awaited<ReturnType<typeof listReplies>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useListReplies<TData = Awaited<ReturnType<typeof listReplies>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  commentId: string,
-    params?: ListRepliesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReplies>>, TError, TData>>, fetch?: RequestInit}
+    params?: ListRepliesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReplies>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * 404 trừ khi bình luận cấp 1 hiện với người xem, kể cả dưới dạng tombstone hay placeholder; `parent` là bình luận đó ở đúng dạng ấy (DEC-065 mục 6).
  * @summary Luồng trả lời (COMM-04)
  */
-export function useListReplies<TData = Awaited<ReturnType<typeof listReplies>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useListReplies<TData = Awaited<ReturnType<typeof listReplies>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  commentId: string,
-    params?: ListRepliesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReplies>>, TError, TData>>, fetch?: RequestInit}
+    params?: ListRepliesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReplies>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -1480,23 +1414,16 @@ export const getEditCommentUrl = (commentId: string,) => {
  * @summary Sửa bình luận
  */
 export const editComment = async (commentId: string,
-    editCommentBody: EditCommentBody, options?: RequestInit): Promise<editCommentResponse> => {
+    editCommentBody: EditCommentBody, options?: Parameters<typeof hmFetch>[1]): Promise<editCommentResponse> => {
 
-  const res = await fetch(getEditCommentUrl(commentId),
+  return hmFetch<editCommentResponse>(getEditCommentUrl(commentId),
   {
     ...options,
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(editCommentBody)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: editCommentResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as editCommentResponse
-}
+);}
 
 
 
@@ -1504,16 +1431,16 @@ export const editComment = async (commentId: string,
 
 export const getEditCommentMutationKey = () => ['editComment'] as const;
 
-export const getEditCommentMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof editComment>>, TError,EditCommentMutationVariables, TContext>, fetch?: RequestInit}
+export const getEditCommentMutationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof editComment>>, TError,EditCommentMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof editComment>>, TError,EditCommentMutationVariables, TContext> => {
 
 const mutationKey = getEditCommentMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1521,7 +1448,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof editComment>>, EditCommentMutationVariables> = (props) => {
           const {commentId,data} = props ?? {};
 
-          return  editComment(commentId,data,fetchOptions)
+          return  editComment(commentId,data,requestOptions)
         }
 
 
@@ -1533,15 +1460,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type EditCommentMutationResult = NonNullable<Awaited<ReturnType<typeof editComment>>>
     export type EditCommentMutationBody = EditCommentBody
-    export type EditCommentMutationError = RateLimitedResponse | ErrorResponse
+    export type EditCommentMutationError = ErrorType<RateLimitedResponse | ErrorResponse>
     export type EditCommentMutationVariables = {commentId: string;data: EditCommentBody}
 
     /**
  * Như `editPost` (DEC-065 mục 3, 8); sự kiện `comment.updated`.
  * @summary Sửa bình luận
  */
-export const useEditComment = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof editComment>>, TError,EditCommentMutationVariables, TContext>, fetch?: RequestInit}
+export const useEditComment = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof editComment>>, TError,EditCommentMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof editComment>>,
         TError,
@@ -1586,23 +1513,16 @@ export const getDeleteCommentUrl = (commentId: string,) => {
  * Tác giả xóa bình luận đang chờ duyệt, đã đăng hoặc bị ẩn, kể cả khi bài không còn hiện với họ; gọi lại vẫn 204. Bình luận bị gỡ hoặc bị từ chối được giữ: 409 (DEC-065 mục 8). Còn trả lời hiện thì người khác thấy tombstone (HM-COMM-105).
  * @summary Xóa bình luận
  */
-export const deleteComment = async (commentId: string, options?: RequestInit): Promise<deleteCommentResponse> => {
+export const deleteComment = async (commentId: string, options?: Parameters<typeof hmFetch>[1]): Promise<deleteCommentResponse> => {
 
-  const res = await fetch(getDeleteCommentUrl(commentId),
+  return hmFetch<deleteCommentResponse>(getDeleteCommentUrl(commentId),
   {
     ...options,
     method: 'DELETE'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: deleteCommentResponse['data'] = body ? JSON.parse(body) : undefined
-  return { data, status: res.status, headers: res.headers } as deleteCommentResponse
-}
+);}
 
 
 
@@ -1610,16 +1530,16 @@ export const deleteComment = async (commentId: string, options?: RequestInit): P
 
 export const getDeleteCommentMutationKey = () => ['deleteComment'] as const;
 
-export const getDeleteCommentMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteComment>>, TError,DeleteCommentMutationVariables, TContext>, fetch?: RequestInit}
+export const getDeleteCommentMutationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteComment>>, TError,DeleteCommentMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteComment>>, TError,DeleteCommentMutationVariables, TContext> => {
 
 const mutationKey = getDeleteCommentMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1627,7 +1547,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteComment>>, DeleteCommentMutationVariables> = (props) => {
           const {commentId} = props ?? {};
 
-          return  deleteComment(commentId,fetchOptions)
+          return  deleteComment(commentId,requestOptions)
         }
 
 
@@ -1639,15 +1559,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type DeleteCommentMutationResult = NonNullable<Awaited<ReturnType<typeof deleteComment>>>
 
-    export type DeleteCommentMutationError = RateLimitedResponse | ErrorResponse
+    export type DeleteCommentMutationError = ErrorType<RateLimitedResponse | ErrorResponse>
     export type DeleteCommentMutationVariables = {commentId: string}
 
     /**
  * Tác giả xóa bình luận đang chờ duyệt, đã đăng hoặc bị ẩn, kể cả khi bài không còn hiện với họ; gọi lại vẫn 204. Bình luận bị gỡ hoặc bị từ chối được giữ: 409 (DEC-065 mục 8). Còn trả lời hiện thì người khác thấy tombstone (HM-COMM-105).
  * @summary Xóa bình luận
  */
-export const useDeleteComment = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteComment>>, TError,DeleteCommentMutationVariables, TContext>, fetch?: RequestInit}
+export const useDeleteComment = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteComment>>, TError,DeleteCommentMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deleteComment>>,
         TError,
@@ -1695,23 +1615,16 @@ export const getLikeTargetUrl = (targetType: 'post' | 'comment',
  */
 export const likeTarget = async (targetType: 'post' | 'comment',
     targetId: string,
-    likeTargetBody: LikeTargetBody, options?: RequestInit): Promise<likeTargetResponse> => {
+    likeTargetBody: LikeTargetBody, options?: Parameters<typeof hmFetch>[1]): Promise<likeTargetResponse> => {
 
-  const res = await fetch(getLikeTargetUrl(targetType,targetId),
+  return hmFetch<likeTargetResponse>(getLikeTargetUrl(targetType,targetId),
   {
     ...options,
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(likeTargetBody)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: likeTargetResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as likeTargetResponse
-}
+);}
 
 
 
@@ -1719,16 +1632,16 @@ export const likeTarget = async (targetType: 'post' | 'comment',
 
 export const getLikeTargetMutationKey = () => ['likeTarget'] as const;
 
-export const getLikeTargetMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof likeTarget>>, TError,LikeTargetMutationVariables, TContext>, fetch?: RequestInit}
+export const getLikeTargetMutationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof likeTarget>>, TError,LikeTargetMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof likeTarget>>, TError,LikeTargetMutationVariables, TContext> => {
 
 const mutationKey = getLikeTargetMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1736,7 +1649,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof likeTarget>>, LikeTargetMutationVariables> = (props) => {
           const {targetType,targetId,data} = props ?? {};
 
-          return  likeTarget(targetType,targetId,data,fetchOptions)
+          return  likeTarget(targetType,targetId,data,requestOptions)
         }
 
 
@@ -1748,15 +1661,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type LikeTargetMutationResult = NonNullable<Awaited<ReturnType<typeof likeTarget>>>
     export type LikeTargetMutationBody = LikeTargetBody
-    export type LikeTargetMutationError = RateLimitedResponse | ErrorResponse
+    export type LikeTargetMutationError = ErrorType<RateLimitedResponse | ErrorResponse>
     export type LikeTargetMutationVariables = {targetType: 'post' | 'comment';targetId: string;data: LikeTargetBody}
 
     /**
  * Gọi lại không đổi số đếm. Đích không hiện đầy đủ với người gọi: 404; nội dung chưa đăng của chính mình: 409 `STATE_TRANSITION_INVALID` (R8, DEC-065 mục 9).
  * @summary Like (COMM-01, COMM-03)
  */
-export const useLikeTarget = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof likeTarget>>, TError,LikeTargetMutationVariables, TContext>, fetch?: RequestInit}
+export const useLikeTarget = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof likeTarget>>, TError,LikeTargetMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof likeTarget>>,
         TError,
@@ -1803,23 +1716,16 @@ export const getUnlikeTargetUrl = (targetType: 'post' | 'comment',
  * @summary Bỏ Like
  */
 export const unlikeTarget = async (targetType: 'post' | 'comment',
-    targetId: string, options?: RequestInit): Promise<unlikeTargetResponse> => {
+    targetId: string, options?: Parameters<typeof hmFetch>[1]): Promise<unlikeTargetResponse> => {
 
-  const res = await fetch(getUnlikeTargetUrl(targetType,targetId),
+  return hmFetch<unlikeTargetResponse>(getUnlikeTargetUrl(targetType,targetId),
   {
     ...options,
     method: 'DELETE'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: unlikeTargetResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as unlikeTargetResponse
-}
+);}
 
 
 
@@ -1827,16 +1733,16 @@ export const unlikeTarget = async (targetType: 'post' | 'comment',
 
 export const getUnlikeTargetMutationKey = () => ['unlikeTarget'] as const;
 
-export const getUnlikeTargetMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unlikeTarget>>, TError,UnlikeTargetMutationVariables, TContext>, fetch?: RequestInit}
+export const getUnlikeTargetMutationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unlikeTarget>>, TError,UnlikeTargetMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof unlikeTarget>>, TError,UnlikeTargetMutationVariables, TContext> => {
 
 const mutationKey = getUnlikeTargetMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1844,7 +1750,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof unlikeTarget>>, UnlikeTargetMutationVariables> = (props) => {
           const {targetType,targetId} = props ?? {};
 
-          return  unlikeTarget(targetType,targetId,fetchOptions)
+          return  unlikeTarget(targetType,targetId,requestOptions)
         }
 
 
@@ -1856,15 +1762,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type UnlikeTargetMutationResult = NonNullable<Awaited<ReturnType<typeof unlikeTarget>>>
 
-    export type UnlikeTargetMutationError = RateLimitedResponse | ErrorResponse
+    export type UnlikeTargetMutationError = ErrorType<RateLimitedResponse | ErrorResponse>
     export type UnlikeTargetMutationVariables = {targetType: 'post' | 'comment';targetId: string}
 
     /**
  * Gỡ Like của chính mình khi còn và đích chưa xóa, kể cả khi đích không còn hiện với mình (DEC-065 mục 9).
  * @summary Bỏ Like
  */
-export const useUnlikeTarget = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unlikeTarget>>, TError,UnlikeTargetMutationVariables, TContext>, fetch?: RequestInit}
+export const useUnlikeTarget = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unlikeTarget>>, TError,UnlikeTargetMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof unlikeTarget>>,
         TError,
@@ -1920,23 +1826,16 @@ export const getListLikersUrl = (targetType: 'post' | 'comment',
  */
 export const listLikers = async (targetType: 'post' | 'comment',
     targetId: string,
-    params?: ListLikersParams, options?: RequestInit): Promise<listLikersResponse> => {
+    params?: ListLikersParams, options?: Parameters<typeof hmFetch>[1]): Promise<listLikersResponse> => {
 
-  const res = await fetch(getListLikersUrl(targetType,targetId,params),
+  return hmFetch<listLikersResponse>(getListLikersUrl(targetType,targetId,params),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: listLikersResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as listLikersResponse
-}
+);}
 
 
 
@@ -1951,18 +1850,18 @@ export const getListLikersQueryKey = (targetType: 'post' | 'comment',
     }
 
 
-export const getListLikersQueryOptions = <TData = Awaited<ReturnType<typeof listLikers>>, TError = RateLimitedResponse | ErrorResponse>(targetType: 'post' | 'comment',
+export const getListLikersQueryOptions = <TData = Awaited<ReturnType<typeof listLikers>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(targetType: 'post' | 'comment',
     targetId: string,
-    params?: ListLikersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLikers>>, TError, TData>>, fetch?: RequestInit}
+    params?: ListLikersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLikers>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getListLikersQueryKey(targetType,targetId,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listLikers>>> = ({ signal }) => listLikers(targetType,targetId,params, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listLikers>>> = ({ signal }) => listLikers(targetType,targetId,params, { signal, ...requestOptions });
 
 
 
@@ -1972,14 +1871,14 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 }
 
 export type ListLikersQueryResult = NonNullable<Awaited<ReturnType<typeof listLikers>>>
-export type ListLikersQueryError = RateLimitedResponse | ErrorResponse
+export type ListLikersQueryError = ErrorType<RateLimitedResponse | ErrorResponse>
 
 
 /**
  * Mới nhất trước. Bỏ người có hồ sơ ẩn với người xem (DEC-064 mục 2): chặn, tài khoản đang chờ xóa hoặc bị khóa, và người dưới 16 tuổi khi người xem là người lớn. Số đếm toàn cục không đổi (R9, HM-COMM-121).
  * @summary Người đã Like
  */
-export function useListLikers<TData = Awaited<ReturnType<typeof listLikers>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useListLikers<TData = Awaited<ReturnType<typeof listLikers>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  targetType: 'post' | 'comment',
     targetId: string,
     params: undefined |  ListLikersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLikers>>, TError, TData>> & Pick<
@@ -1988,14 +1887,14 @@ export function useListLikers<TData = Awaited<ReturnType<typeof listLikers>>, TE
           TError,
           Awaited<ReturnType<typeof listLikers>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Mới nhất trước. Bỏ người có hồ sơ ẩn với người xem (DEC-064 mục 2): chặn, tài khoản đang chờ xóa hoặc bị khóa, và người dưới 16 tuổi khi người xem là người lớn. Số đếm toàn cục không đổi (R9, HM-COMM-121).
  * @summary Người đã Like
  */
-export function useListLikers<TData = Awaited<ReturnType<typeof listLikers>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useListLikers<TData = Awaited<ReturnType<typeof listLikers>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  targetType: 'post' | 'comment',
     targetId: string,
     params?: ListLikersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLikers>>, TError, TData>> & Pick<
@@ -2004,27 +1903,27 @@ export function useListLikers<TData = Awaited<ReturnType<typeof listLikers>>, TE
           TError,
           Awaited<ReturnType<typeof listLikers>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Mới nhất trước. Bỏ người có hồ sơ ẩn với người xem (DEC-064 mục 2): chặn, tài khoản đang chờ xóa hoặc bị khóa, và người dưới 16 tuổi khi người xem là người lớn. Số đếm toàn cục không đổi (R9, HM-COMM-121).
  * @summary Người đã Like
  */
-export function useListLikers<TData = Awaited<ReturnType<typeof listLikers>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useListLikers<TData = Awaited<ReturnType<typeof listLikers>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  targetType: 'post' | 'comment',
     targetId: string,
-    params?: ListLikersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLikers>>, TError, TData>>, fetch?: RequestInit}
+    params?: ListLikersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLikers>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Mới nhất trước. Bỏ người có hồ sơ ẩn với người xem (DEC-064 mục 2): chặn, tài khoản đang chờ xóa hoặc bị khóa, và người dưới 16 tuổi khi người xem là người lớn. Số đếm toàn cục không đổi (R9, HM-COMM-121).
  * @summary Người đã Like
  */
-export function useListLikers<TData = Awaited<ReturnType<typeof listLikers>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useListLikers<TData = Awaited<ReturnType<typeof listLikers>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  targetType: 'post' | 'comment',
     targetId: string,
-    params?: ListLikersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLikers>>, TError, TData>>, fetch?: RequestInit}
+    params?: ListLikersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLikers>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 

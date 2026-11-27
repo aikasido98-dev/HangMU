@@ -28,6 +28,8 @@ import type {
   VersionPolicy
 } from '../../model';
 
+import { hmFetch } from '@hangmu/api-fetch';
+import type { ErrorType } from '@hangmu/api-fetch';
 
 export type HTTPStatusCode1xx = 100 | 101 | 102 | 103;
 export type HTTPStatusCode2xx = 200 | 201 | 202 | 203 | 204 | 205 | 206 | 207;
@@ -36,6 +38,8 @@ export type HTTPStatusCode4xx = 400 | 401 | 402 | 403 | 404 | 405 | 406 | 407 | 
 export type HTTPStatusCode5xx = 500 | 501 | 502 | 503 | 504 | 505 | 507 | 511;
 export type HTTPStatusCodes = HTTPStatusCode1xx | HTTPStatusCode2xx | HTTPStatusCode3xx | HTTPStatusCode4xx | HTTPStatusCode5xx;
 
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 
@@ -97,23 +101,16 @@ export const getGetAppVersionPolicyUrl = (params: GetAppVersionPolicyParams,) =>
  * Bản cài thấp hơn `min_supported` phải cập nhật trước khi dùng tiếp; so theo `major.minor.patch` (DEC-062). Không cần đăng nhập (P-F F.5).
  * @summary Phiên bản tối thiểu và mới nhất của app (NAV-03)
  */
-export const getAppVersionPolicy = async (params: GetAppVersionPolicyParams, options?: RequestInit): Promise<getAppVersionPolicyResponse> => {
+export const getAppVersionPolicy = async (params: GetAppVersionPolicyParams, options?: Parameters<typeof hmFetch>[1]): Promise<getAppVersionPolicyResponse> => {
 
-  const res = await fetch(getGetAppVersionPolicyUrl(params),
+  return hmFetch<getAppVersionPolicyResponse>(getGetAppVersionPolicyUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: getAppVersionPolicyResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as getAppVersionPolicyResponse
-}
+);}
 
 
 
@@ -126,16 +123,16 @@ export const getGetAppVersionPolicyQueryKey = (params?: GetAppVersionPolicyParam
     }
 
 
-export const getGetAppVersionPolicyQueryOptions = <TData = Awaited<ReturnType<typeof getAppVersionPolicy>>, TError = RateLimitedResponse | ErrorResponse>(params: GetAppVersionPolicyParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppVersionPolicy>>, TError, TData>>, fetch?: RequestInit}
+export const getGetAppVersionPolicyQueryOptions = <TData = Awaited<ReturnType<typeof getAppVersionPolicy>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(params: GetAppVersionPolicyParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppVersionPolicy>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getGetAppVersionPolicyQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAppVersionPolicy>>> = ({ signal }) => getAppVersionPolicy(params, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAppVersionPolicy>>> = ({ signal }) => getAppVersionPolicy(params, { signal, ...requestOptions });
 
 
 
@@ -145,51 +142,51 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 }
 
 export type GetAppVersionPolicyQueryResult = NonNullable<Awaited<ReturnType<typeof getAppVersionPolicy>>>
-export type GetAppVersionPolicyQueryError = RateLimitedResponse | ErrorResponse
+export type GetAppVersionPolicyQueryError = ErrorType<RateLimitedResponse | ErrorResponse>
 
 
 /**
  * Bản cài thấp hơn `min_supported` phải cập nhật trước khi dùng tiếp; so theo `major.minor.patch` (DEC-062). Không cần đăng nhập (P-F F.5).
  * @summary Phiên bản tối thiểu và mới nhất của app (NAV-03)
  */
-export function useGetAppVersionPolicy<TData = Awaited<ReturnType<typeof getAppVersionPolicy>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useGetAppVersionPolicy<TData = Awaited<ReturnType<typeof getAppVersionPolicy>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  params: GetAppVersionPolicyParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppVersionPolicy>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getAppVersionPolicy>>,
           TError,
           Awaited<ReturnType<typeof getAppVersionPolicy>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Bản cài thấp hơn `min_supported` phải cập nhật trước khi dùng tiếp; so theo `major.minor.patch` (DEC-062). Không cần đăng nhập (P-F F.5).
  * @summary Phiên bản tối thiểu và mới nhất của app (NAV-03)
  */
-export function useGetAppVersionPolicy<TData = Awaited<ReturnType<typeof getAppVersionPolicy>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useGetAppVersionPolicy<TData = Awaited<ReturnType<typeof getAppVersionPolicy>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
  params: GetAppVersionPolicyParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppVersionPolicy>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getAppVersionPolicy>>,
           TError,
           Awaited<ReturnType<typeof getAppVersionPolicy>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Bản cài thấp hơn `min_supported` phải cập nhật trước khi dùng tiếp; so theo `major.minor.patch` (DEC-062). Không cần đăng nhập (P-F F.5).
  * @summary Phiên bản tối thiểu và mới nhất của app (NAV-03)
  */
-export function useGetAppVersionPolicy<TData = Awaited<ReturnType<typeof getAppVersionPolicy>>, TError = RateLimitedResponse | ErrorResponse>(
- params: GetAppVersionPolicyParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppVersionPolicy>>, TError, TData>>, fetch?: RequestInit}
+export function useGetAppVersionPolicy<TData = Awaited<ReturnType<typeof getAppVersionPolicy>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
+ params: GetAppVersionPolicyParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppVersionPolicy>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Bản cài thấp hơn `min_supported` phải cập nhật trước khi dùng tiếp; so theo `major.minor.patch` (DEC-062). Không cần đăng nhập (P-F F.5).
  * @summary Phiên bản tối thiểu và mới nhất của app (NAV-03)
  */
-export function useGetAppVersionPolicy<TData = Awaited<ReturnType<typeof getAppVersionPolicy>>, TError = RateLimitedResponse | ErrorResponse>(
- params: GetAppVersionPolicyParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppVersionPolicy>>, TError, TData>>, fetch?: RequestInit}
+export function useGetAppVersionPolicy<TData = Awaited<ReturnType<typeof getAppVersionPolicy>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
+ params: GetAppVersionPolicyParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppVersionPolicy>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -246,23 +243,16 @@ export const getGetConfigUrl = () => {
  * Flag do server quyết định; client chỉ dùng để ẩn giao diện (spec 03 §3.7). Không cần đăng nhập (P-F F.5). Tính năng [V1]/[V2] không bao giờ có flag.
  * @summary Cấu hình đã đánh giá cho client
  */
-export const getConfig = async ( options?: RequestInit): Promise<getConfigResponse> => {
+export const getConfig = async ( options?: Parameters<typeof hmFetch>[1]): Promise<getConfigResponse> => {
 
-  const res = await fetch(getGetConfigUrl(),
+  return hmFetch<getConfigResponse>(getGetConfigUrl(),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: getConfigResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as getConfigResponse
-}
+);}
 
 
 
@@ -275,16 +265,16 @@ export const getGetConfigQueryKey = () => {
     }
 
 
-export const getGetConfigQueryOptions = <TData = Awaited<ReturnType<typeof getConfig>>, TError = void | RateLimitedResponse | ErrorResponse>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConfig>>, TError, TData>>, fetch?: RequestInit}
+export const getGetConfigQueryOptions = <TData = Awaited<ReturnType<typeof getConfig>>, TError = ErrorType<void | RateLimitedResponse | ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConfig>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getGetConfigQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getConfig>>> = ({ signal }) => getConfig({ signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getConfig>>> = ({ signal }) => getConfig({ signal, ...requestOptions });
 
 
 
@@ -294,51 +284,51 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 }
 
 export type GetConfigQueryResult = NonNullable<Awaited<ReturnType<typeof getConfig>>>
-export type GetConfigQueryError = void | RateLimitedResponse | ErrorResponse
+export type GetConfigQueryError = ErrorType<void | RateLimitedResponse | ErrorResponse>
 
 
 /**
  * Flag do server quyết định; client chỉ dùng để ẩn giao diện (spec 03 §3.7). Không cần đăng nhập (P-F F.5). Tính năng [V1]/[V2] không bao giờ có flag.
  * @summary Cấu hình đã đánh giá cho client
  */
-export function useGetConfig<TData = Awaited<ReturnType<typeof getConfig>>, TError = void | RateLimitedResponse | ErrorResponse>(
+export function useGetConfig<TData = Awaited<ReturnType<typeof getConfig>>, TError = ErrorType<void | RateLimitedResponse | ErrorResponse>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConfig>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getConfig>>,
           TError,
           Awaited<ReturnType<typeof getConfig>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Flag do server quyết định; client chỉ dùng để ẩn giao diện (spec 03 §3.7). Không cần đăng nhập (P-F F.5). Tính năng [V1]/[V2] không bao giờ có flag.
  * @summary Cấu hình đã đánh giá cho client
  */
-export function useGetConfig<TData = Awaited<ReturnType<typeof getConfig>>, TError = void | RateLimitedResponse | ErrorResponse>(
+export function useGetConfig<TData = Awaited<ReturnType<typeof getConfig>>, TError = ErrorType<void | RateLimitedResponse | ErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConfig>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getConfig>>,
           TError,
           Awaited<ReturnType<typeof getConfig>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Flag do server quyết định; client chỉ dùng để ẩn giao diện (spec 03 §3.7). Không cần đăng nhập (P-F F.5). Tính năng [V1]/[V2] không bao giờ có flag.
  * @summary Cấu hình đã đánh giá cho client
  */
-export function useGetConfig<TData = Awaited<ReturnType<typeof getConfig>>, TError = void | RateLimitedResponse | ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConfig>>, TError, TData>>, fetch?: RequestInit}
+export function useGetConfig<TData = Awaited<ReturnType<typeof getConfig>>, TError = ErrorType<void | RateLimitedResponse | ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConfig>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Flag do server quyết định; client chỉ dùng để ẩn giao diện (spec 03 §3.7). Không cần đăng nhập (P-F F.5). Tính năng [V1]/[V2] không bao giờ có flag.
  * @summary Cấu hình đã đánh giá cho client
  */
-export function useGetConfig<TData = Awaited<ReturnType<typeof getConfig>>, TError = void | RateLimitedResponse | ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConfig>>, TError, TData>>, fetch?: RequestInit}
+export function useGetConfig<TData = Awaited<ReturnType<typeof getConfig>>, TError = ErrorType<void | RateLimitedResponse | ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConfig>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 

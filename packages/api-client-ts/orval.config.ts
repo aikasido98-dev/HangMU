@@ -18,6 +18,9 @@ export default defineConfig({
       // The browser only talks to the BFF, which adds the session (DEC-067 item 3).
       baseUrl: '/bff/api/v1',
       clean: true,
+      // Every call goes through one fetch: CSRF, step-up, errors (fetch/index.ts). A package
+      // name, not a path, so the import is the same wherever `gen --check` writes.
+      override: { mutator: { path: '@hangmu/api-fetch', name: 'hmFetch' } },
     },
   },
   hangmuZod: {

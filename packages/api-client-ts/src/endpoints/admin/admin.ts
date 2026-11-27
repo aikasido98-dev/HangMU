@@ -37,6 +37,8 @@ import type {
   StepUpDone
 } from '../../model';
 
+import { hmFetch } from '@hangmu/api-fetch';
+import type { ErrorType } from '@hangmu/api-fetch';
 
 export type HTTPStatusCode1xx = 100 | 101 | 102 | 103;
 export type HTTPStatusCode2xx = 200 | 201 | 202 | 203 | 204 | 205 | 206 | 207;
@@ -45,6 +47,8 @@ export type HTTPStatusCode4xx = 400 | 401 | 402 | 403 | 404 | 405 | 406 | 407 | 
 export type HTTPStatusCode5xx = 500 | 501 | 502 | 503 | 504 | 505 | 507 | 511;
 export type HTTPStatusCodes = HTTPStatusCode1xx | HTTPStatusCode2xx | HTTPStatusCode3xx | HTTPStatusCode4xx | HTTPStatusCode5xx;
 
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
@@ -119,23 +123,16 @@ export const getReadStaffMeUrl = () => {
  * Chỉ BFF gọi được: thiếu khóa BFF hoặc IP ngoài `adm.network.allowlist` thì 404 như ingress (19 S3). Token app nhận 401 `AUTH_REQUIRED` (S1). Phiên rảnh quá `adm.session.idle_timeout_minutes` hoặc quá `adm.session.max_hours` nhận 401 `ADM_SESSION_EXPIRED` (S5). `permissions` để web ẩn nút thiếu quyền; server vẫn kiểm mọi request (HM-ADM-514).
  * @summary Nhân sự đang đăng nhập, vai trò và quyền (ADM-01)
  */
-export const readStaffMe = async ( options?: RequestInit): Promise<readStaffMeResponse> => {
+export const readStaffMe = async ( options?: Parameters<typeof hmFetch>[1]): Promise<readStaffMeResponse> => {
 
-  const res = await fetch(getReadStaffMeUrl(),
+  return hmFetch<readStaffMeResponse>(getReadStaffMeUrl(),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: readStaffMeResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as readStaffMeResponse
-}
+);}
 
 
 
@@ -148,16 +145,16 @@ export const getReadStaffMeQueryKey = () => {
     }
 
 
-export const getReadStaffMeQueryOptions = <TData = Awaited<ReturnType<typeof readStaffMe>>, TError = RateLimitedResponse | ErrorResponse>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readStaffMe>>, TError, TData>>, fetch?: RequestInit}
+export const getReadStaffMeQueryOptions = <TData = Awaited<ReturnType<typeof readStaffMe>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readStaffMe>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getReadStaffMeQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof readStaffMe>>> = ({ signal }) => readStaffMe({ signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readStaffMe>>> = ({ signal }) => readStaffMe({ signal, ...requestOptions });
 
 
 
@@ -167,51 +164,51 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 }
 
 export type ReadStaffMeQueryResult = NonNullable<Awaited<ReturnType<typeof readStaffMe>>>
-export type ReadStaffMeQueryError = RateLimitedResponse | ErrorResponse
+export type ReadStaffMeQueryError = ErrorType<RateLimitedResponse | ErrorResponse>
 
 
 /**
  * Chỉ BFF gọi được: thiếu khóa BFF hoặc IP ngoài `adm.network.allowlist` thì 404 như ingress (19 S3). Token app nhận 401 `AUTH_REQUIRED` (S1). Phiên rảnh quá `adm.session.idle_timeout_minutes` hoặc quá `adm.session.max_hours` nhận 401 `ADM_SESSION_EXPIRED` (S5). `permissions` để web ẩn nút thiếu quyền; server vẫn kiểm mọi request (HM-ADM-514).
  * @summary Nhân sự đang đăng nhập, vai trò và quyền (ADM-01)
  */
-export function useReadStaffMe<TData = Awaited<ReturnType<typeof readStaffMe>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useReadStaffMe<TData = Awaited<ReturnType<typeof readStaffMe>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof readStaffMe>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof readStaffMe>>,
           TError,
           Awaited<ReturnType<typeof readStaffMe>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Chỉ BFF gọi được: thiếu khóa BFF hoặc IP ngoài `adm.network.allowlist` thì 404 như ingress (19 S3). Token app nhận 401 `AUTH_REQUIRED` (S1). Phiên rảnh quá `adm.session.idle_timeout_minutes` hoặc quá `adm.session.max_hours` nhận 401 `ADM_SESSION_EXPIRED` (S5). `permissions` để web ẩn nút thiếu quyền; server vẫn kiểm mọi request (HM-ADM-514).
  * @summary Nhân sự đang đăng nhập, vai trò và quyền (ADM-01)
  */
-export function useReadStaffMe<TData = Awaited<ReturnType<typeof readStaffMe>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useReadStaffMe<TData = Awaited<ReturnType<typeof readStaffMe>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readStaffMe>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof readStaffMe>>,
           TError,
           Awaited<ReturnType<typeof readStaffMe>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Chỉ BFF gọi được: thiếu khóa BFF hoặc IP ngoài `adm.network.allowlist` thì 404 như ingress (19 S3). Token app nhận 401 `AUTH_REQUIRED` (S1). Phiên rảnh quá `adm.session.idle_timeout_minutes` hoặc quá `adm.session.max_hours` nhận 401 `ADM_SESSION_EXPIRED` (S5). `permissions` để web ẩn nút thiếu quyền; server vẫn kiểm mọi request (HM-ADM-514).
  * @summary Nhân sự đang đăng nhập, vai trò và quyền (ADM-01)
  */
-export function useReadStaffMe<TData = Awaited<ReturnType<typeof readStaffMe>>, TError = RateLimitedResponse | ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readStaffMe>>, TError, TData>>, fetch?: RequestInit}
+export function useReadStaffMe<TData = Awaited<ReturnType<typeof readStaffMe>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readStaffMe>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Chỉ BFF gọi được: thiếu khóa BFF hoặc IP ngoài `adm.network.allowlist` thì 404 như ingress (19 S3). Token app nhận 401 `AUTH_REQUIRED` (S1). Phiên rảnh quá `adm.session.idle_timeout_minutes` hoặc quá `adm.session.max_hours` nhận 401 `ADM_SESSION_EXPIRED` (S5). `permissions` để web ẩn nút thiếu quyền; server vẫn kiểm mọi request (HM-ADM-514).
  * @summary Nhân sự đang đăng nhập, vai trò và quyền (ADM-01)
  */
-export function useReadStaffMe<TData = Awaited<ReturnType<typeof readStaffMe>>, TError = RateLimitedResponse | ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readStaffMe>>, TError, TData>>, fetch?: RequestInit}
+export function useReadStaffMe<TData = Awaited<ReturnType<typeof readStaffMe>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readStaffMe>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -263,23 +260,16 @@ export const getStaffLogoutUrl = () => {
  * Thu hồi phiên, ghi audit `staff.logout`. Lần gọi sau với cùng phiên nhận 401 `ADM_SESSION_EXPIRED` như mọi phiên đã kết thúc (19.6: idempotent tự nhiên).
  * @summary Kết thúc phiên nhân sự này (ADM-01)
  */
-export const staffLogout = async ( options?: RequestInit): Promise<staffLogoutResponse> => {
+export const staffLogout = async ( options?: Parameters<typeof hmFetch>[1]): Promise<staffLogoutResponse> => {
 
-  const res = await fetch(getStaffLogoutUrl(),
+  return hmFetch<staffLogoutResponse>(getStaffLogoutUrl(),
   {
     ...options,
     method: 'POST'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: staffLogoutResponse['data'] = body ? JSON.parse(body) : undefined
-  return { data, status: res.status, headers: res.headers } as staffLogoutResponse
-}
+);}
 
 
 
@@ -287,16 +277,16 @@ export const staffLogout = async ( options?: RequestInit): Promise<staffLogoutRe
 
 export const getStaffLogoutMutationKey = () => ['staffLogout'] as const;
 
-export const getStaffLogoutMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffLogout>>, TError,void, TContext>, fetch?: RequestInit}
+export const getStaffLogoutMutationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffLogout>>, TError,void, TContext>, request?: SecondParameter<typeof hmFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof staffLogout>>, TError,void, TContext> => {
 
 const mutationKey = getStaffLogoutMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -304,7 +294,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof staffLogout>>, void> = () => {
 
 
-          return  staffLogout(fetchOptions)
+          return  staffLogout(requestOptions)
         }
 
 
@@ -316,15 +306,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type StaffLogoutMutationResult = NonNullable<Awaited<ReturnType<typeof staffLogout>>>
 
-    export type StaffLogoutMutationError = RateLimitedResponse | ErrorResponse
+    export type StaffLogoutMutationError = ErrorType<RateLimitedResponse | ErrorResponse>
 
 
     /**
  * Thu hồi phiên, ghi audit `staff.logout`. Lần gọi sau với cùng phiên nhận 401 `ADM_SESSION_EXPIRED` như mọi phiên đã kết thúc (19.6: idempotent tự nhiên).
  * @summary Kết thúc phiên nhân sự này (ADM-01)
  */
-export const useStaffLogout = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffLogout>>, TError,void, TContext>, fetch?: RequestInit}
+export const useStaffLogout = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffLogout>>, TError,void, TContext>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof staffLogout>>,
         TError,
@@ -369,23 +359,16 @@ export const getStaffSignInOptionsUrl = () => {
  * Chỉ BFF gọi, trong allowlist (19 S3). Challenge dùng một lần, hết hạn sau vài phút; khóa phải xác minh người dùng (S2).
  * @summary Challenge đăng nhập bằng khóa bảo mật (ADM-01)
  */
-export const staffSignInOptions = async ( options?: RequestInit): Promise<staffSignInOptionsResponse> => {
+export const staffSignInOptions = async ( options?: Parameters<typeof hmFetch>[1]): Promise<staffSignInOptionsResponse> => {
 
-  const res = await fetch(getStaffSignInOptionsUrl(),
+  return hmFetch<staffSignInOptionsResponse>(getStaffSignInOptionsUrl(),
   {
     ...options,
     method: 'POST'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: staffSignInOptionsResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as staffSignInOptionsResponse
-}
+);}
 
 
 
@@ -393,16 +376,16 @@ export const staffSignInOptions = async ( options?: RequestInit): Promise<staffS
 
 export const getStaffSignInOptionsMutationKey = () => ['staffSignInOptions'] as const;
 
-export const getStaffSignInOptionsMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignInOptions>>, TError,void, TContext>, fetch?: RequestInit}
+export const getStaffSignInOptionsMutationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignInOptions>>, TError,void, TContext>, request?: SecondParameter<typeof hmFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof staffSignInOptions>>, TError,void, TContext> => {
 
 const mutationKey = getStaffSignInOptionsMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -410,7 +393,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof staffSignInOptions>>, void> = () => {
 
 
-          return  staffSignInOptions(fetchOptions)
+          return  staffSignInOptions(requestOptions)
         }
 
 
@@ -422,15 +405,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type StaffSignInOptionsMutationResult = NonNullable<Awaited<ReturnType<typeof staffSignInOptions>>>
 
-    export type StaffSignInOptionsMutationError = RateLimitedResponse | ErrorResponse
+    export type StaffSignInOptionsMutationError = ErrorType<RateLimitedResponse | ErrorResponse>
 
 
     /**
  * Chỉ BFF gọi, trong allowlist (19 S3). Challenge dùng một lần, hết hạn sau vài phút; khóa phải xác minh người dùng (S2).
  * @summary Challenge đăng nhập bằng khóa bảo mật (ADM-01)
  */
-export const useStaffSignInOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignInOptions>>, TError,void, TContext>, fetch?: RequestInit}
+export const useStaffSignInOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignInOptions>>, TError,void, TContext>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof staffSignInOptions>>,
         TError,
@@ -475,23 +458,16 @@ export const getStaffSignInUrl = () => {
  * Khóa đúng thì mở phiên; `session_token` chỉ BFF giữ, trong cookie `__Host-hm_adm` (19 S4, DEC-067 mục 3). Sai thì 401 `ADM_WEBAUTHN_FAILED`; sai `adm.login.max_failures` lần trong 15 phút với cùng khóa và địa chỉ thì 429 `RATE_LIMITED` trong `adm.login.lock_minutes` (S7). Không có đường mật khẩu, SMS hay TOTP (AC-ADM-03).
  * @summary Đăng nhập bằng khóa bảo mật (ADM-01)
  */
-export const staffSignIn = async (securityKeyAssertion: SecurityKeyAssertion, options?: RequestInit): Promise<staffSignInResponse> => {
+export const staffSignIn = async (securityKeyAssertion: SecurityKeyAssertion, options?: Parameters<typeof hmFetch>[1]): Promise<staffSignInResponse> => {
 
-  const res = await fetch(getStaffSignInUrl(),
+  return hmFetch<staffSignInResponse>(getStaffSignInUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(securityKeyAssertion)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: staffSignInResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as staffSignInResponse
-}
+);}
 
 
 
@@ -499,16 +475,16 @@ export const staffSignIn = async (securityKeyAssertion: SecurityKeyAssertion, op
 
 export const getStaffSignInMutationKey = () => ['staffSignIn'] as const;
 
-export const getStaffSignInMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignIn>>, TError,StaffSignInMutationVariables, TContext>, fetch?: RequestInit}
+export const getStaffSignInMutationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignIn>>, TError,StaffSignInMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof staffSignIn>>, TError,StaffSignInMutationVariables, TContext> => {
 
 const mutationKey = getStaffSignInMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -516,7 +492,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof staffSignIn>>, StaffSignInMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  staffSignIn(data,fetchOptions)
+          return  staffSignIn(data,requestOptions)
         }
 
 
@@ -528,15 +504,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type StaffSignInMutationResult = NonNullable<Awaited<ReturnType<typeof staffSignIn>>>
     export type StaffSignInMutationBody = SecurityKeyAssertion
-    export type StaffSignInMutationError = RateLimitedResponse | ErrorResponse
+    export type StaffSignInMutationError = ErrorType<RateLimitedResponse | ErrorResponse>
     export type StaffSignInMutationVariables = {data: SecurityKeyAssertion}
 
     /**
  * Khóa đúng thì mở phiên; `session_token` chỉ BFF giữ, trong cookie `__Host-hm_adm` (19 S4, DEC-067 mục 3). Sai thì 401 `ADM_WEBAUTHN_FAILED`; sai `adm.login.max_failures` lần trong 15 phút với cùng khóa và địa chỉ thì 429 `RATE_LIMITED` trong `adm.login.lock_minutes` (S7). Không có đường mật khẩu, SMS hay TOTP (AC-ADM-03).
  * @summary Đăng nhập bằng khóa bảo mật (ADM-01)
  */
-export const useStaffSignIn = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignIn>>, TError,StaffSignInMutationVariables, TContext>, fetch?: RequestInit}
+export const useStaffSignIn = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignIn>>, TError,StaffSignInMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof staffSignIn>>,
         TError,
@@ -581,23 +557,16 @@ export const getStaffStepUpOptionsUrl = () => {
  * Chỉ nhận khóa của chính nhân sự đang đăng nhập.
  * @summary Challenge xác thực lại trước thao tác nhạy cảm (S6)
  */
-export const staffStepUpOptions = async ( options?: RequestInit): Promise<staffStepUpOptionsResponse> => {
+export const staffStepUpOptions = async ( options?: Parameters<typeof hmFetch>[1]): Promise<staffStepUpOptionsResponse> => {
 
-  const res = await fetch(getStaffStepUpOptionsUrl(),
+  return hmFetch<staffStepUpOptionsResponse>(getStaffStepUpOptionsUrl(),
   {
     ...options,
     method: 'POST'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: staffStepUpOptionsResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as staffStepUpOptionsResponse
-}
+);}
 
 
 
@@ -605,16 +574,16 @@ export const staffStepUpOptions = async ( options?: RequestInit): Promise<staffS
 
 export const getStaffStepUpOptionsMutationKey = () => ['staffStepUpOptions'] as const;
 
-export const getStaffStepUpOptionsMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffStepUpOptions>>, TError,void, TContext>, fetch?: RequestInit}
+export const getStaffStepUpOptionsMutationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffStepUpOptions>>, TError,void, TContext>, request?: SecondParameter<typeof hmFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof staffStepUpOptions>>, TError,void, TContext> => {
 
 const mutationKey = getStaffStepUpOptionsMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -622,7 +591,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof staffStepUpOptions>>, void> = () => {
 
 
-          return  staffStepUpOptions(fetchOptions)
+          return  staffStepUpOptions(requestOptions)
         }
 
 
@@ -634,15 +603,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type StaffStepUpOptionsMutationResult = NonNullable<Awaited<ReturnType<typeof staffStepUpOptions>>>
 
-    export type StaffStepUpOptionsMutationError = RateLimitedResponse | ErrorResponse
+    export type StaffStepUpOptionsMutationError = ErrorType<RateLimitedResponse | ErrorResponse>
 
 
     /**
  * Chỉ nhận khóa của chính nhân sự đang đăng nhập.
  * @summary Challenge xác thực lại trước thao tác nhạy cảm (S6)
  */
-export const useStaffStepUpOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffStepUpOptions>>, TError,void, TContext>, fetch?: RequestInit}
+export const useStaffStepUpOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffStepUpOptions>>, TError,void, TContext>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof staffStepUpOptions>>,
         TError,
@@ -687,23 +656,16 @@ export const getStaffStepUpUrl = () => {
  * Đặt lại thời điểm xác thực của phiên; client gửi lại thao tác bị 401 `ADM_STEP_UP_REQUIRED` với cùng `Idempotency-Key` (AC-ADM-13).
  * @summary Xác thực lại bằng khóa bảo mật (S6)
  */
-export const staffStepUp = async (securityKeyAssertion: SecurityKeyAssertion, options?: RequestInit): Promise<staffStepUpResponse> => {
+export const staffStepUp = async (securityKeyAssertion: SecurityKeyAssertion, options?: Parameters<typeof hmFetch>[1]): Promise<staffStepUpResponse> => {
 
-  const res = await fetch(getStaffStepUpUrl(),
+  return hmFetch<staffStepUpResponse>(getStaffStepUpUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(securityKeyAssertion)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: staffStepUpResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as staffStepUpResponse
-}
+);}
 
 
 
@@ -711,16 +673,16 @@ export const staffStepUp = async (securityKeyAssertion: SecurityKeyAssertion, op
 
 export const getStaffStepUpMutationKey = () => ['staffStepUp'] as const;
 
-export const getStaffStepUpMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffStepUp>>, TError,StaffStepUpMutationVariables, TContext>, fetch?: RequestInit}
+export const getStaffStepUpMutationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffStepUp>>, TError,StaffStepUpMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof staffStepUp>>, TError,StaffStepUpMutationVariables, TContext> => {
 
 const mutationKey = getStaffStepUpMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -728,7 +690,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof staffStepUp>>, StaffStepUpMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  staffStepUp(data,fetchOptions)
+          return  staffStepUp(data,requestOptions)
         }
 
 
@@ -740,15 +702,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type StaffStepUpMutationResult = NonNullable<Awaited<ReturnType<typeof staffStepUp>>>
     export type StaffStepUpMutationBody = SecurityKeyAssertion
-    export type StaffStepUpMutationError = RateLimitedResponse | ErrorResponse
+    export type StaffStepUpMutationError = ErrorType<RateLimitedResponse | ErrorResponse>
     export type StaffStepUpMutationVariables = {data: SecurityKeyAssertion}
 
     /**
  * Đặt lại thời điểm xác thực của phiên; client gửi lại thao tác bị 401 `ADM_STEP_UP_REQUIRED` với cùng `Idempotency-Key` (AC-ADM-13).
  * @summary Xác thực lại bằng khóa bảo mật (S6)
  */
-export const useStaffStepUp = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffStepUp>>, TError,StaffStepUpMutationVariables, TContext>, fetch?: RequestInit}
+export const useStaffStepUp = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffStepUp>>, TError,StaffStepUpMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof staffStepUp>>,
         TError,
@@ -793,23 +755,16 @@ export const getStaffActivationOptionsUrl = () => {
  * Lời mời còn hạn thì trả PublicKeyCredentialCreationOptions: khóa FIDO2 rời (`cross-platform`), lưu trên khóa (`residentKey = required`), xác minh người dùng (S2). Lời mời hết hạn, đã dùng hay đã hủy: 422 `ADM_INVITE_INVALID`.
  * @summary Lời nhắc đăng ký khóa bảo mật khi kích hoạt (ADM-01)
  */
-export const staffActivationOptions = async (staffActivationStart: StaffActivationStart, options?: RequestInit): Promise<staffActivationOptionsResponse> => {
+export const staffActivationOptions = async (staffActivationStart: StaffActivationStart, options?: Parameters<typeof hmFetch>[1]): Promise<staffActivationOptionsResponse> => {
 
-  const res = await fetch(getStaffActivationOptionsUrl(),
+  return hmFetch<staffActivationOptionsResponse>(getStaffActivationOptionsUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(staffActivationStart)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: staffActivationOptionsResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as staffActivationOptionsResponse
-}
+);}
 
 
 
@@ -817,16 +772,16 @@ export const staffActivationOptions = async (staffActivationStart: StaffActivati
 
 export const getStaffActivationOptionsMutationKey = () => ['staffActivationOptions'] as const;
 
-export const getStaffActivationOptionsMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffActivationOptions>>, TError,StaffActivationOptionsMutationVariables, TContext>, fetch?: RequestInit}
+export const getStaffActivationOptionsMutationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffActivationOptions>>, TError,StaffActivationOptionsMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof staffActivationOptions>>, TError,StaffActivationOptionsMutationVariables, TContext> => {
 
 const mutationKey = getStaffActivationOptionsMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -834,7 +789,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof staffActivationOptions>>, StaffActivationOptionsMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  staffActivationOptions(data,fetchOptions)
+          return  staffActivationOptions(data,requestOptions)
         }
 
 
@@ -846,15 +801,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type StaffActivationOptionsMutationResult = NonNullable<Awaited<ReturnType<typeof staffActivationOptions>>>
     export type StaffActivationOptionsMutationBody = StaffActivationStart
-    export type StaffActivationOptionsMutationError = RateLimitedResponse | ErrorResponse
+    export type StaffActivationOptionsMutationError = ErrorType<RateLimitedResponse | ErrorResponse>
     export type StaffActivationOptionsMutationVariables = {data: StaffActivationStart}
 
     /**
  * Lời mời còn hạn thì trả PublicKeyCredentialCreationOptions: khóa FIDO2 rời (`cross-platform`), lưu trên khóa (`residentKey = required`), xác minh người dùng (S2). Lời mời hết hạn, đã dùng hay đã hủy: 422 `ADM_INVITE_INVALID`.
  * @summary Lời nhắc đăng ký khóa bảo mật khi kích hoạt (ADM-01)
  */
-export const useStaffActivationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffActivationOptions>>, TError,StaffActivationOptionsMutationVariables, TContext>, fetch?: RequestInit}
+export const useStaffActivationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffActivationOptions>>, TError,StaffActivationOptionsMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof staffActivationOptions>>,
         TError,
@@ -899,23 +854,16 @@ export const getActivateStaffUrl = () => {
  * Link một lần, mã 8 ký tự do người mời đọc trực tiếp, hạn `adm.invite.ttl_hours`; sai mã 5 lần thì lời mời bị hủy (S9). Có thể khai tài khoản app của chính mình (HM-ADM-513). Không có đường mật khẩu, SMS hay TOTP (AC-ADM-03). Lời mời chỉ dùng một lần: gửi lại sau khi thành công nhận 422 như lời mời đã dùng, BFF đưa người dùng sang đăng nhập (idempotent tự nhiên, DEC-067 mục 14).
  * @summary Kích hoạt nhân sự bằng link, mã và khóa bảo mật (ADM-01)
  */
-export const activateStaff = async (staffActivation: StaffActivation, options?: RequestInit): Promise<activateStaffResponse> => {
+export const activateStaff = async (staffActivation: StaffActivation, options?: Parameters<typeof hmFetch>[1]): Promise<activateStaffResponse> => {
 
-  const res = await fetch(getActivateStaffUrl(),
+  return hmFetch<activateStaffResponse>(getActivateStaffUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(staffActivation)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: activateStaffResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as activateStaffResponse
-}
+);}
 
 
 
@@ -923,16 +871,16 @@ export const activateStaff = async (staffActivation: StaffActivation, options?: 
 
 export const getActivateStaffMutationKey = () => ['activateStaff'] as const;
 
-export const getActivateStaffMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activateStaff>>, TError,ActivateStaffMutationVariables, TContext>, fetch?: RequestInit}
+export const getActivateStaffMutationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activateStaff>>, TError,ActivateStaffMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof activateStaff>>, TError,ActivateStaffMutationVariables, TContext> => {
 
 const mutationKey = getActivateStaffMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -940,7 +888,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof activateStaff>>, ActivateStaffMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  activateStaff(data,fetchOptions)
+          return  activateStaff(data,requestOptions)
         }
 
 
@@ -952,15 +900,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type ActivateStaffMutationResult = NonNullable<Awaited<ReturnType<typeof activateStaff>>>
     export type ActivateStaffMutationBody = StaffActivation
-    export type ActivateStaffMutationError = RateLimitedResponse | ErrorResponse
+    export type ActivateStaffMutationError = ErrorType<RateLimitedResponse | ErrorResponse>
     export type ActivateStaffMutationVariables = {data: StaffActivation}
 
     /**
  * Link một lần, mã 8 ký tự do người mời đọc trực tiếp, hạn `adm.invite.ttl_hours`; sai mã 5 lần thì lời mời bị hủy (S9). Có thể khai tài khoản app của chính mình (HM-ADM-513). Không có đường mật khẩu, SMS hay TOTP (AC-ADM-03). Lời mời chỉ dùng một lần: gửi lại sau khi thành công nhận 422 như lời mời đã dùng, BFF đưa người dùng sang đăng nhập (idempotent tự nhiên, DEC-067 mục 14).
  * @summary Kích hoạt nhân sự bằng link, mã và khóa bảo mật (ADM-01)
  */
-export const useActivateStaff = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activateStaff>>, TError,ActivateStaffMutationVariables, TContext>, fetch?: RequestInit}
+export const useActivateStaff = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activateStaff>>, TError,ActivateStaffMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof activateStaff>>,
         TError,

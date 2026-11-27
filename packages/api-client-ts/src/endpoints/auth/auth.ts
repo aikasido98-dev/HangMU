@@ -46,6 +46,8 @@ import type {
   VerifyPhoneChangeBody
 } from '../../model';
 
+import { hmFetch } from '@hangmu/api-fetch';
+import type { ErrorType } from '@hangmu/api-fetch';
 
 export type HTTPStatusCode1xx = 100 | 101 | 102 | 103;
 export type HTTPStatusCode2xx = 200 | 201 | 202 | 203 | 204 | 205 | 206 | 207;
@@ -54,6 +56,8 @@ export type HTTPStatusCode4xx = 400 | 401 | 402 | 403 | 404 | 405 | 406 | 407 | 
 export type HTTPStatusCode5xx = 500 | 501 | 502 | 503 | 504 | 505 | 507 | 511;
 export type HTTPStatusCodes = HTTPStatusCode1xx | HTTPStatusCode2xx | HTTPStatusCode3xx | HTTPStatusCode4xx | HTTPStatusCode5xx;
 
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
@@ -128,23 +132,16 @@ export const getStartOtpUrl = () => {
  * Dùng chung cho đăng ký và đăng nhập. Phản hồi giống nhau dù số đã có tài khoản hay chưa (HM-AUTH-003). Mã mời chỉ được kiểm theo chính nó; tài khoản mới cần mã mời ở bước verify (ASM-392). `installation_id` phải trùng `X-Installation-Id`.
  * @summary Gửi OTP tới một số di động +84
  */
-export const startOtp = async (otpStart: OtpStart, options?: RequestInit): Promise<startOtpResponse> => {
+export const startOtp = async (otpStart: OtpStart, options?: Parameters<typeof hmFetch>[1]): Promise<startOtpResponse> => {
 
-  const res = await fetch(getStartOtpUrl(),
+  return hmFetch<startOtpResponse>(getStartOtpUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(otpStart)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: startOtpResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as startOtpResponse
-}
+);}
 
 
 
@@ -152,16 +149,16 @@ export const startOtp = async (otpStart: OtpStart, options?: RequestInit): Promi
 
 export const getStartOtpMutationKey = () => ['startOtp'] as const;
 
-export const getStartOtpMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startOtp>>, TError,StartOtpMutationVariables, TContext>, fetch?: RequestInit}
+export const getStartOtpMutationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startOtp>>, TError,StartOtpMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof startOtp>>, TError,StartOtpMutationVariables, TContext> => {
 
 const mutationKey = getStartOtpMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -169,7 +166,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof startOtp>>, StartOtpMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  startOtp(data,fetchOptions)
+          return  startOtp(data,requestOptions)
         }
 
 
@@ -181,15 +178,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type StartOtpMutationResult = NonNullable<Awaited<ReturnType<typeof startOtp>>>
     export type StartOtpMutationBody = OtpStart
-    export type StartOtpMutationError = RateLimitedResponse | ErrorResponse
+    export type StartOtpMutationError = ErrorType<RateLimitedResponse | ErrorResponse>
     export type StartOtpMutationVariables = {data: OtpStart}
 
     /**
  * Dùng chung cho đăng ký và đăng nhập. Phản hồi giống nhau dù số đã có tài khoản hay chưa (HM-AUTH-003). Mã mời chỉ được kiểm theo chính nó; tài khoản mới cần mã mời ở bước verify (ASM-392). `installation_id` phải trùng `X-Installation-Id`.
  * @summary Gửi OTP tới một số di động +84
  */
-export const useStartOtp = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startOtp>>, TError,StartOtpMutationVariables, TContext>, fetch?: RequestInit}
+export const useStartOtp = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startOtp>>, TError,StartOtpMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof startOtp>>,
         TError,
@@ -234,23 +231,16 @@ export const getResendOtpUrl = () => {
  * Mã cũ hết hiệu lực. Gửi lại qua aggregator dự phòng khi báo cáo giao tin của lần trước thất bại (HM-AUTH-007). Trước `auth.otp.resend_cooldown_seconds` trả `AUTH_OTP_RESEND_TOO_SOON` kèm `Retry-After`.
  * @summary Gửi mã mới cho một challenge của thiết bị này
  */
-export const resendOtp = async (otpResend: OtpResend, options?: RequestInit): Promise<resendOtpResponse> => {
+export const resendOtp = async (otpResend: OtpResend, options?: Parameters<typeof hmFetch>[1]): Promise<resendOtpResponse> => {
 
-  const res = await fetch(getResendOtpUrl(),
+  return hmFetch<resendOtpResponse>(getResendOtpUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(otpResend)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: resendOtpResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as resendOtpResponse
-}
+);}
 
 
 
@@ -258,16 +248,16 @@ export const resendOtp = async (otpResend: OtpResend, options?: RequestInit): Pr
 
 export const getResendOtpMutationKey = () => ['resendOtp'] as const;
 
-export const getResendOtpMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resendOtp>>, TError,ResendOtpMutationVariables, TContext>, fetch?: RequestInit}
+export const getResendOtpMutationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resendOtp>>, TError,ResendOtpMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof resendOtp>>, TError,ResendOtpMutationVariables, TContext> => {
 
 const mutationKey = getResendOtpMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -275,7 +265,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof resendOtp>>, ResendOtpMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  resendOtp(data,fetchOptions)
+          return  resendOtp(data,requestOptions)
         }
 
 
@@ -287,15 +277,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type ResendOtpMutationResult = NonNullable<Awaited<ReturnType<typeof resendOtp>>>
     export type ResendOtpMutationBody = OtpResend
-    export type ResendOtpMutationError = RateLimitedResponse | ErrorResponse
+    export type ResendOtpMutationError = ErrorType<RateLimitedResponse | ErrorResponse>
     export type ResendOtpMutationVariables = {data: OtpResend}
 
     /**
  * Mã cũ hết hiệu lực. Gửi lại qua aggregator dự phòng khi báo cáo giao tin của lần trước thất bại (HM-AUTH-007). Trước `auth.otp.resend_cooldown_seconds` trả `AUTH_OTP_RESEND_TOO_SOON` kèm `Retry-After`.
  * @summary Gửi mã mới cho một challenge của thiết bị này
  */
-export const useResendOtp = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resendOtp>>, TError,ResendOtpMutationVariables, TContext>, fetch?: RequestInit}
+export const useResendOtp = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resendOtp>>, TError,ResendOtpMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof resendOtp>>,
         TError,
@@ -340,23 +330,16 @@ export const getVerifyOtpUrl = () => {
  * Mã sai trả `AUTH_OTP_INVALID` kèm `details.attempts_left`; sai `auth.otp.max_attempts` lần thì `AUTH_OTP_LOCKED`. Mã hết hạn, đã dùng hoặc đã bị thay đều là `AUTH_OTP_INVALID` (AC-AUTH-02). Số mới trong closed beta cần mã mời của challenge (HM-AUTH-508). Idempotent tự nhiên: mã đã dùng bị từ chối nên gửi lại không mở phiên thứ hai.
  * @summary Xác minh OTP, tạo hoặc tìm tài khoản, mở phiên
  */
-export const verifyOtp = async (otpVerify: OtpVerify, options?: RequestInit): Promise<verifyOtpResponse> => {
+export const verifyOtp = async (otpVerify: OtpVerify, options?: Parameters<typeof hmFetch>[1]): Promise<verifyOtpResponse> => {
 
-  const res = await fetch(getVerifyOtpUrl(),
+  return hmFetch<verifyOtpResponse>(getVerifyOtpUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(otpVerify)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: verifyOtpResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as verifyOtpResponse
-}
+);}
 
 
 
@@ -364,16 +347,16 @@ export const verifyOtp = async (otpVerify: OtpVerify, options?: RequestInit): Pr
 
 export const getVerifyOtpMutationKey = () => ['verifyOtp'] as const;
 
-export const getVerifyOtpMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyOtp>>, TError,VerifyOtpMutationVariables, TContext>, fetch?: RequestInit}
+export const getVerifyOtpMutationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyOtp>>, TError,VerifyOtpMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof verifyOtp>>, TError,VerifyOtpMutationVariables, TContext> => {
 
 const mutationKey = getVerifyOtpMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -381,7 +364,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof verifyOtp>>, VerifyOtpMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  verifyOtp(data,fetchOptions)
+          return  verifyOtp(data,requestOptions)
         }
 
 
@@ -393,15 +376,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type VerifyOtpMutationResult = NonNullable<Awaited<ReturnType<typeof verifyOtp>>>
     export type VerifyOtpMutationBody = OtpVerify
-    export type VerifyOtpMutationError = RateLimitedResponse | ErrorResponse
+    export type VerifyOtpMutationError = ErrorType<RateLimitedResponse | ErrorResponse>
     export type VerifyOtpMutationVariables = {data: OtpVerify}
 
     /**
  * Mã sai trả `AUTH_OTP_INVALID` kèm `details.attempts_left`; sai `auth.otp.max_attempts` lần thì `AUTH_OTP_LOCKED`. Mã hết hạn, đã dùng hoặc đã bị thay đều là `AUTH_OTP_INVALID` (AC-AUTH-02). Số mới trong closed beta cần mã mời của challenge (HM-AUTH-508). Idempotent tự nhiên: mã đã dùng bị từ chối nên gửi lại không mở phiên thứ hai.
  * @summary Xác minh OTP, tạo hoặc tìm tài khoản, mở phiên
  */
-export const useVerifyOtp = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyOtp>>, TError,VerifyOtpMutationVariables, TContext>, fetch?: RequestInit}
+export const useVerifyOtp = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyOtp>>, TError,VerifyOtpMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof verifyOtp>>,
         TError,
@@ -446,23 +429,16 @@ export const getRefreshSessionUrl = () => {
  * Mỗi refresh token dùng một lần. Hai request cùng token trong `auth.refresh.grace_seconds` nhận cùng một cặp mới; dùng lại sau đó thì mọi phiên của người dùng bị thu hồi và trả `AUTH_REFRESH_REUSED` (AC-AUTH-12). Scope của token mới theo trạng thái tài khoản hiện tại.
  * @summary Đổi refresh token lấy cặp token mới
  */
-export const refreshSession = async (refreshRequest: RefreshRequest, options?: RequestInit): Promise<refreshSessionResponse> => {
+export const refreshSession = async (refreshRequest: RefreshRequest, options?: Parameters<typeof hmFetch>[1]): Promise<refreshSessionResponse> => {
 
-  const res = await fetch(getRefreshSessionUrl(),
+  return hmFetch<refreshSessionResponse>(getRefreshSessionUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(refreshRequest)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: refreshSessionResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as refreshSessionResponse
-}
+);}
 
 
 
@@ -470,16 +446,16 @@ export const refreshSession = async (refreshRequest: RefreshRequest, options?: R
 
 export const getRefreshSessionMutationKey = () => ['refreshSession'] as const;
 
-export const getRefreshSessionMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshSession>>, TError,RefreshSessionMutationVariables, TContext>, fetch?: RequestInit}
+export const getRefreshSessionMutationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshSession>>, TError,RefreshSessionMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof refreshSession>>, TError,RefreshSessionMutationVariables, TContext> => {
 
 const mutationKey = getRefreshSessionMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -487,7 +463,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof refreshSession>>, RefreshSessionMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  refreshSession(data,fetchOptions)
+          return  refreshSession(data,requestOptions)
         }
 
 
@@ -499,15 +475,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type RefreshSessionMutationResult = NonNullable<Awaited<ReturnType<typeof refreshSession>>>
     export type RefreshSessionMutationBody = RefreshRequest
-    export type RefreshSessionMutationError = RateLimitedResponse | ErrorResponse
+    export type RefreshSessionMutationError = ErrorType<RateLimitedResponse | ErrorResponse>
     export type RefreshSessionMutationVariables = {data: RefreshRequest}
 
     /**
  * Mỗi refresh token dùng một lần. Hai request cùng token trong `auth.refresh.grace_seconds` nhận cùng một cặp mới; dùng lại sau đó thì mọi phiên của người dùng bị thu hồi và trả `AUTH_REFRESH_REUSED` (AC-AUTH-12). Scope của token mới theo trạng thái tài khoản hiện tại.
  * @summary Đổi refresh token lấy cặp token mới
  */
-export const useRefreshSession = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshSession>>, TError,RefreshSessionMutationVariables, TContext>, fetch?: RequestInit}
+export const useRefreshSession = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshSession>>, TError,RefreshSessionMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof refreshSession>>,
         TError,
@@ -551,23 +527,16 @@ export const getLogoutUrl = () => {
 /**
  * @summary Đăng xuất phiên hiện tại
  */
-export const logout = async ( options?: RequestInit): Promise<logoutResponse> => {
+export const logout = async ( options?: Parameters<typeof hmFetch>[1]): Promise<logoutResponse> => {
 
-  const res = await fetch(getLogoutUrl(),
+  return hmFetch<logoutResponse>(getLogoutUrl(),
   {
     ...options,
     method: 'POST'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: logoutResponse['data'] = body ? JSON.parse(body) : undefined
-  return { data, status: res.status, headers: res.headers } as logoutResponse
-}
+);}
 
 
 
@@ -575,16 +544,16 @@ export const logout = async ( options?: RequestInit): Promise<logoutResponse> =>
 
 export const getLogoutMutationKey = () => ['logout'] as const;
 
-export const getLogoutMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError,void, TContext>, fetch?: RequestInit}
+export const getLogoutMutationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError,void, TContext>, request?: SecondParameter<typeof hmFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError,void, TContext> => {
 
 const mutationKey = getLogoutMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -592,7 +561,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof logout>>, void> = () => {
 
 
-          return  logout(fetchOptions)
+          return  logout(requestOptions)
         }
 
 
@@ -604,12 +573,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type LogoutMutationResult = NonNullable<Awaited<ReturnType<typeof logout>>>
 
-    export type LogoutMutationError = RateLimitedResponse | ErrorResponse
+    export type LogoutMutationError = ErrorType<RateLimitedResponse | ErrorResponse>
 
 
     /** @summary Đăng xuất phiên hiện tại */
-export const useLogout = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError,void, TContext>, fetch?: RequestInit}
+export const useLogout = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError,void, TContext>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof logout>>,
         TError,
@@ -653,23 +622,16 @@ export const getReadMyAccountUrl = () => {
 /**
  * @summary Màn Tài khoản (AUTH-10), số điện thoại và ngày sinh đã che
  */
-export const readMyAccount = async ( options?: RequestInit): Promise<readMyAccountResponse> => {
+export const readMyAccount = async ( options?: Parameters<typeof hmFetch>[1]): Promise<readMyAccountResponse> => {
 
-  const res = await fetch(getReadMyAccountUrl(),
+  return hmFetch<readMyAccountResponse>(getReadMyAccountUrl(),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: readMyAccountResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as readMyAccountResponse
-}
+);}
 
 
 
@@ -682,16 +644,16 @@ export const getReadMyAccountQueryKey = () => {
     }
 
 
-export const getReadMyAccountQueryOptions = <TData = Awaited<ReturnType<typeof readMyAccount>>, TError = RateLimitedResponse | ErrorResponse>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readMyAccount>>, TError, TData>>, fetch?: RequestInit}
+export const getReadMyAccountQueryOptions = <TData = Awaited<ReturnType<typeof readMyAccount>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readMyAccount>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getReadMyAccountQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof readMyAccount>>> = ({ signal }) => readMyAccount({ signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readMyAccount>>> = ({ signal }) => readMyAccount({ signal, ...requestOptions });
 
 
 
@@ -701,39 +663,39 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 }
 
 export type ReadMyAccountQueryResult = NonNullable<Awaited<ReturnType<typeof readMyAccount>>>
-export type ReadMyAccountQueryError = RateLimitedResponse | ErrorResponse
+export type ReadMyAccountQueryError = ErrorType<RateLimitedResponse | ErrorResponse>
 
 
 /** @summary Màn Tài khoản (AUTH-10), số điện thoại và ngày sinh đã che */
-export function useReadMyAccount<TData = Awaited<ReturnType<typeof readMyAccount>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useReadMyAccount<TData = Awaited<ReturnType<typeof readMyAccount>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof readMyAccount>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof readMyAccount>>,
           TError,
           Awaited<ReturnType<typeof readMyAccount>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Màn Tài khoản (AUTH-10), số điện thoại và ngày sinh đã che */
-export function useReadMyAccount<TData = Awaited<ReturnType<typeof readMyAccount>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useReadMyAccount<TData = Awaited<ReturnType<typeof readMyAccount>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readMyAccount>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof readMyAccount>>,
           TError,
           Awaited<ReturnType<typeof readMyAccount>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Màn Tài khoản (AUTH-10), số điện thoại và ngày sinh đã che */
-export function useReadMyAccount<TData = Awaited<ReturnType<typeof readMyAccount>>, TError = RateLimitedResponse | ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readMyAccount>>, TError, TData>>, fetch?: RequestInit}
+export function useReadMyAccount<TData = Awaited<ReturnType<typeof readMyAccount>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readMyAccount>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Màn Tài khoản (AUTH-10), số điện thoại và ngày sinh đã che */
-export function useReadMyAccount<TData = Awaited<ReturnType<typeof readMyAccount>>, TError = RateLimitedResponse | ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readMyAccount>>, TError, TData>>, fetch?: RequestInit}
+export function useReadMyAccount<TData = Awaited<ReturnType<typeof readMyAccount>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readMyAccount>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -785,23 +747,16 @@ export const getStartPhoneChangeUrl = () => {
  * Gửi một mã tới số mới và một mã tới số hiện tại, cả hai gắn với thiết bị đang gọi. Số mới đã thuộc tài khoản khác chỉ bị phát hiện ở bước 2 và nhận thông điệp chung (TC-AUTH-011). Không còn dùng được số cũ thì đổi qua hỗ trợ (19_ADM). ASM-401.
  * @summary Đổi số điện thoại, bước 1 (AUTH-14)
  */
-export const startPhoneChange = async (startPhoneChangeBody: StartPhoneChangeBody, options?: RequestInit): Promise<startPhoneChangeResponse> => {
+export const startPhoneChange = async (startPhoneChangeBody: StartPhoneChangeBody, options?: Parameters<typeof hmFetch>[1]): Promise<startPhoneChangeResponse> => {
 
-  const res = await fetch(getStartPhoneChangeUrl(),
+  return hmFetch<startPhoneChangeResponse>(getStartPhoneChangeUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(startPhoneChangeBody)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: startPhoneChangeResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as startPhoneChangeResponse
-}
+);}
 
 
 
@@ -809,16 +764,16 @@ export const startPhoneChange = async (startPhoneChangeBody: StartPhoneChangeBod
 
 export const getStartPhoneChangeMutationKey = () => ['startPhoneChange'] as const;
 
-export const getStartPhoneChangeMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startPhoneChange>>, TError,StartPhoneChangeMutationVariables, TContext>, fetch?: RequestInit}
+export const getStartPhoneChangeMutationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startPhoneChange>>, TError,StartPhoneChangeMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof startPhoneChange>>, TError,StartPhoneChangeMutationVariables, TContext> => {
 
 const mutationKey = getStartPhoneChangeMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -826,7 +781,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof startPhoneChange>>, StartPhoneChangeMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  startPhoneChange(data,fetchOptions)
+          return  startPhoneChange(data,requestOptions)
         }
 
 
@@ -838,15 +793,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type StartPhoneChangeMutationResult = NonNullable<Awaited<ReturnType<typeof startPhoneChange>>>
     export type StartPhoneChangeMutationBody = StartPhoneChangeBody
-    export type StartPhoneChangeMutationError = RateLimitedResponse | ErrorResponse
+    export type StartPhoneChangeMutationError = ErrorType<RateLimitedResponse | ErrorResponse>
     export type StartPhoneChangeMutationVariables = {data: StartPhoneChangeBody}
 
     /**
  * Gửi một mã tới số mới và một mã tới số hiện tại, cả hai gắn với thiết bị đang gọi. Số mới đã thuộc tài khoản khác chỉ bị phát hiện ở bước 2 và nhận thông điệp chung (TC-AUTH-011). Không còn dùng được số cũ thì đổi qua hỗ trợ (19_ADM). ASM-401.
  * @summary Đổi số điện thoại, bước 1 (AUTH-14)
  */
-export const useStartPhoneChange = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startPhoneChange>>, TError,StartPhoneChangeMutationVariables, TContext>, fetch?: RequestInit}
+export const useStartPhoneChange = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startPhoneChange>>, TError,StartPhoneChangeMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof startPhoneChange>>,
         TError,
@@ -891,23 +846,16 @@ export const getVerifyPhoneChangeUrl = () => {
  * Cần đúng cả hai mã; mã sai không làm mất mã kia. Thành công thì số đổi, mọi phiên khác bị thu hồi (`phone_changed`) và mọi thiết bị nhận thông báo Security. Số mới đã thuộc tài khoản khác → 422 `AUTH_PHONE_INVALID`, không có thay đổi nào.
  * @summary Đổi số điện thoại, bước 2 (AUTH-14)
  */
-export const verifyPhoneChange = async (verifyPhoneChangeBody: VerifyPhoneChangeBody, options?: RequestInit): Promise<verifyPhoneChangeResponse> => {
+export const verifyPhoneChange = async (verifyPhoneChangeBody: VerifyPhoneChangeBody, options?: Parameters<typeof hmFetch>[1]): Promise<verifyPhoneChangeResponse> => {
 
-  const res = await fetch(getVerifyPhoneChangeUrl(),
+  return hmFetch<verifyPhoneChangeResponse>(getVerifyPhoneChangeUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(verifyPhoneChangeBody)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: verifyPhoneChangeResponse['data'] = body ? JSON.parse(body) : undefined
-  return { data, status: res.status, headers: res.headers } as verifyPhoneChangeResponse
-}
+);}
 
 
 
@@ -915,16 +863,16 @@ export const verifyPhoneChange = async (verifyPhoneChangeBody: VerifyPhoneChange
 
 export const getVerifyPhoneChangeMutationKey = () => ['verifyPhoneChange'] as const;
 
-export const getVerifyPhoneChangeMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyPhoneChange>>, TError,VerifyPhoneChangeMutationVariables, TContext>, fetch?: RequestInit}
+export const getVerifyPhoneChangeMutationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyPhoneChange>>, TError,VerifyPhoneChangeMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof verifyPhoneChange>>, TError,VerifyPhoneChangeMutationVariables, TContext> => {
 
 const mutationKey = getVerifyPhoneChangeMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -932,7 +880,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof verifyPhoneChange>>, VerifyPhoneChangeMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  verifyPhoneChange(data,fetchOptions)
+          return  verifyPhoneChange(data,requestOptions)
         }
 
 
@@ -944,15 +892,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type VerifyPhoneChangeMutationResult = NonNullable<Awaited<ReturnType<typeof verifyPhoneChange>>>
     export type VerifyPhoneChangeMutationBody = VerifyPhoneChangeBody
-    export type VerifyPhoneChangeMutationError = RateLimitedResponse | ErrorResponse
+    export type VerifyPhoneChangeMutationError = ErrorType<RateLimitedResponse | ErrorResponse>
     export type VerifyPhoneChangeMutationVariables = {data: VerifyPhoneChangeBody}
 
     /**
  * Cần đúng cả hai mã; mã sai không làm mất mã kia. Thành công thì số đổi, mọi phiên khác bị thu hồi (`phone_changed`) và mọi thiết bị nhận thông báo Security. Số mới đã thuộc tài khoản khác → 422 `AUTH_PHONE_INVALID`, không có thay đổi nào.
  * @summary Đổi số điện thoại, bước 2 (AUTH-14)
  */
-export const useVerifyPhoneChange = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyPhoneChange>>, TError,VerifyPhoneChangeMutationVariables, TContext>, fetch?: RequestInit}
+export const useVerifyPhoneChange = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyPhoneChange>>, TError,VerifyPhoneChangeMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof verifyPhoneChange>>,
         TError,
@@ -996,23 +944,16 @@ export const getListMySessionsUrl = () => {
 /**
  * @summary Phiên đang hoạt động của tôi (AUTH-11)
  */
-export const listMySessions = async ( options?: RequestInit): Promise<listMySessionsResponse> => {
+export const listMySessions = async ( options?: Parameters<typeof hmFetch>[1]): Promise<listMySessionsResponse> => {
 
-  const res = await fetch(getListMySessionsUrl(),
+  return hmFetch<listMySessionsResponse>(getListMySessionsUrl(),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: listMySessionsResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as listMySessionsResponse
-}
+);}
 
 
 
@@ -1025,16 +966,16 @@ export const getListMySessionsQueryKey = () => {
     }
 
 
-export const getListMySessionsQueryOptions = <TData = Awaited<ReturnType<typeof listMySessions>>, TError = RateLimitedResponse | ErrorResponse>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMySessions>>, TError, TData>>, fetch?: RequestInit}
+export const getListMySessionsQueryOptions = <TData = Awaited<ReturnType<typeof listMySessions>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMySessions>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getListMySessionsQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMySessions>>> = ({ signal }) => listMySessions({ signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMySessions>>> = ({ signal }) => listMySessions({ signal, ...requestOptions });
 
 
 
@@ -1044,39 +985,39 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 }
 
 export type ListMySessionsQueryResult = NonNullable<Awaited<ReturnType<typeof listMySessions>>>
-export type ListMySessionsQueryError = RateLimitedResponse | ErrorResponse
+export type ListMySessionsQueryError = ErrorType<RateLimitedResponse | ErrorResponse>
 
 
 /** @summary Phiên đang hoạt động của tôi (AUTH-11) */
-export function useListMySessions<TData = Awaited<ReturnType<typeof listMySessions>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useListMySessions<TData = Awaited<ReturnType<typeof listMySessions>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMySessions>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listMySessions>>,
           TError,
           Awaited<ReturnType<typeof listMySessions>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Phiên đang hoạt động của tôi (AUTH-11) */
-export function useListMySessions<TData = Awaited<ReturnType<typeof listMySessions>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useListMySessions<TData = Awaited<ReturnType<typeof listMySessions>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMySessions>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listMySessions>>,
           TError,
           Awaited<ReturnType<typeof listMySessions>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Phiên đang hoạt động của tôi (AUTH-11) */
-export function useListMySessions<TData = Awaited<ReturnType<typeof listMySessions>>, TError = RateLimitedResponse | ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMySessions>>, TError, TData>>, fetch?: RequestInit}
+export function useListMySessions<TData = Awaited<ReturnType<typeof listMySessions>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMySessions>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Phiên đang hoạt động của tôi (AUTH-11) */
-export function useListMySessions<TData = Awaited<ReturnType<typeof listMySessions>>, TError = RateLimitedResponse | ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMySessions>>, TError, TData>>, fetch?: RequestInit}
+export function useListMySessions<TData = Awaited<ReturnType<typeof listMySessions>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMySessions>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -1134,23 +1075,16 @@ export const getEndMySessionsUrl = (params: EndMySessionsParams,) => {
 /**
  * @summary Đăng xuất các thiết bị khác hoặc tất cả (AC-AUTH-03)
  */
-export const endMySessions = async (params: EndMySessionsParams, options?: RequestInit): Promise<endMySessionsResponse> => {
+export const endMySessions = async (params: EndMySessionsParams, options?: Parameters<typeof hmFetch>[1]): Promise<endMySessionsResponse> => {
 
-  const res = await fetch(getEndMySessionsUrl(params),
+  return hmFetch<endMySessionsResponse>(getEndMySessionsUrl(params),
   {
     ...options,
     method: 'DELETE'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: endMySessionsResponse['data'] = body ? JSON.parse(body) : undefined
-  return { data, status: res.status, headers: res.headers } as endMySessionsResponse
-}
+);}
 
 
 
@@ -1158,16 +1092,16 @@ export const endMySessions = async (params: EndMySessionsParams, options?: Reque
 
 export const getEndMySessionsMutationKey = () => ['endMySessions'] as const;
 
-export const getEndMySessionsMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof endMySessions>>, TError,EndMySessionsMutationVariables, TContext>, fetch?: RequestInit}
+export const getEndMySessionsMutationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof endMySessions>>, TError,EndMySessionsMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof endMySessions>>, TError,EndMySessionsMutationVariables, TContext> => {
 
 const mutationKey = getEndMySessionsMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1175,7 +1109,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof endMySessions>>, EndMySessionsMutationVariables> = (props) => {
           const {params} = props ?? {};
 
-          return  endMySessions(params,fetchOptions)
+          return  endMySessions(params,requestOptions)
         }
 
 
@@ -1187,12 +1121,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type EndMySessionsMutationResult = NonNullable<Awaited<ReturnType<typeof endMySessions>>>
 
-    export type EndMySessionsMutationError = RateLimitedResponse | ErrorResponse
+    export type EndMySessionsMutationError = ErrorType<RateLimitedResponse | ErrorResponse>
     export type EndMySessionsMutationVariables = {params: EndMySessionsParams}
 
     /** @summary Đăng xuất các thiết bị khác hoặc tất cả (AC-AUTH-03) */
-export const useEndMySessions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof endMySessions>>, TError,EndMySessionsMutationVariables, TContext>, fetch?: RequestInit}
+export const useEndMySessions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof endMySessions>>, TError,EndMySessionsMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof endMySessions>>,
         TError,
@@ -1236,23 +1170,16 @@ export const getEndMySessionUrl = (sessionId: string,) => {
 /**
  * @summary Đăng xuất một phiên của tôi
  */
-export const endMySession = async (sessionId: string, options?: RequestInit): Promise<endMySessionResponse> => {
+export const endMySession = async (sessionId: string, options?: Parameters<typeof hmFetch>[1]): Promise<endMySessionResponse> => {
 
-  const res = await fetch(getEndMySessionUrl(sessionId),
+  return hmFetch<endMySessionResponse>(getEndMySessionUrl(sessionId),
   {
     ...options,
     method: 'DELETE'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: endMySessionResponse['data'] = body ? JSON.parse(body) : undefined
-  return { data, status: res.status, headers: res.headers } as endMySessionResponse
-}
+);}
 
 
 
@@ -1260,16 +1187,16 @@ export const endMySession = async (sessionId: string, options?: RequestInit): Pr
 
 export const getEndMySessionMutationKey = () => ['endMySession'] as const;
 
-export const getEndMySessionMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof endMySession>>, TError,EndMySessionMutationVariables, TContext>, fetch?: RequestInit}
+export const getEndMySessionMutationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof endMySession>>, TError,EndMySessionMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof endMySession>>, TError,EndMySessionMutationVariables, TContext> => {
 
 const mutationKey = getEndMySessionMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1277,7 +1204,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof endMySession>>, EndMySessionMutationVariables> = (props) => {
           const {sessionId} = props ?? {};
 
-          return  endMySession(sessionId,fetchOptions)
+          return  endMySession(sessionId,requestOptions)
         }
 
 
@@ -1289,12 +1216,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type EndMySessionMutationResult = NonNullable<Awaited<ReturnType<typeof endMySession>>>
 
-    export type EndMySessionMutationError = RateLimitedResponse | ErrorResponse
+    export type EndMySessionMutationError = ErrorType<RateLimitedResponse | ErrorResponse>
     export type EndMySessionMutationVariables = {sessionId: string}
 
     /** @summary Đăng xuất một phiên của tôi */
-export const useEndMySession = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof endMySession>>, TError,EndMySessionMutationVariables, TContext>, fetch?: RequestInit}
+export const useEndMySession = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof endMySession>>, TError,EndMySessionMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof endMySession>>,
         TError,
@@ -1339,23 +1266,16 @@ export const getConfirmOwnerUrl = () => {
  * Chỉ phiên `pending.owner_check` (verify trả `next_step = confirm_owner`) trả lời được, một lần; lần sau hay phiên khác nhận 409 `STATE_TRANSITION_INVALID`. `not_mine`: tài khoản cũ mất số, bị suspend lý do `owner_unverified`, mọi phiên bị thu hồi; số sang một tài khoản `pending_verification` mới. Sau đó client gọi `POST /auth/refresh` bằng refresh token đang giữ để nhận token của tài khoản đúng (ASM-399, ASM-400).
  * @summary Trả lời "Đây có phải tài khoản của bạn?" khi số bị tái cấp (AUTH-13)
  */
-export const confirmOwner = async (confirmOwnerBody: ConfirmOwnerBody, options?: RequestInit): Promise<confirmOwnerResponse> => {
+export const confirmOwner = async (confirmOwnerBody: ConfirmOwnerBody, options?: Parameters<typeof hmFetch>[1]): Promise<confirmOwnerResponse> => {
 
-  const res = await fetch(getConfirmOwnerUrl(),
+  return hmFetch<confirmOwnerResponse>(getConfirmOwnerUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(confirmOwnerBody)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: confirmOwnerResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as confirmOwnerResponse
-}
+);}
 
 
 
@@ -1363,16 +1283,16 @@ export const confirmOwner = async (confirmOwnerBody: ConfirmOwnerBody, options?:
 
 export const getConfirmOwnerMutationKey = () => ['confirmOwner'] as const;
 
-export const getConfirmOwnerMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmOwner>>, TError,ConfirmOwnerMutationVariables, TContext>, fetch?: RequestInit}
+export const getConfirmOwnerMutationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmOwner>>, TError,ConfirmOwnerMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof confirmOwner>>, TError,ConfirmOwnerMutationVariables, TContext> => {
 
 const mutationKey = getConfirmOwnerMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1380,7 +1300,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof confirmOwner>>, ConfirmOwnerMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  confirmOwner(data,fetchOptions)
+          return  confirmOwner(data,requestOptions)
         }
 
 
@@ -1392,15 +1312,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type ConfirmOwnerMutationResult = NonNullable<Awaited<ReturnType<typeof confirmOwner>>>
     export type ConfirmOwnerMutationBody = ConfirmOwnerBody
-    export type ConfirmOwnerMutationError = RateLimitedResponse | ErrorResponse
+    export type ConfirmOwnerMutationError = ErrorType<RateLimitedResponse | ErrorResponse>
     export type ConfirmOwnerMutationVariables = {data: ConfirmOwnerBody}
 
     /**
  * Chỉ phiên `pending.owner_check` (verify trả `next_step = confirm_owner`) trả lời được, một lần; lần sau hay phiên khác nhận 409 `STATE_TRANSITION_INVALID`. `not_mine`: tài khoản cũ mất số, bị suspend lý do `owner_unverified`, mọi phiên bị thu hồi; số sang một tài khoản `pending_verification` mới. Sau đó client gọi `POST /auth/refresh` bằng refresh token đang giữ để nhận token của tài khoản đúng (ASM-399, ASM-400).
  * @summary Trả lời "Đây có phải tài khoản của bạn?" khi số bị tái cấp (AUTH-13)
  */
-export const useConfirmOwner = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmOwner>>, TError,ConfirmOwnerMutationVariables, TContext>, fetch?: RequestInit}
+export const useConfirmOwner = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmOwner>>, TError,ConfirmOwnerMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof confirmOwner>>,
         TError,
@@ -1445,23 +1365,16 @@ export const getSetMyIdentityUrl = () => {
  * Một lần cho mỗi tài khoản; lưu mã hóa, không hiển thị với ai khác. Server tính nhóm tuổi theo giờ Việt Nam (22.2). Dưới 16 tuổi `next_step = guardian` (luồng 22.3), tài khoản vẫn chờ.
  * @summary Họ tên và ngày sinh (AUTH-08)
  */
-export const setMyIdentity = async (setMyIdentityBody: SetMyIdentityBody, options?: RequestInit): Promise<setMyIdentityResponse> => {
+export const setMyIdentity = async (setMyIdentityBody: SetMyIdentityBody, options?: Parameters<typeof hmFetch>[1]): Promise<setMyIdentityResponse> => {
 
-  const res = await fetch(getSetMyIdentityUrl(),
+  return hmFetch<setMyIdentityResponse>(getSetMyIdentityUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(setMyIdentityBody)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: setMyIdentityResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as setMyIdentityResponse
-}
+);}
 
 
 
@@ -1469,16 +1382,16 @@ export const setMyIdentity = async (setMyIdentityBody: SetMyIdentityBody, option
 
 export const getSetMyIdentityMutationKey = () => ['setMyIdentity'] as const;
 
-export const getSetMyIdentityMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setMyIdentity>>, TError,SetMyIdentityMutationVariables, TContext>, fetch?: RequestInit}
+export const getSetMyIdentityMutationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setMyIdentity>>, TError,SetMyIdentityMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof setMyIdentity>>, TError,SetMyIdentityMutationVariables, TContext> => {
 
 const mutationKey = getSetMyIdentityMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1486,7 +1399,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof setMyIdentity>>, SetMyIdentityMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  setMyIdentity(data,fetchOptions)
+          return  setMyIdentity(data,requestOptions)
         }
 
 
@@ -1498,15 +1411,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type SetMyIdentityMutationResult = NonNullable<Awaited<ReturnType<typeof setMyIdentity>>>
     export type SetMyIdentityMutationBody = SetMyIdentityBody
-    export type SetMyIdentityMutationError = RateLimitedResponse | ErrorResponse
+    export type SetMyIdentityMutationError = ErrorType<RateLimitedResponse | ErrorResponse>
     export type SetMyIdentityMutationVariables = {data: SetMyIdentityBody}
 
     /**
  * Một lần cho mỗi tài khoản; lưu mã hóa, không hiển thị với ai khác. Server tính nhóm tuổi theo giờ Việt Nam (22.2). Dưới 16 tuổi `next_step = guardian` (luồng 22.3), tài khoản vẫn chờ.
  * @summary Họ tên và ngày sinh (AUTH-08)
  */
-export const useSetMyIdentity = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setMyIdentity>>, TError,SetMyIdentityMutationVariables, TContext>, fetch?: RequestInit}
+export const useSetMyIdentity = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setMyIdentity>>, TError,SetMyIdentityMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof setMyIdentity>>,
         TError,

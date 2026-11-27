@@ -32,6 +32,8 @@ import type {
   RateLimitedResponse
 } from '../../model';
 
+import { hmFetch } from '@hangmu/api-fetch';
+import type { ErrorType } from '@hangmu/api-fetch';
 
 export type HTTPStatusCode1xx = 100 | 101 | 102 | 103;
 export type HTTPStatusCode2xx = 200 | 201 | 202 | 203 | 204 | 205 | 206 | 207;
@@ -40,6 +42,8 @@ export type HTTPStatusCode4xx = 400 | 401 | 402 | 403 | 404 | 405 | 406 | 407 | 
 export type HTTPStatusCode5xx = 500 | 501 | 502 | 503 | 504 | 505 | 507 | 511;
 export type HTTPStatusCodes = HTTPStatusCode1xx | HTTPStatusCode2xx | HTTPStatusCode3xx | HTTPStatusCode4xx | HTTPStatusCode5xx;
 
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
@@ -114,23 +118,16 @@ export const getCurrentLegalDocumentsUrl = () => {
  * Bản mới nhất đã có hiệu lực của mỗi loại, kèm nội dung Markdown (ASM-394: trang web tĩnh cần tên miền của X-02). Nội dung do luật sư soạn, lưu trong DB.
  * @summary Văn bản pháp lý hiện hành
  */
-export const currentLegalDocuments = async ( options?: RequestInit): Promise<currentLegalDocumentsResponse> => {
+export const currentLegalDocuments = async ( options?: Parameters<typeof hmFetch>[1]): Promise<currentLegalDocumentsResponse> => {
 
-  const res = await fetch(getCurrentLegalDocumentsUrl(),
+  return hmFetch<currentLegalDocumentsResponse>(getCurrentLegalDocumentsUrl(),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: currentLegalDocumentsResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as currentLegalDocumentsResponse
-}
+);}
 
 
 
@@ -143,16 +140,16 @@ export const getCurrentLegalDocumentsQueryKey = () => {
     }
 
 
-export const getCurrentLegalDocumentsQueryOptions = <TData = Awaited<ReturnType<typeof currentLegalDocuments>>, TError = RateLimitedResponse | ErrorResponse>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof currentLegalDocuments>>, TError, TData>>, fetch?: RequestInit}
+export const getCurrentLegalDocumentsQueryOptions = <TData = Awaited<ReturnType<typeof currentLegalDocuments>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof currentLegalDocuments>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getCurrentLegalDocumentsQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof currentLegalDocuments>>> = ({ signal }) => currentLegalDocuments({ signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof currentLegalDocuments>>> = ({ signal }) => currentLegalDocuments({ signal, ...requestOptions });
 
 
 
@@ -162,51 +159,51 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 }
 
 export type CurrentLegalDocumentsQueryResult = NonNullable<Awaited<ReturnType<typeof currentLegalDocuments>>>
-export type CurrentLegalDocumentsQueryError = RateLimitedResponse | ErrorResponse
+export type CurrentLegalDocumentsQueryError = ErrorType<RateLimitedResponse | ErrorResponse>
 
 
 /**
  * Bản mới nhất đã có hiệu lực của mỗi loại, kèm nội dung Markdown (ASM-394: trang web tĩnh cần tên miền của X-02). Nội dung do luật sư soạn, lưu trong DB.
  * @summary Văn bản pháp lý hiện hành
  */
-export function useCurrentLegalDocuments<TData = Awaited<ReturnType<typeof currentLegalDocuments>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useCurrentLegalDocuments<TData = Awaited<ReturnType<typeof currentLegalDocuments>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof currentLegalDocuments>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof currentLegalDocuments>>,
           TError,
           Awaited<ReturnType<typeof currentLegalDocuments>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Bản mới nhất đã có hiệu lực của mỗi loại, kèm nội dung Markdown (ASM-394: trang web tĩnh cần tên miền của X-02). Nội dung do luật sư soạn, lưu trong DB.
  * @summary Văn bản pháp lý hiện hành
  */
-export function useCurrentLegalDocuments<TData = Awaited<ReturnType<typeof currentLegalDocuments>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useCurrentLegalDocuments<TData = Awaited<ReturnType<typeof currentLegalDocuments>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof currentLegalDocuments>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof currentLegalDocuments>>,
           TError,
           Awaited<ReturnType<typeof currentLegalDocuments>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Bản mới nhất đã có hiệu lực của mỗi loại, kèm nội dung Markdown (ASM-394: trang web tĩnh cần tên miền của X-02). Nội dung do luật sư soạn, lưu trong DB.
  * @summary Văn bản pháp lý hiện hành
  */
-export function useCurrentLegalDocuments<TData = Awaited<ReturnType<typeof currentLegalDocuments>>, TError = RateLimitedResponse | ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof currentLegalDocuments>>, TError, TData>>, fetch?: RequestInit}
+export function useCurrentLegalDocuments<TData = Awaited<ReturnType<typeof currentLegalDocuments>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof currentLegalDocuments>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Bản mới nhất đã có hiệu lực của mỗi loại, kèm nội dung Markdown (ASM-394: trang web tĩnh cần tên miền của X-02). Nội dung do luật sư soạn, lưu trong DB.
  * @summary Văn bản pháp lý hiện hành
  */
-export function useCurrentLegalDocuments<TData = Awaited<ReturnType<typeof currentLegalDocuments>>, TError = RateLimitedResponse | ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof currentLegalDocuments>>, TError, TData>>, fetch?: RequestInit}
+export function useCurrentLegalDocuments<TData = Awaited<ReturnType<typeof currentLegalDocuments>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof currentLegalDocuments>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -257,23 +254,16 @@ export const getMyConsentsUrl = () => {
 /**
  * @summary Trạng thái đồng ý của tôi (bản ghi mới nhất theo loại)
  */
-export const myConsents = async ( options?: RequestInit): Promise<myConsentsResponse> => {
+export const myConsents = async ( options?: Parameters<typeof hmFetch>[1]): Promise<myConsentsResponse> => {
 
-  const res = await fetch(getMyConsentsUrl(),
+  return hmFetch<myConsentsResponse>(getMyConsentsUrl(),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: myConsentsResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as myConsentsResponse
-}
+);}
 
 
 
@@ -286,16 +276,16 @@ export const getMyConsentsQueryKey = () => {
     }
 
 
-export const getMyConsentsQueryOptions = <TData = Awaited<ReturnType<typeof myConsents>>, TError = RateLimitedResponse | ErrorResponse>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof myConsents>>, TError, TData>>, fetch?: RequestInit}
+export const getMyConsentsQueryOptions = <TData = Awaited<ReturnType<typeof myConsents>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof myConsents>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getMyConsentsQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof myConsents>>> = ({ signal }) => myConsents({ signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof myConsents>>> = ({ signal }) => myConsents({ signal, ...requestOptions });
 
 
 
@@ -305,39 +295,39 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 }
 
 export type MyConsentsQueryResult = NonNullable<Awaited<ReturnType<typeof myConsents>>>
-export type MyConsentsQueryError = RateLimitedResponse | ErrorResponse
+export type MyConsentsQueryError = ErrorType<RateLimitedResponse | ErrorResponse>
 
 
 /** @summary Trạng thái đồng ý của tôi (bản ghi mới nhất theo loại) */
-export function useMyConsents<TData = Awaited<ReturnType<typeof myConsents>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useMyConsents<TData = Awaited<ReturnType<typeof myConsents>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof myConsents>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof myConsents>>,
           TError,
           Awaited<ReturnType<typeof myConsents>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Trạng thái đồng ý của tôi (bản ghi mới nhất theo loại) */
-export function useMyConsents<TData = Awaited<ReturnType<typeof myConsents>>, TError = RateLimitedResponse | ErrorResponse>(
+export function useMyConsents<TData = Awaited<ReturnType<typeof myConsents>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof myConsents>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof myConsents>>,
           TError,
           Awaited<ReturnType<typeof myConsents>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Trạng thái đồng ý của tôi (bản ghi mới nhất theo loại) */
-export function useMyConsents<TData = Awaited<ReturnType<typeof myConsents>>, TError = RateLimitedResponse | ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof myConsents>>, TError, TData>>, fetch?: RequestInit}
+export function useMyConsents<TData = Awaited<ReturnType<typeof myConsents>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof myConsents>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Trạng thái đồng ý của tôi (bản ghi mới nhất theo loại) */
-export function useMyConsents<TData = Awaited<ReturnType<typeof myConsents>>, TError = RateLimitedResponse | ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof myConsents>>, TError, TData>>, fetch?: RequestInit}
+export function useMyConsents<TData = Awaited<ReturnType<typeof myConsents>>, TError = ErrorType<RateLimitedResponse | ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof myConsents>>, TError, TData>>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -390,23 +380,16 @@ export const getChangeMyConsentUrl = (consentType: 'terms' | 'community_standard
  * @summary Cấp hoặc rút một đồng ý (AUTH-09, PRIV-03)
  */
 export const changeMyConsent = async (consentType: 'terms' | 'community_standards' | 'privacy_notice' | 'analytics' | 'ai_third_party' | 'dm_processing',
-    changeMyConsentBody: ChangeMyConsentBody, options?: RequestInit): Promise<changeMyConsentResponse> => {
+    changeMyConsentBody: ChangeMyConsentBody, options?: Parameters<typeof hmFetch>[1]): Promise<changeMyConsentResponse> => {
 
-  const res = await fetch(getChangeMyConsentUrl(consentType),
+  return hmFetch<changeMyConsentResponse>(getChangeMyConsentUrl(consentType),
   {
     ...options,
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(changeMyConsentBody)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: changeMyConsentResponse['data'] = body ? JSON.parse(body) : undefined
-  return { data, status: res.status, headers: res.headers } as changeMyConsentResponse
-}
+);}
 
 
 
@@ -414,16 +397,16 @@ export const changeMyConsent = async (consentType: 'terms' | 'community_standard
 
 export const getChangeMyConsentMutationKey = () => ['changeMyConsent'] as const;
 
-export const getChangeMyConsentMutationOptions = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changeMyConsent>>, TError,ChangeMyConsentMutationVariables, TContext>, fetch?: RequestInit}
+export const getChangeMyConsentMutationOptions = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changeMyConsent>>, TError,ChangeMyConsentMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof changeMyConsent>>, TError,ChangeMyConsentMutationVariables, TContext> => {
 
 const mutationKey = getChangeMyConsentMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -431,7 +414,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof changeMyConsent>>, ChangeMyConsentMutationVariables> = (props) => {
           const {consentType,data} = props ?? {};
 
-          return  changeMyConsent(consentType,data,fetchOptions)
+          return  changeMyConsent(consentType,data,requestOptions)
         }
 
 
@@ -443,15 +426,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type ChangeMyConsentMutationResult = NonNullable<Awaited<ReturnType<typeof changeMyConsent>>>
     export type ChangeMyConsentMutationBody = ChangeMyConsentBody
-    export type ChangeMyConsentMutationError = RateLimitedResponse | ErrorResponse
+    export type ChangeMyConsentMutationError = ErrorType<RateLimitedResponse | ErrorResponse>
     export type ChangeMyConsentMutationVariables = {consentType: 'terms' | 'community_standards' | 'privacy_notice' | 'analytics' | 'ai_third_party' | 'dm_processing';data: ChangeMyConsentBody}
 
     /**
  * `terms`, `community_standards`, `privacy_notice` cần `document_version` của bản hiện hành, lệch thì `PRIV_DOCUMENT_OUTDATED` kèm `current_version`. Dưới 16 tuổi phụ huynh đồng ý thay (22.3): tự cấp hay tự rút đều trả `MINR_AGE_RESTRICTED`. Idempotent tự nhiên.
  * @summary Cấp hoặc rút một đồng ý (AUTH-09, PRIV-03)
  */
-export const useChangeMyConsent = <TError = RateLimitedResponse | ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changeMyConsent>>, TError,ChangeMyConsentMutationVariables, TContext>, fetch?: RequestInit}
+export const useChangeMyConsent = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changeMyConsent>>, TError,ChangeMyConsentMutationVariables, TContext>, request?: SecondParameter<typeof hmFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof changeMyConsent>>,
         TError,
