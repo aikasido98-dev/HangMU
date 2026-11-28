@@ -1,4 +1,6 @@
 // @vitest-environment node
+import { createHash } from 'node:crypto';
+
 import { NextRequest } from 'next/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -98,6 +100,14 @@ describe('forward', () => {
     expect(cookie).toMatchObject({ httpOnly: true, secure: true, sameSite: 'strict', path: '/' });
     expect(cookie.maxAge).toBeGreaterThan(7 * 3600);
     expect(open(cookie.value, KEY)).toEqual({ token: 'tok-9', expiresAt: LATER });
+  });
+
+  it('names the browser by a hash of its CSRF cookie, and passes on background calls', async () => {
+    const fetchMock = api(200, {});
+    await call('admin/me', { headers: { cookie: '__Host-hm_csrf=abc', 'x-hm-background': '1' } });
+    const sent = new Headers(fetchMock.mock.calls[0]![1].headers);
+    expect(sent.get('x-hm-client-id')).toBe(createHash('sha256').update('abc').digest('hex'));
+    expect(sent.get('x-hm-background')).toBe('1');
   });
 
   it('ends the cookie on sign-out and when the API says the session is over', async () => {

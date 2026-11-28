@@ -61,6 +61,9 @@ describe('hmFetch', () => {
     expect(me).toMatchObject({ status: 200, data: { staff: { id: 's1' } } });
     expect(out).toMatchObject({ status: 204, data: {} });
     expect(active).toHaveBeenCalledTimes(2); // the session clock starts again (19.5)
+    answer({ status: 200, body: {} });
+    await hmFetch('/me', { headers: { 'X-Hm-Background': '1' } });
+    expect(active).toHaveBeenCalledTimes(2); // a refresh nobody made is not activity (S5)
   });
 
   it('throws ApiError with the code, the details and the support code', async () => {

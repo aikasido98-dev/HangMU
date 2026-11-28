@@ -1,4 +1,4 @@
-import { timingSafeEqual } from 'node:crypto';
+import { createHash, timingSafeEqual } from 'node:crypto';
 
 import { CSRF_COOKIE, CSRF_HEADER } from '@hangmu/api-fetch';
 import { type NextRequest, NextResponse } from 'next/server';
@@ -9,10 +9,18 @@ import { open, seal } from './seal';
 
 // The BFF of DEC-067 item 3: the browser calls /bff/api/v1/admin/*, the BFF calls the API with the
 // staff token from its sealed cookie, its own key and the browser's address. Nothing else passes:
-// not the browser's cookies, not an Authorization header it may have made up.
+// not the browser's cookies, not an Authorization header it may have made up. Before sign-in the
+// API counts the browser by a hash of its CSRF cookie (X-Hm-Client-Id, 19.6).
 
 const WRITES = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
-const REQUEST_HEADERS = ['accept', 'content-type', 'idempotency-key', 'if-match', 'if-none-match'];
+const REQUEST_HEADERS = [
+  'accept',
+  'content-type',
+  'idempotency-key',
+  'if-match',
+  'if-none-match',
+  'x-hm-background', // a refresh nobody asked for: not activity (S5)
+];
 const RESPONSE_HEADERS = [
   'content-type',
   'etag',
@@ -119,6 +127,8 @@ export async function forward(
     if (value) headers.set(name, value);
   }
   if (session) headers.set('Authorization', `Staff ${session.token}`);
+  const browser = request.cookies.get(CSRF_COOKIE)?.value;
+  if (browser) headers.set('X-Hm-Client-Id', createHash('sha256').update(browser).digest('hex'));
   const path = segments.map(encodeURIComponent).join('/');
   let upstream: Response;
   try {
