@@ -63,6 +63,11 @@ def test_the_whole_matrix_of_19_3_2_is_seeded(migrated: Connection) -> None:
     }  # aggregates only, never user-level data (19.3.2)
     officer = _granted(migrated, "compliance_officer")
     assert officer["staff.manage"] == {"actions": ["disable"]}
+    reveal = officer["user.pii.reveal"]  # note (b), D9: an S0/S1 case for minors and guardians
+    assert isinstance(reveal, dict) and reveal["minors_and_guardians"] == {
+        "needs_one_of": ["legal_request_id", "dsr_request_id", "case_id"],
+        "case_severity": ["S0", "S1"],
+    }
     assert officer["config.request"] == {"groups": ["legal"]}
     admin = _granted(migrated, "super_admin")
     assert "user.pii.reveal" not in admin and "modr.case.read" not in admin  # 19.3.2 SA row
@@ -136,3 +141,13 @@ def test_config_changes_are_append_only(migrated: Connection) -> None:
     migrated.execute(text("SET ROLE hangmu_app"))
     assert "permission denied" in _fails(migrated, "TRUNCATE config_changes")
     migrated.execute(text("RESET ROLE"))
+
+
+def test_there_is_one_break_glass_account(migrated: Connection) -> None:
+    insert = (
+        "INSERT INTO staff_users (id, email_normalized, display_name, status, is_break_glass,"
+        " created_at) VALUES (:id, :email, 'Break-glass', 'sealed', true, :now)"
+    )
+    migrated.execute(text(insert), {"id": uuid4(), "email": "vault@hangmu.test", "now": NOW})
+    second = _fails(migrated, insert, id=uuid4(), email="vault2@hangmu.test", now=NOW)
+    assert "ux_staff_users_break_glass" in second  # S14
