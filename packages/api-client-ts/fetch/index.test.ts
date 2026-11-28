@@ -53,11 +53,14 @@ describe('hmFetch', () => {
   });
 
   it('returns data, status and headers; an empty 204 gives an empty object', async () => {
+    const active = vi.fn();
+    setHooks({ active, cookies: () => '' });
     answer({ status: 200, body: { staff: { id: 's1' } } }, { status: 204 });
     const me = await hmFetch<{ data: unknown; status: number }>('/me');
     const out = await hmFetch<{ data: unknown; status: number }>('/out', { method: 'POST' });
     expect(me).toMatchObject({ status: 200, data: { staff: { id: 's1' } } });
     expect(out).toMatchObject({ status: 204, data: {} });
+    expect(active).toHaveBeenCalledTimes(2); // the session clock starts again (19.5)
   });
 
   it('throws ApiError with the code, the details and the support code', async () => {

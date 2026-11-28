@@ -8,5 +8,42 @@
     "ci": "KIỂM THỬ",
     "staging": "STAGING",
     "production": "PRODUCTION"
+  },
+  "portal": {
+    "loading": "Đang tải…",
+    "welcome": "Xin chào, {name}",
+    "signOut": "Đăng xuất",
+    "sessionLeft": "Thời gian còn lại của phiên",
+    "sessionClock": "Phiên còn {time}",
+    "retry": "Thử lại",
+    "supportCode": "Mã hỗ trợ: {code}"
+  },
+  "problems": {
+    "forbidden": "Bạn không có quyền thực hiện thao tác này",
+    "waitMinutes": "Vui lòng thử lại sau {minutes} phút.",
+    "waitSeconds": "Vui lòng thử lại sau {seconds} giây."
+  },
+  "roles": {
+    "super_admin": "Quản trị hệ thống",
+    "safety_lead": "Trưởng an toàn",
+    "moderator": "Kiểm duyệt viên",
+    "compliance_officer": "Tuân thủ",
+    "content_editor": "Biên tập nội dung",
+    "match_operator": "Vận hành dữ liệu trận",
+    "analyst": "Phân tích số liệu",
+    "tech_ops": "Kỹ thuật và vận hành"
+  },
+  "errors": {
+    "AUTH_REQUIRED": "Vui lòng đăng nhập để tiếp tục.",
+    "FORBIDDEN": "Bạn không thể thực hiện thao tác này.",
+    "NOT_FOUND": "Không tìm thấy nội dung.",
+    "VALIDATION_FAILED": "Vui lòng kiểm tra lại thông tin.",
+    "RATE_LIMITED": "Bạn thao tác hơi nhanh. Vui lòng thử lại sau ít phút.",
+    "INTERNAL_ERROR": "Đã có lỗi xảy ra. Vui lòng thử lại.",
+    "SERVICE_UNAVAILABLE": "Dịch vụ tạm thời gián đoạn. Vui lòng thử lại sau.",
+    "ADM_SESSION_EXPIRED": "Phiên làm việc đã hết. Vui lòng đăng nhập lại bằng khóa bảo mật.",
+    "ADM_STEP_UP_REQUIRED": "Thao tác này cần xác thực lại. Hãy chạm khóa bảo mật.",
+    "ADM_WEBAUTHN_FAILED": "Khóa bảo mật không được chấp nhận. Vui lòng thử lại.",
+    "ADM_INVITE_INVALID": "Lời mời không còn dùng được hoặc mã chưa đúng. Hãy liên hệ người mời."
   }
 }

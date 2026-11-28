@@ -49,6 +49,8 @@ export interface Hooks {
   stepUp?: () => Promise<boolean>;
   /** The session ended (idle, maximum, revoked). */
   expired?: () => void;
+  /** The API answered 2xx: the session's idle time starts again (the session clock, 19.5). */
+  active?: () => void;
   /** The page's cookies; document.cookie when absent. */
   cookies?: () => string;
 }
@@ -115,6 +117,7 @@ export async function hmFetch<T>(url: string, init: RequestInit = {}): Promise<T
     if (error.status === 401 && EXPIRED.has(error.code)) hooks.expired?.();
     throw error;
   }
+  hooks.active?.();
   const text = [204, 205, 304].includes(response.status) ? '' : await response.text();
   const data: unknown = text ? JSON.parse(text) : {};
   return { data, status: response.status, headers: response.headers } as T;

@@ -6,6 +6,8 @@ import type { ReactNode } from 'react';
 
 import { EnvBanner, environmentOf } from '@/components/env-banner';
 
+import { Providers } from './providers';
+
 import './globals.css';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,7 +25,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body>
         <NextIntlClientProvider>
           <EnvBanner environment={environmentOf(process.env.HM_ENVIRONMENT)} />
-          {children}
+          <Providers>{children}</Providers>
         </NextIntlClientProvider>
       </body>
     </html>
