@@ -29,3 +29,40 @@ main {
 .env-staging {
   background: #8a5a00;
 }
+
+.staff-bar {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  padding: 8px 24px;
+  border-bottom: 1px solid #d0d4da;
+}
+
+.staff-roles {
+  color: #4a5160;
+}
+
+.session-clock {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.skeleton {
+  height: 24px;
+  max-width: 320px;
+  border-radius: 4px;
+  color: transparent;
+  background: #eceef1;
+}
+
+.problem {
+  max-width: 640px;
+  padding: 12px 16px;
+  border: 1px solid #b42318;
+  border-radius: 4px;
+}
+
+.support-code {
+  color: #4a5160;
+  font-size: 0.875rem;
+}

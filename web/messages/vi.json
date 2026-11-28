@@ -1,7 +1,6 @@
 {
   "app": {
-    "title": "Hang MU · Quản trị",
-    "heading": "Cổng quản trị Hang MU"
+    "title": "Hang MU · Quản trị"
   },
   "environment": {
     "local": "MÁY CỤC BỘ",

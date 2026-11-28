@@ -1,11 +1,18 @@
+'use client';
+
+import { useReadStaffMe } from '@hangmu/api-client/endpoints/admin/admin';
 import { useTranslations } from 'next-intl';
 
-/** The portal's entry. Sign-in (ADM-01) and the screens of slice 03 come next (DEC-067). */
+import { ok } from '@/lib/answer';
+
+/** The portal's first screen. ADM-02 and its blocks come with slice 03c (DEC-067 item 11). */
 export default function Home() {
-  const t = useTranslations('app');
+  const t = useTranslations('portal');
+  const me = useReadStaffMe();
+  if (!me.data) return null;
   return (
     <main>
-      <h1>{t('heading')}</h1>
+      <h1>{t('welcome', { name: ok(me.data).staff.display_name })}</h1>
     </main>
   );
 }
