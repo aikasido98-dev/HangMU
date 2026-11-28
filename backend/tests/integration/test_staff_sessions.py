@@ -9,6 +9,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from fakeredis import FakeAsyncRedis, FakeServer
 from sqlalchemy import text
 
 from .staff import admin_world
@@ -74,6 +75,91 @@ async def test_s3_without_the_bff_key_or_outside_the_allowlist_the_portal_is_not
     ):
         assert error(await w.client.get("/admin/me", headers=headers)) == (404, "NOT_FOUND")
     assert (await w.client.get("/admin/me", headers=w.headers(token))).status_code == 200
+
+
+def _shown(response: Any) -> tuple[int, dict[str, Any], list[str]]:
+    body = response.json()
+    body["error"].pop("request_id", None)
+    hidden = {"x-request-id", "content-length", "date", "traceparent"}
+    return response.status_code, body, sorted(set(response.headers) - hidden)
+
+
+@pytest.mark.anyio
+async def test_s3_a_refused_admin_route_answers_like_a_path_that_does_not_exist(
+    w: SimpleNamespace,
+) -> None:
+    unknown = _shown(await w.client.post("/zzz-nothing-here", json={}))
+    old_app = {"X-Platform": "ios", "X-App-Version": "0.0.1"}  # 426 elsewhere (DEC-062)
+    for path in ("/admin/auth/webauthn/verify", "/admin/staff/activations", "/admin/me"):
+        refused = await w.client.post(path, json={}, headers=old_app)  # an invalid body too
+        assert _shown(refused) == unknown, path
+    assert "ratelimit-limit" not in (await w.client.get("/admin/me")).headers
+
+
+async def _limited(fresh_database: str) -> AsyncIterator[SimpleNamespace]:
+    async for env in admin_world(fresh_database, redis=FakeAsyncRedis(server=FakeServer())):
+        await env.sql(
+            "UPDATE config_entries SET value = '3' WHERE key = 'ratelimit.admin.per_minute'"
+        )
+        assert await env.app.state.config.refresh()
+        yield env
+
+
+@pytest.mark.anyio
+async def test_19_6_the_adm_limit_counts_each_person_and_each_browser(fresh_database: str) -> None:
+    async for w in _limited(fresh_database):
+        options = "/admin/auth/webauthn/options"
+        for _ in range(3):
+            assert (await w.client.post(options, headers=w.headers(browser="a"))).status_code == 200
+        assert error(await w.client.post(options, headers=w.headers(browser="a"))) == (
+            429,
+            "RATE_LIMITED",
+        )
+        assert (await w.client.post(options, headers=w.headers(browser="b"))).status_code == 200
+        one, two = await w.staff("analyst"), await w.staff("analyst")
+        mine, other = await w.session_of(one), await w.session_of(one)
+        for token in (mine, other, mine):  # two sessions of one person share the person's count
+            assert (await w.client.get("/admin/me", headers=w.headers(token))).status_code == 200
+        assert error(await w.client.get("/admin/me", headers=w.headers(other))) == (
+            429,
+            "RATE_LIMITED",
+        )
+        theirs = w.headers(await w.session_of(two))
+        assert (await w.client.get("/admin/me", headers=theirs)).status_code == 200
+
+
+@pytest.mark.anyio
+async def test_s5_an_ended_session_stays_ended(w: SimpleNamespace) -> None:
+    token = await w.session_of(await w.staff("moderator"))
+    w.clock.advance(timedelta(minutes=16))
+    assert error(await w.client.get("/admin/me", headers=w.headers(token))) == (
+        401,
+        "ADM_SESSION_EXPIRED",
+    )
+    ended = await w.sql("SELECT revoke_reason FROM staff_sessions")
+    assert ended.scalar_one() == "expired"  # written down before the refusal
+    await w.sql(
+        "UPDATE config_entries SET value = '30' WHERE key = 'adm.session.idle_timeout_minutes'"
+    )
+    assert await w.app.state.config.refresh()
+    assert error(await w.client.get("/admin/me", headers=w.headers(token))) == (
+        401,
+        "ADM_SESSION_EXPIRED",
+    )
+
+
+@pytest.mark.anyio
+async def test_s5_background_refreshes_do_not_keep_a_session_alive(w: SimpleNamespace) -> None:
+    token = await w.session_of(await w.staff("analyst"))
+    background = w.headers(token) | {"X-Hm-Background": "1"}
+    for _ in range(3):  # a dashboard refreshing itself every 5 minutes, nobody at the desk
+        w.clock.advance(timedelta(minutes=5))
+        assert (await w.client.get("/admin/me", headers=background)).status_code == 200
+    w.clock.advance(timedelta(seconds=1))  # 15 minutes and a second after the last real use
+    assert error(await w.client.get("/admin/me", headers=background)) == (
+        401,
+        "ADM_SESSION_EXPIRED",
+    )
 
 
 @pytest.mark.anyio

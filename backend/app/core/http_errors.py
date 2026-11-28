@@ -64,7 +64,9 @@ async def _validation_error(_: Request, exc: Exception) -> JSONResponse:
 async def _http_error(_: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, StarletteHTTPException)
     code = _HTTP_STATUS_CODES.get(exc.status_code, CoreError.INTERNAL_ERROR)
-    return _response(code, str(exc.detail))
+    # A wrong method answers exactly like a missing path, message included (19 S3 for /admin).
+    detail = "Not Found" if exc.status_code == 405 else str(exc.detail)
+    return _response(code, detail)
 
 
 def install_error_handlers(app: FastAPI) -> None:

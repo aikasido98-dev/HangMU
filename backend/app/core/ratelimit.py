@@ -92,7 +92,6 @@ CALLER_RULES: dict[LimitClass, Rule] = {
     LimitClass.SEARCH: Rule("ratelimit.search.per_minute", timedelta(minutes=1)),
     LimitClass.UPLOAD: Rule("ratelimit.upload.per_hour", timedelta(hours=1)),
     LimitClass.REP: Rule("ratelimit.report.per_hour", timedelta(hours=1)),
-    LimitClass.ADMIN: Rule("ratelimit.admin.per_minute", timedelta(minutes=1)),
     LimitClass.NICKNAME: Rule("prof.nickname_check.rate_per_minute", timedelta(minutes=1)),
 }
 
@@ -266,9 +265,6 @@ def caller_subject(conn: HTTPConnection) -> str:
     user_id = getattr(conn.state, "user_id", None)
     if user_id is not None:
         return f"user:{user_id}"
-    scheme, _, token = conn.headers.get("authorization", "").partition(" ")
-    if scheme.lower() == "staff" and token:  # behind the BFF every person shares one address
-        return "staff:" + hashlib.sha256(token.strip().encode()).hexdigest()
     ip = conn.client.host if conn.client else "-"
     installation = conn.headers.get("x-installation-id", "-")
     return "anon:" + hashlib.sha256(f"{ip}|{installation}".encode()).hexdigest()

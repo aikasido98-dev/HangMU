@@ -24,11 +24,11 @@ BFF_KEY = "bff-key-of-the-tests"
 INSIDE = "127.0.0.1"  # adm.network.allowlist of ci
 
 
-async def admin_world(database_url: str) -> AsyncIterator[SimpleNamespace]:
+async def admin_world(database_url: str, redis: Any = None) -> AsyncIterator[SimpleNamespace]:
     alembic(database_url, "upgrade", "head")
     clock = FrozenClock(T0)
     settings = Settings(app_env="ci", database_url=database_url, admin_bff_key=SecretStr(BFF_KEY))
-    app = create_app(settings, clock=clock)
+    app = create_app(settings, clock=clock, redis=redis)
     await app.state.config.start()
     db = app.state.database
 
@@ -80,9 +80,9 @@ async def admin_world(database_url: str) -> AsyncIterator[SimpleNamespace]:
         return token
 
     def headers(
-        token: str | None = None, *, key: str = BFF_KEY, ip: str = INSIDE
+        token: str | None = None, *, key: str = BFF_KEY, ip: str = INSIDE, browser: str = "b1"
     ) -> dict[str, str]:
-        sent = {"X-Hm-Bff-Key": key, "X-Hm-Client-Ip": ip}
+        sent = {"X-Hm-Bff-Key": key, "X-Hm-Client-Ip": ip, "X-Hm-Client-Id": browser}
         if token is not None:
             sent["Authorization"] = f"Staff {token}"
         return sent

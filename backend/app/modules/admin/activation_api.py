@@ -12,10 +12,11 @@ from pydantic import BaseModel, Field
 
 from app.core.ratelimit import LimitClass, limit_class_of
 
+from .gate import AdminRoute
 from .invites import Invites
 from .staff import StaffGuard
 
-router = APIRouter(prefix="/api/v1/admin/staff")
+router = APIRouter(prefix="/api/v1/admin/staff", route_class=AdminRoute)
 ADMIN = limit_class_of(LimitClass.ADMIN)
 
 

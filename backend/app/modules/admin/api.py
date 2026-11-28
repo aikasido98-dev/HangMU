@@ -11,9 +11,10 @@ from sqlalchemy import text
 from app.core.audit import Actor, AuditEntry, AuditWriter
 from app.core.ratelimit import LimitClass, limit_class_of
 
+from .gate import AdminRoute
 from .staff import StaffCaller, any_staff
 
-router = APIRouter(prefix="/api/v1/admin")
+router = APIRouter(prefix="/api/v1/admin", route_class=AdminRoute)
 Staff = Annotated[StaffCaller, Depends(any_staff)]
 
 _ME = text("SELECT id, display_name, status, declared_user_id FROM staff_users WHERE id = :id")

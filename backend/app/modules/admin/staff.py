@@ -8,8 +8,10 @@ Sensitive commands also need the last WebAuthn check within ``adm.stepup.max_age
 (``401 ADM_STEP_UP_REQUIRED``).
 
 Only the BFF reaches these routes: a request without the BFF key, or from an address outside
-``adm.network.allowlist``, gets the 404 the ingress gives (S3), so nothing reveals the portal. App
-tokens never open an admin session (S1). Permissions are the union of the active roles' rows of
+``adm.network.allowlist``, gets the router's own 404 (S3, gate.py), so nothing reveals the portal.
+An ended session is written down before the refusal, so it never comes back. Background refreshes
+(``X-Hm-Background: 1``) do not count as activity, so an unattended screen still goes idle (S5).
+App tokens never open an admin session (S1). Permissions are the union of the active roles' rows of
 ``role_permissions``, read from the database and cached ``cache.staff_permissions.ttl_seconds``;
 revoking a role also revokes the person's sessions (S8), so the cache never outlives a revocation.
 """
@@ -42,6 +44,8 @@ STEP_UP_REQUIRED = register_error("ADM_STEP_UP_REQUIRED", HTTPStatus.UNAUTHORIZE
 SCHEME = "staff"
 BFF_KEY_HEADER = "x-hm-bff-key"
 CLIENT_IP_HEADER = "x-hm-client-ip"
+CLIENT_ID_HEADER = "x-hm-client-id"  # the browser before sign-in: a hash the BFF makes
+BACKGROUND_HEADER = "x-hm-background"  # "1": a refresh nobody asked for (S5)
 
 _OPEN = text(
     "INSERT INTO staff_sessions (id, staff_id, token_hash, created_at, last_activity_at,"
@@ -63,6 +67,7 @@ _END_ALL = text(
     " WHERE staff_id = :staff AND revoked_at IS NULL"
 )
 _DESCRIBE = text("SELECT id, display_name, status FROM staff_users WHERE id = :id")
+_OWNER = text("SELECT staff_id FROM staff_sessions WHERE token_hash = :hash AND revoked_at IS NULL")
 _GRANTED = text(
     "SELECT a.role_code, p.permission, p.condition FROM staff_role_assignments a"
     " JOIN role_permissions p ON p.role_code = a.role_code"
@@ -138,17 +143,19 @@ class StaffSessions:
         await session.execute(_OPEN, params | {"expires": expires, "ip": ip, "agent": agent})
         return session_id, token, expires
 
-    async def check(self, session: AsyncSession, token: str) -> Any:
-        """The live session of ``token``, touched; an idle or worn-out one ends here (S5)."""
+    async def check(self, session: AsyncSession, token: str, *, touch: bool = True) -> Any:
+        """The live session of ``token``, touched unless ``touch`` is false; None when there is
+        none. An idle or worn-out one ends here (S5): the caller commits that, then refuses."""
         row = (await session.execute(_FIND, {"hash": token_hash(token)})).first()
         if row is None or row.revoked_at is not None or row.status != "active":
-            raise AppError(SESSION_EXPIRED, "the session ended")
+            return None
         now = self._clock.now()
         idle = now - row.last_activity_at > self._minutes("adm.session.idle_timeout_minutes")
         if idle or now >= row.expires_at:
             await session.execute(_END, {"id": row.id, "now": now, "reason": "expired"})
-            raise AppError(SESSION_EXPIRED, "the session ended")
-        await session.execute(_TOUCH, {"id": row.id, "now": now})
+            return None
+        if touch:
+            await session.execute(_TOUCH, {"id": row.id, "now": now})
         return row
 
     async def end(self, session: AsyncSession, session_id: UUID, reason: str) -> None:
@@ -176,19 +183,44 @@ class StaffGuard:
         self._db, self._sessions, self._permissions = db, sessions, permissions
         self._config, self._bff_key = config, bff_key
 
-    def client_ip(self, request: Request) -> str:
-        """The browser's address the BFF passes on, inside the allowlist, or the ingress's 404."""
+    def admit(self, request: Request) -> bool:
+        """The BFF's key, and the browser's address it passes on inside the allowlist (S3)."""
         sent = request.headers.get(BFF_KEY_HEADER, "").encode()
         if not sent or not hmac.compare_digest(sent, self._bff_key):
-            raise AppError(CoreError.NOT_FOUND, "not found")
+            return False
         try:
             address = ipaddress.ip_address(request.headers.get(CLIENT_IP_HEADER, "").strip())
         except ValueError:
-            raise AppError(CoreError.NOT_FOUND, "not found") from None
+            return False
         allowed = self._config.value("adm.network.allowlist")
         if not any(address in ipaddress.ip_network(block) for block in allowed):
+            return False
+        request.state.admin_ip = str(address)
+        return True
+
+    def client_ip(self, request: Request) -> str:
+        """The address the gate admitted (gate.py runs before every admin route)."""
+        if getattr(request.state, "admin_ip", None) is None and not self.admit(request):
             raise AppError(CoreError.NOT_FOUND, "not found")
-        return str(address)
+        return str(request.state.admin_ip)
+
+    @staticmethod
+    def _token(request: Request) -> str | None:
+        scheme, _, token = request.headers.get("authorization", "").partition(" ")
+        return token.strip() if scheme.lower() == SCHEME and token.strip() else None
+
+    async def subject(self, request: Request) -> str:
+        """Whom the rate limit counts: the staff member, or before a session the browser and its
+        address (19.6; P-F F.4 counts an app before login the same way)."""
+        token = self._token(request)
+        if token is not None:
+            async with self._db.transaction() as session:
+                owner = (await session.execute(_OWNER, {"hash": token_hash(token)})).scalar()
+            if owner is not None:
+                return f"staff:{owner}"
+        browser = request.headers.get(CLIENT_ID_HEADER, "-")
+        seen = f"{self.client_ip(request)}|{browser}".encode()
+        return "adm:" + hashlib.sha256(seen).hexdigest()
 
     async def describe(self, session: AsyncSession, staff: UUID) -> dict[str, Any]:
         row = (await session.execute(_DESCRIBE, {"id": staff})).one()
@@ -196,12 +228,15 @@ class StaffGuard:
 
     async def caller(self, request: Request) -> StaffCaller:
         self.client_ip(request)
-        scheme, _, token = request.headers.get("authorization", "").partition(" ")
-        if scheme.lower() != SCHEME or not token.strip():
+        token = self._token(request)
+        if token is None:
             raise AppError(CoreError.AUTH_REQUIRED, "a staff session is required")
+        touch = request.headers.get(BACKGROUND_HEADER) != "1"
         async with self._db.transaction() as session:
-            row = await self._sessions.check(session, token.strip())
-            grants = await self._permissions.of(session, row.staff_id)
+            row = await self._sessions.check(session, token, touch=touch)
+            grants = await self._permissions.of(session, row.staff_id) if row else None
+        if row is None or grants is None:  # an ended session is committed as ended first
+            raise AppError(SESSION_EXPIRED, "the session ended")
         request.state.staff_id = row.staff_id
         return StaffCaller(row.staff_id, row.id, grants, row.last_auth_at, row.expires_at)
 

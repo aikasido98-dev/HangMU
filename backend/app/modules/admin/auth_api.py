@@ -11,10 +11,11 @@ from pydantic import BaseModel, Field
 
 from app.core.ratelimit import LimitClass, limit_class_of
 
+from .gate import AdminRoute
 from .security_keys import SecurityKeys
 from .staff import StaffCaller, StaffGuard, any_staff
 
-router = APIRouter(prefix="/api/v1/admin/auth")
+router = APIRouter(prefix="/api/v1/admin/auth", route_class=AdminRoute)
 Staff = Annotated[StaffCaller, Depends(any_staff)]
 ADMIN = limit_class_of(LimitClass.ADMIN)
 CLIENT_UA_HEADER = "x-hm-client-ua"
