@@ -3,13 +3,13 @@
 | Trường | Nội dung |
 | --- | --- |
 | ID | DEC-067 |
-| Trạng thái | Decided (27/11/2026, theo APR-003). Bản 1, chờ lượt phản biện độc lập trước khi viết code |
+| Trạng thái | Decided (27/11/2026, theo APR-003). Bản 2 (28/11/2026): sau lượt phản biện độc lập so với chương 19 và đợt review bảo mật phần 03a; thêm mục 15–24, sửa mục 1 và 4 |
 | Câu hỏi | Slice 03 (31 §31.6) dựng admin nền: nhân sự, MFA, phân quyền, xem audit, cấu hình và flag có duyệt hai người. Điều kiện ra: từng vai trò pass ma trận quyền. Chương 19 để ngỏ cách dựng BFF, thư viện WebAuthn, nơi lưu khoảng cho phép của tham số, kênh gửi lời mời, nơi giữ gốc băm audit. Repo chưa có web. |
 | Bối cảnh | (1) Repo chưa có `web/`, `packages/api-client-ts/` dù ADR-007 và 31 §31.1 đã định. (2) `registry.yaml` không có khoảng cho phép, lớp duyệt và nhóm key; 40 nói khoảng nằm ở bảng cấu hình của chương sở hữu (19.12 yêu cầu 40 thêm `change_approval`, `group`). (3) Chưa có dịch vụ email và object storage cục bộ. (4) `audit_logs`, `audit_seals`, `config_entries` có từ slice 00; chưa có job niêm phong. |
 | Phương án | Theo từng mục ở phần Quyết định |
 | Khuyến nghị mặc định | Như phần Quyết định |
 | BLOCKER / NON-BLOCKER | NON-BLOCKER |
-| Chặn gì | HM-ADM-201, 501–506, 511, 513, 514 và phần nền của 507; AC-ADM-01…04, 11…22, 26…29, 33…36 với các phần dời đi ở mục 1 |
+| Chặn gì | HM-ADM-201, 501–506, 511, 513, 514 và phần nền của 507; AC-ADM-01…04, 11, 12, 14…22, 27…29, 33…36, 46 với các phần dời đi ở mục 1 và mục 24 |
 | Owner | Tech Lead; Safety Lead xem mục 3, 5, 6 |
 | Hạn | Slice 03 |
 | Quyết định · Ngày · Người quyết định · APR | Như dưới, 27/11/2026, agent theo APR-003 |
@@ -81,3 +81,64 @@
     - Thêm `POST /admin/staff/activations/options`: trả lời nhắc đăng ký khóa cho lời mời còn hạn. 19.6 chỉ ghi lệnh kích hoạt, nhưng challenge đăng ký phải có trước đó.
     - Lệnh kích hoạt dùng idempotency tự nhiên thay cho `Idempotency-Key`. Lời mời chỉ dùng được một lần, nên gửi lại sau khi thành công nhận 422 `ADM_INVITE_INVALID` như lời mời đã dùng; BFF đưa người dùng sang đăng nhập.
     - Lý do không dùng kho idempotency: kho này rollback lần sai mã cùng câu trả lời 422 được lưu, nên đếm 5 lần sai (S9) sẽ không bao giờ tới.
+
+## Bản 2 (28/11/2026)
+
+Lượt phản biện DEC-067 so với chương 19 và đợt review bảo mật phần 03a đã làm có 30 phát hiện. Mỗi phát hiện được một lượt độc lập khác kiểm lại; 20 phát hiện là thật. Các mục dưới đây ghi cách xử lý. Code của các mục 15–20 đã có cùng bản này.
+
+15. **Cổng của `/api/v1/admin`** (S3).
+    - Mọi route admin qua một cổng chạy trước mọi thứ khác: đọc body, kiểm phiên bản app, rate limit.
+    - Thiếu khóa BFF hoặc ngoài `adm.network.allowlist` thì nhận đúng 404 của router: cùng status, body và header với một đường không tồn tại.
+    - Gọi sai method ở bất kỳ đường nào cũng trả "Not Found" như vậy.
+16. **Rate limit lớp `adm`** (19.6 "mỗi nhân sự", P-F F.4).
+    - Đếm theo từng nhân sự; hai phiên của một người dùng chung một bộ đếm.
+    - Trước khi có phiên: đếm theo trình duyệt cùng địa chỉ. BFF gửi `X-Hm-Client-Id`, là SHA-256 của cookie CSRF của trình duyệt.
+    - Không đếm theo địa chỉ của BFF nữa. Trước đây mọi lượt đăng nhập dùng chung một bộ đếm, nên một client trong VPN có thể chặn đăng nhập của mọi người.
+17. **Khóa đăng nhập S7.**
+    - Lần sai chạm `adm.login.max_failures` thì tạo một dòng `staff_login_locks` (migration 0016). Khóa kéo dài đủ `adm.login.lock_minutes` kể từ lúc đó.
+    - Các lần thử của cùng một khóa và địa chỉ chờ nhau (advisory lock). Lần sai được ghi và audit trong chính transaction kiểm nó.
+    - Một khóa bị khóa quá 3 lần trong một ngày (giờ Việt Nam) thì cảnh báo on-call: metric `hangmu.admin.login_lock_bursts` và log `alert=staff_login_lock_burst`.
+    - `staff.login_failed` ghi người sở hữu khóa (nếu biết) và lý do.
+18. **Khóa bảo mật, không phải passkey** (S2, 19.10, 19.13 P-J J.7). Sửa mục 4.
+    - Khóa có cờ BE (đồng bộ giữa các thiết bị) bị từ chối khi kích hoạt và khi đăng nhập.
+    - Dữ liệu khóa hỏng là một lần sai được đếm và audit, không phải lỗi 500.
+    - Attestation `none` chỉ còn dùng cho local và ci. Trước khi nhân sự thật dùng staging, và chậm nhất khi xong 03b:
+      - đăng ký với attestation `direct`;
+      - kiểm chuỗi chứng thư tới root của hãng khóa;
+      - chỉ nhận AAGUID trong danh sách của môi trường.
+    - Danh sách AAGUID và root nhập khi dựng môi trường, cùng loại khóa công ty cấp (ASM-293). Danh sách trống ở staging hay production thì không kích hoạt được (fail closed).
+19. **Phiên** (S5, 19.4).
+    - Phiên hết hạn vì idle hay quá tối đa được ghi `expired` trước khi trả 401. Nâng idle timeout sau đó không làm phiên sống lại.
+    - Request mang `X-Hm-Background: 1` không tính là hoạt động, ví dụ ADM-02 tự làm mới mỗi `adm.dashboard.refresh_seconds`. Màn để không người vẫn hết phiên sau 15 phút. BFF chuyển tiếp header này. Đồng hồ phiên trên web không đặt lại với request đó.
+    - Luật idle 60 phút của ADM-17 làm cùng ADM-17 ở slice 12.
+    - `/admin/me` trả `session_idle_seconds` để web hiện đồng hồ phiên của 19.5.
+20. **Lời mời và khởi tạo** (S9, S13, S14, 19.4).
+    - Mã kích hoạt lưu dạng HMAC với pepper của server (`KeyedHash`, mục đích `staff_invite_code`). Bản sao của bảng không cho ra mã.
+    - Sai mã 5 lần thì lời mời bị hủy và nhân sự chuyển `expired`, theo 19.4.
+    - Lời mời mới cho email có hàng `expired` (chưa từng kích hoạt) dùng lại hàng đó: `expired → invited`, audit `staff.invited`. 19.4 không có cạnh này và 19.6 trả 409 khi email đã có, nên không có cạnh này thì người đó không bao giờ được mời lại. Làm cùng `POST /admin/staff/invites` ở 03b.
+    - `hangmu-admin bootstrap` chạy tuần tự: advisory lock, thêm unique index giữ một tài khoản break-glass. Vai trò cấp lúc khởi tạo có `scope = {"bootstrap": true}` và audit `staff.role_granted` với actor `system`. Audit `staff.bootstrap` ghi id của các tài khoản tạo ra.
+    - Lời mời khởi tạo hết hạn trước khi đủ hai SA: khắc phục theo runbook truy cập DB khẩn cấp (S14 câu cuối). Không chạy lại bootstrap khi đã có nhân sự (S13).
+    - Link và mã khởi tạo vẫn in ra terminal của người chạy lệnh, vì người này đã có quyền DB. Lời mời qua approval ở 03b gửi link qua `StaffMailer` và người mời đọc mã (S9).
+    - Id của mọi bảng nhân sự là UUIDv7 (HM-API-208).
+21. **Khoảng của key danh sách** (C11, 03c). Key kiểu danh sách không có khoảng ở chương sở hữu dùng khoảng mặc định:
+    - phần tử là chuỗi không trống, đã trim;
+    - không trùng;
+    - mỗi phần tử tối đa 200 ký tự;
+    - tối đa 1.000 phần tử.
+
+    Đổi các key này qua ADM-08 theo lớp duyệt của chúng: `prof.nickname.reserved`, `legal.name_denylist.press_terms`, `media.avatar.preset_ids`, `auth.phone.vn_mobile_prefixes`. Mục 8 vẫn giữ quy tắc "ngoài khoảng cần CR" cho key số.
+22. **Nhóm `cost` của C3** (03c, 03 §3.13).
+    - Gồm `ops.cost.*` và các key `ops.*.*_cost_cap_vnd`, ví dụ `ops.ai.daily_cost_cap_vnd`, `ops.sms.monthly_cost_cap_vnd`.
+    - Lớp duyệt `dual`, kể cả khi tiền tố `ops.*` không thuộc nhóm hai người.
+    - Mỗi key có test.
+23. **Kill switch theo trần chi phí** (C10, TC-ADM-015 nửa sau). Phần này dời sang slice 13, cùng module AI:
+    - hệ thống tự dừng khi chạm trần;
+    - tự chạy lại lúc 00:00;
+    - SA chạy lại trước 00:00 chỉ khi trần còn dư.
+
+    Mục 9 ở 03c chỉ làm dừng và chạy lại bởi người.
+24. **Phân bổ AC** (sửa mục 1).
+    - AC-ADM-13 (bật xem PII với step-up) dời theo endpoint bật xem PII ở slice 07. Ở 03, cơ chế step-up và gửi lại cùng Idempotency-Key được test trên các lệnh nhạy cảm của 03: duyệt approval, sửa cấu hình, kill switch (TC-ADM-007).
+    - AC-ADM-26 dời theo endpoint `/admin/users/*` (slice 05, 07) và khối ADM-02 của analyst (slice 16). Ở 03, analyst bị 403 ở mọi endpoint admin đã có, qua ma trận TC-ADM-001.
+    - AC-ADM-46 (CO đề xuất `minr.playtime.*` và bật AI cho trẻ không bằng chứng) vào 03c, vì chỉ dùng ADM-08, C5, C6 và các key đã có trong registry.
+    - HM-ADM-510 (4-eyes của kết quả trận, chấm điểm thủ công, luật chấm, KB) làm ở slice của chương sở hữu: 08, 10, 13.

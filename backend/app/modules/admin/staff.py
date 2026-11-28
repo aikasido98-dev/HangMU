@@ -27,7 +27,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from http import HTTPStatus
 from typing import Any
-from uuid import UUID, uuid4
+from uuid import UUID, uuid7
 
 from fastapi import Request
 from sqlalchemy import text
@@ -136,7 +136,7 @@ class StaffSessions:
         self, session: AsyncSession, staff: UUID, ip: str, user_agent: str | None
     ) -> tuple[UUID, str, datetime]:
         """A new session right after a WebAuthn check; returns its id, token and end."""
-        now, session_id, token = self._clock.now(), uuid4(), secrets.token_urlsafe(32)
+        now, session_id, token = self._clock.now(), uuid7(), secrets.token_urlsafe(32)
         expires = now + timedelta(hours=int(self._config.value("adm.session.max_hours")))
         agent = hashlib.sha256(user_agent.encode()).digest() if user_agent else None
         params = {"id": session_id, "staff": staff, "hash": token_hash(token), "now": now}
