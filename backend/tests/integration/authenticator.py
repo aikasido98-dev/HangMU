@@ -28,6 +28,11 @@ class SoftKey:
     raw_id: bytes = field(default_factory=lambda: os.urandom(16))
     private: ec.EllipticCurvePrivateKey = field(default_factory=_private)
     count: int = 0
+    synced: bool = False  # a passkey kept in a cloud account: BE and BS set (refused by S2)
+
+    @property
+    def _backup(self) -> int:
+        return 0x18 if self.synced else 0
 
     def cose(self) -> bytes:
         """The public key as COSE (EC2, ES256, P-256), as the server stores it."""
@@ -40,7 +45,7 @@ class SoftKey:
     ) -> dict[str, Any]:
         """What navigator.credentials.get returns for ``options`` (the server's public_key)."""
         self.count += 1
-        flags = 0x05 if verified else 0x01  # UP | UV, or UP alone
+        flags = (0x05 if verified else 0x01) | self._backup  # UP | UV, or UP alone
         rp = hashlib.sha256(RP_ID.encode()).digest()
         authenticator = rp + bytes([flags]) + struct.pack(">I", self.count)
         client = json.dumps(
@@ -70,7 +75,7 @@ class SoftKey:
         self, options: dict[str, Any], *, verified: bool = True, origin: str = ORIGIN
     ) -> dict[str, Any]:
         """What navigator.credentials.create returns for ``options``, attestation "none"."""
-        flags = 0x45 if verified else 0x41  # UP | UV | AT, or without UV
+        flags = (0x45 if verified else 0x41) | self._backup  # UP | UV | AT, or without UV
         rp = hashlib.sha256(RP_ID.encode()).digest()
         attested = bytes(16) + struct.pack(">H", len(self.raw_id)) + self.raw_id + self.cose()
         authenticator = rp + bytes([flags]) + struct.pack(">I", 0) + attested

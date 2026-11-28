@@ -106,6 +106,15 @@ async def test_a_cloned_key_whose_counter_goes_back_is_refused(w: SimpleNamespac
     assert error(await sign_in(w, key)) == (401, "ADM_WEBAUTHN_FAILED")
 
 
+async def set_config(w: SimpleNamespace, key: str, value: str) -> None:
+    await w.sql("UPDATE config_entries SET value = :v WHERE key = :k", v=value, k=key)
+    assert await w.app.state.config.refresh()
+
+
+async def fail(w: SimpleNamespace, key: SoftKey) -> tuple[int, str]:
+    return error(await sign_in(w, key, verified=False))
+
+
 @pytest.mark.anyio
 async def test_tc_adm_008_five_failures_lock_the_key_and_address_for_15_minutes(
     w: SimpleNamespace,
@@ -113,12 +122,93 @@ async def test_tc_adm_008_five_failures_lock_the_key_and_address_for_15_minutes(
     person, key = await w.staff("analyst"), SoftKey()
     await enroll(w, person, key)
     for _ in range(5):
-        assert error(await sign_in(w, key, verified=False)) == (401, "ADM_WEBAUTHN_FAILED")
+        assert await fail(w, key) == (401, "ADM_WEBAUTHN_FAILED")
     locked = await sign_in(w, key)
     assert error(locked) == (429, "RATE_LIMITED") and int(locked.headers["Retry-After"]) > 0
     assert await audited(w, "staff.login_failed") == 5
     w.clock.advance(timedelta(minutes=15, seconds=1))
     assert (await sign_in(w, key)).status_code == 200
+
+
+@pytest.mark.anyio
+async def test_s7_the_lock_lasts_lock_minutes_from_the_fifth_failure(w: SimpleNamespace) -> None:
+    person, key = await w.staff("analyst"), SoftKey()
+    await enroll(w, person, key)
+    await set_config(w, "adm.login.lock_minutes", "30")
+    for _ in range(5):  # 09:00, 09:03 … 09:12: the oldest leaves the 15 minutes at 09:15
+        assert await fail(w, key) == (401, "ADM_WEBAUTHN_FAILED")
+        w.clock.advance(timedelta(minutes=3))
+    w.clock.advance(timedelta(minutes=1))  # 09:16
+    assert error(await sign_in(w, key)) == (429, "RATE_LIMITED")
+    w.clock.advance(timedelta(minutes=25))  # 09:41, 29 minutes after the lock
+    assert error(await sign_in(w, key)) == (429, "RATE_LIMITED")
+    w.clock.advance(timedelta(minutes=1, seconds=1))
+    assert (await sign_in(w, key)).status_code == 200
+
+
+@pytest.mark.anyio
+async def test_s7_parallel_attempts_cannot_pass_the_count(w: SimpleNamespace) -> None:
+    person, key = await w.staff("analyst"), SoftKey()
+    await enroll(w, person, key)
+    answers = await asyncio.gather(*(fail(w, key) for _ in range(8)))
+    assert sorted(answers).count((401, "ADM_WEBAUTHN_FAILED")) == 5
+    assert sorted(answers).count((429, "RATE_LIMITED")) == 3
+    locks = await w.sql("SELECT count(*) FROM staff_login_locks")
+    assert locks.scalar_one() == 1
+
+
+@pytest.mark.anyio
+async def test_s7_a_fourth_lock_in_a_day_alerts_on_call(
+    w: SimpleNamespace, caplog: pytest.LogCaptureFixture
+) -> None:
+    person, key = await w.staff("analyst"), SoftKey()
+    await enroll(w, person, key)
+    for lock in range(4):
+        for _ in range(5):
+            await fail(w, key)
+        alerts = [r for r in caplog.records if getattr(r, "alert", "") == "staff_login_lock_burst"]
+        assert len(alerts) == (1 if lock == 3 else 0)
+        w.clock.advance(timedelta(minutes=16))
+
+
+@pytest.mark.anyio
+async def test_a_malformed_credential_is_a_counted_failure_not_a_crash(
+    w: SimpleNamespace,
+) -> None:
+    person, key = await w.staff("analyst"), SoftKey()
+    await enroll(w, person, key)
+    options = (await w.client.post("/admin/auth/webauthn/options", headers=w.headers())).json()
+    credential = key.assertion(options["public_key"])
+    del credential["response"]["signature"]
+    credential["response"]["userHandle"] = "not base64url!"
+    body = {"challenge_id": options["challenge_id"], "credential": credential}
+    sent = await w.client.post("/admin/auth/webauthn/verify", json=body, headers=w.headers())
+    assert error(sent) == (401, "ADM_WEBAUTHN_FAILED")
+    rows = await w.sql(
+        "SELECT target_id, changes->>'reason' FROM audit_logs WHERE action = 'staff.login_failed'"
+    )
+    assert [tuple(row) for row in rows] == [(str(person), "invalid_assertion")]
+    spent = await w.sql("SELECT used_at IS NOT NULL FROM staff_webauthn_challenges")
+    assert spent.scalar_one() is True
+
+
+@pytest.mark.anyio
+async def test_s2_a_synced_passkey_is_not_a_security_key(w: SimpleNamespace) -> None:
+    person, key = await w.staff("analyst"), SoftKey(synced=True)
+    await enroll(w, person, key)
+    assert error(await sign_in(w, key)) == (401, "ADM_WEBAUTHN_FAILED")
+
+
+@pytest.mark.anyio
+async def test_s14_a_try_with_the_sealed_key_names_the_account(w: SimpleNamespace) -> None:
+    vault, key = await w.staff("super_admin", status="sealed"), SoftKey()
+    await enroll(w, vault, key)
+    assert error(await sign_in(w, key)) == (401, "ADM_WEBAUTHN_FAILED")
+    rows = await w.sql(
+        "SELECT actor_type, target_id, changes->>'reason' FROM audit_logs"
+        " WHERE action = 'staff.login_failed'"
+    )
+    assert [tuple(row) for row in rows] == [("system", str(vault), "account_not_active")]
 
 
 @pytest.mark.anyio
