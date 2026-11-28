@@ -851,7 +851,7 @@ export const getActivateStaffUrl = () => {
 }
 
 /**
- * Link một lần, mã 8 ký tự do người mời đọc trực tiếp, hạn `adm.invite.ttl_hours`; sai mã 5 lần thì lời mời bị hủy (S9). Có thể khai tài khoản app của chính mình (HM-ADM-513). Không có đường mật khẩu, SMS hay TOTP (AC-ADM-03). Lời mời chỉ dùng một lần: gửi lại sau khi thành công nhận 422 như lời mời đã dùng, BFF đưa người dùng sang đăng nhập (idempotent tự nhiên, DEC-067 mục 14).
+ * Link một lần, mã 8 ký tự do người mời đọc trực tiếp, hạn `adm.invite.ttl_hours`; sai mã 5 lần thì lời mời bị hủy và nhân sự chuyển `expired` (S9, 19.4). Khóa đồng bộ giữa các thiết bị (passkey) hay dữ liệu khóa hỏng: 401 `ADM_WEBAUTHN_FAILED`, lời mời vẫn dùng được (S2). Có thể khai tài khoản app của chính mình (HM-ADM-513). Không có đường mật khẩu, SMS hay TOTP (AC-ADM-03). Lời mời chỉ dùng một lần: gửi lại sau khi thành công nhận 422 như lời mời đã dùng, BFF đưa người dùng sang đăng nhập (idempotent tự nhiên, DEC-067 mục 14).
  * @summary Kích hoạt nhân sự bằng link, mã và khóa bảo mật (ADM-01)
  */
 export const activateStaff = async (staffActivation: StaffActivation, options?: Parameters<typeof hmFetch>[1]): Promise<activateStaffResponse> => {
@@ -904,7 +904,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ActivateStaffMutationVariables = {data: StaffActivation}
 
     /**
- * Link một lần, mã 8 ký tự do người mời đọc trực tiếp, hạn `adm.invite.ttl_hours`; sai mã 5 lần thì lời mời bị hủy (S9). Có thể khai tài khoản app của chính mình (HM-ADM-513). Không có đường mật khẩu, SMS hay TOTP (AC-ADM-03). Lời mời chỉ dùng một lần: gửi lại sau khi thành công nhận 422 như lời mời đã dùng, BFF đưa người dùng sang đăng nhập (idempotent tự nhiên, DEC-067 mục 14).
+ * Link một lần, mã 8 ký tự do người mời đọc trực tiếp, hạn `adm.invite.ttl_hours`; sai mã 5 lần thì lời mời bị hủy và nhân sự chuyển `expired` (S9, 19.4). Khóa đồng bộ giữa các thiết bị (passkey) hay dữ liệu khóa hỏng: 401 `ADM_WEBAUTHN_FAILED`, lời mời vẫn dùng được (S2). Có thể khai tài khoản app của chính mình (HM-ADM-513). Không có đường mật khẩu, SMS hay TOTP (AC-ADM-03). Lời mời chỉ dùng một lần: gửi lại sau khi thành công nhận 422 như lời mời đã dùng, BFF đưa người dùng sang đăng nhập (idempotent tự nhiên, DEC-067 mục 14).
  * @summary Kích hoạt nhân sự bằng link, mã và khóa bảo mật (ADM-01)
  */
 export const useActivateStaff = <TError = ErrorType<RateLimitedResponse | ErrorResponse>,

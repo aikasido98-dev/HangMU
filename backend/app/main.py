@@ -132,7 +132,8 @@ def _attach_commands(app: FastAPI, database: Database | None, http: httpx2.Async
         ),
     )
     sms = sms_sender_for(settings, registry.value("qa.test_hooks.allowed_envs"), http)
-    deps = AuthDeps(database, key_material(settings), config, clock, sms, app.state.rate_limiter)
+    app.state.keys = key_material(settings)
+    deps = AuthDeps(database, app.state.keys, config, clock, sms, app.state.rate_limiter)
     app.state.otp = OtpService(deps)
     ttl = timedelta(minutes=registry.value("auth.access_token.ttl_minutes"))
     tokens = TokenSigner(signing_keys(settings), clock, ttl)
@@ -194,7 +195,7 @@ def _attach_admin(app: FastAPI, database: Database | None) -> None:
     deps = StaffDeps(database, config, clock, app.state.staff_sessions, app.state.staff_permissions)
     relying_party = _relying_party(app.state.settings)
     app.state.security_keys = SecurityKeys(deps, relying_party)
-    app.state.invites = Invites(deps, relying_party)
+    app.state.invites = Invites(deps, relying_party, app.state.keys.otp)
 
 
 def _include_routers(app: FastAPI) -> None:

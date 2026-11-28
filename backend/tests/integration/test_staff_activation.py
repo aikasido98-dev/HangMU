@@ -2,6 +2,7 @@
 TC-ADM-030; DEC-067 items 6, 14)."""
 
 import asyncio
+import hashlib
 import sys
 from collections.abc import AsyncIterator
 from datetime import timedelta
@@ -75,12 +76,39 @@ async def test_s13_bootstrap_invites_two_super_admin_and_seals_the_vault_once(
         ("invited", False),
         ("sealed", True),
     ]
-    roles = await w.sql("SELECT role_code, granted_by <> staff_id FROM staff_role_assignments")
-    assert sorted(tuple(row) for row in roles) == [("super_admin", True)] * 3
-    audited = await w.sql("SELECT count(*) FROM audit_logs WHERE action = 'staff.bootstrap'")
-    assert audited.scalar_one() == 1
+    roles = await w.sql(
+        "SELECT role_code, granted_by <> staff_id, scope->>'bootstrap' FROM staff_role_assignments"
+    )
+    assert sorted(tuple(row) for row in roles) == [("super_admin", True, "true")] * 3
+    audited = await w.sql(
+        "SELECT action, count(*) FROM audit_logs WHERE action LIKE 'staff.%' GROUP BY action"
+    )
+    assert dict(tuple(row) for row in audited) == {"staff.bootstrap": 1, "staff.role_granted": 3}
+    named = await w.sql("SELECT changes FROM audit_logs WHERE action = 'staff.bootstrap'")
+    assert named.scalar_one()["break_glass"] == str(made[2].staff_id)
     with pytest.raises(RuntimeError, match="already"):
         await w.app.state.invites.bootstrap(ADMINS, GLASS)
+
+
+@pytest.mark.anyio
+async def test_s13_two_bootstraps_at_once_make_one_set_of_staff(w: SimpleNamespace) -> None:
+    other = [("chi@hangmu.test", "Chi Thử"), ("dung@hangmu.test", "Dũng Thử")]
+    runs = await asyncio.gather(
+        w.app.state.invites.bootstrap(ADMINS, GLASS),
+        w.app.state.invites.bootstrap(other, ("vault2@hangmu.test", "Break-glass 2")),
+        return_exceptions=True,
+    )
+    assert sorted(type(run).__name__ for run in runs) == ["RuntimeError", "list"]
+    assert (await w.sql("SELECT count(*) FROM staff_users")).scalar_one() == 3
+
+
+@pytest.mark.anyio
+async def test_s9_the_code_is_kept_as_a_keyed_hash(w: SimpleNamespace) -> None:
+    first, _, _ = await w.app.state.invites.bootstrap(ADMINS, GLASS)
+    stored = await w.sql(
+        "SELECT activation_code_hash FROM staff_invites WHERE staff_id = :s", s=first.staff_id
+    )
+    assert bytes(stored.scalar_one()) != hashlib.sha256(first.code.encode()).digest()
 
 
 @pytest.mark.anyio
@@ -107,8 +135,35 @@ async def test_ac_adm_35_five_wrong_codes_cancel_and_25_hours_expire(w: SimpleNa
         wrong = await activate(w, second, SoftKey(), code="AAAAAAAA")
         assert error(wrong) == (422, "ADM_INVITE_INVALID")
     assert error(await activate(w, second, SoftKey())) == (422, "ADM_INVITE_INVALID")
+    status = await w.sql("SELECT status FROM staff_users WHERE id = :i", i=second.staff_id)
+    assert status.scalar_one() == "expired"  # 19.4 invited -> expired
     w.clock.advance(timedelta(hours=25))
     assert error(await activate(w, first, SoftKey())) == (422, "ADM_INVITE_INVALID")
+
+
+@pytest.mark.anyio
+async def test_s2_a_synced_or_malformed_key_is_refused_and_the_invite_still_works(
+    w: SimpleNamespace,
+) -> None:
+    first, _, _ = await w.app.state.invites.bootstrap(ADMINS, GLASS)
+    assert error(await activate(w, first, SoftKey(synced=True))) == (401, "ADM_WEBAUTHN_FAILED")
+    start = await w.client.post(
+        "/admin/staff/activations/options", json={"token": first.token}, headers=w.headers()
+    )
+    options = start.json()
+    broken = SoftKey().attestation(options["public_key"])
+    broken["response"]["attestationObject"] = "not-cbor"
+    body = {
+        "token": first.token,
+        "activation_code": first.code,
+        "challenge_id": options["challenge_id"],
+        "attestation": broken,
+    }
+    sent = await w.client.post("/admin/staff/activations", json=body, headers=w.headers())
+    assert error(sent) == (401, "ADM_WEBAUTHN_FAILED")
+    spent = await w.sql("SELECT count(*) FROM staff_webauthn_challenges WHERE used_at IS NULL")
+    assert spent.scalar_one() == 0  # every prompt was spent
+    assert (await activate(w, first, SoftKey())).status_code == 201
 
 
 @pytest.mark.anyio

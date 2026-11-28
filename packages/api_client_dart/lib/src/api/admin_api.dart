@@ -26,7 +26,7 @@ class AdminApi {
   const AdminApi(this._dio);
 
   /// Kích hoạt nhân sự bằng link, mã và khóa bảo mật (ADM-01)
-  /// Link một lần, mã 8 ký tự do người mời đọc trực tiếp, hạn &#x60;adm.invite.ttl_hours&#x60;; sai mã 5 lần thì lời mời bị hủy (S9). Có thể khai tài khoản app của chính mình (HM-ADM-513). Không có đường mật khẩu, SMS hay TOTP (AC-ADM-03). Lời mời chỉ dùng một lần: gửi lại sau khi thành công nhận 422 như lời mời đã dùng, BFF đưa người dùng sang đăng nhập (idempotent tự nhiên, DEC-067 mục 14).
+  /// Link một lần, mã 8 ký tự do người mời đọc trực tiếp, hạn &#x60;adm.invite.ttl_hours&#x60;; sai mã 5 lần thì lời mời bị hủy và nhân sự chuyển &#x60;expired&#x60; (S9, 19.4). Khóa đồng bộ giữa các thiết bị (passkey) hay dữ liệu khóa hỏng: 401 &#x60;ADM_WEBAUTHN_FAILED&#x60;, lời mời vẫn dùng được (S2). Có thể khai tài khoản app của chính mình (HM-ADM-513). Không có đường mật khẩu, SMS hay TOTP (AC-ADM-03). Lời mời chỉ dùng một lần: gửi lại sau khi thành công nhận 422 như lời mời đã dùng, BFF đưa người dùng sang đăng nhập (idempotent tự nhiên, DEC-067 mục 14).
   ///
   /// Parameters:
   /// * [staffActivation] 
