@@ -10,6 +10,21 @@
     "start": "Tham gia hoặc đăng nhập",
     "install": "Cài Hang MU lên điện thoại"
   },
+  "pwa": {
+    "updateReady": "Đã có bản mới của Hang MU.",
+    "reload": "Tải lại",
+    "install": "Cài Hang MU",
+    "installGuideTitle": "Cài Hang MU lên điện thoại",
+    "installGuideIos": "Trên iPhone, iPad: mở trang này bằng Safari, chạm nút Chia sẻ, rồi chọn \"Thêm vào MH chính\".",
+    "installGuideAndroid": "Trên Android: mở trang này bằng Chrome, chạm menu ⋮, rồi chọn \"Cài đặt ứng dụng\" hoặc \"Thêm vào màn hình chính\".",
+    "installGuideDesktop": "Trên máy tính: Chrome và Edge có nút cài ở thanh địa chỉ.",
+    "installed": "Hang MU đã được cài trên thiết bị này."
+  },
+  "offline": {
+    "title": "Không có kết nối mạng",
+    "body": "Kiểm tra mạng rồi thử lại. Bản nháp bạn đang viết vẫn được giữ trên máy.",
+    "retry": "Thử lại"
+  },
   "environment": {
     "local": "MÁY CỤC BỘ",
     "ci": "KIỂM THỬ",

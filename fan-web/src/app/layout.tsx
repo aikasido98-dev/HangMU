@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
 import { EnvRibbon } from '@/components/env-ribbon';
+import { ServiceWorker } from '@/components/pwa/service-worker';
 
 import { Providers } from './providers';
 
@@ -42,6 +43,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <NextIntlClientProvider>
           <EnvRibbon environment={process.env.HM_ENVIRONMENT} />
           <Providers>{children}</Providers>
+          <ServiceWorker />
         </NextIntlClientProvider>
       </body>
     </html>
