@@ -4,7 +4,7 @@ File này cho PO theo dõi sản phẩm đã làm tới đâu. Agent cập nhậ
 
 **Cập nhật lần cuối:** 01/12/2026
 **Nhánh đang làm:** `feat/s03-admin` (admin và nền web cho fan)
-**`main` đang ở:** `08ef8ef`. Mọi commit trên `main` đã qua `just check` trong bản export sạch.
+**`main` đang ở:** `7406321`. Mọi commit trên `main` đã qua `just check` trong bản export sạch.
 
 ## 1. Tóm tắt
 
@@ -12,13 +12,20 @@ File này cho PO theo dõi sản phẩm đã làm tới đâu. Agent cập nhậ
   - Không làm app iOS và Android nữa.
   - Fan dùng một bản web chạy tốt trên máy tính, laptop và trình duyệt điện thoại, và cài được ra màn hình chính điện thoại để dùng như app (PWA).
   - App Flutter đã làm được lưu lại nguyên vẹn (tag `archive/flutter-mobile`) và rời khỏi code đang phát triển.
-- **Tổng tiến độ MVP: khoảng 8%.** Trước khi đổi phạm vi là 17%, tính theo app.
+- **Tổng tiến độ MVP: khoảng 10%** (sáng 01/12: 8%). Trước khi đổi phạm vi là 17%, tính theo app.
   - Mức giảm là vì 18 màn app của slice 01, 02 và 4 màn của slice 04 phải làm lại trên web.
   - Backend của các slice đó giữ nguyên và vẫn được tính.
   - Cách tính ở mục 7.
 - **Tiến độ sẽ lên nhanh lại.** Backend của slice 01, 02, 04 đã xong và đã kiểm. Các màn web chỉ cần làm một lần cho mọi thiết bị. Mỗi lần kiểm cũng nhanh hơn vì không còn bước build Flutter.
 - **Đang làm:**
-  - **W0, nền web cho fan.** Đã có khung `fan-web/`, cài ra màn hình chính, chạy được khi mất mạng. Còn lại: phiên đăng nhập qua BFF, khung điều hướng theo khổ màn, test E2E.
+  - **W0, nền web cho fan.** Gần xong:
+    - đã có khung `fan-web/`;
+    - cài ra màn hình chính, chạy được khi mất mạng;
+    - phiên đăng nhập qua BFF: token không bao giờ tới trình duyệt; mất mạng lúc làm mới phiên không đăng xuất;
+    - backend nhận bản web.
+
+    Còn: khung điều hướng theo khổ màn, test E2E.
+  - **W1, đăng nhập trên web.** Đã có đủ màn: chào, số điện thoại, mã OTP (trình duyệt tự điền từ SMS), họ tên và ngày sinh, điều khoản, nickname, xác nhận chủ tài khoản. Đang kiểm trong bản export sạch.
   - **Slice 03, admin nền.** Đã sửa xong các lỗi của đợt review độc lập; còn màn đăng nhập ADM-01 và E2E.
 - **Chờ PO, Compliance:**
   - CR-292, CR-293, CR-294;
@@ -58,8 +65,8 @@ Theo kế hoạch ở spec 31 §31.6, thêm W0 theo CR-295.
 | Slice | Nội dung | Trạng thái |
 | --- | --- | --- |
 | 00 | Repo, CI, cấu hình và flag, idempotency, audit, outbox, Register | Xong |
-| W0 | Nền web cho fan: khung, PWA, phiên qua BFF, bố cục theo khổ màn, E2E | **Đang làm, khoảng 35%** (mục 4) |
-| 01 | Đăng ký, đăng nhập bằng OTP, phiên, kiểm tuổi, mã mời beta | Backend xong (Hành trình 1, 2 pass ở API). Màn web làm ở W1 |
+| W0 | Nền web cho fan: khung, PWA, phiên qua BFF, bố cục theo khổ màn, E2E | **Đang làm, khoảng 80%** (mục 4) |
+| 01 | Đăng ký, đăng nhập bằng OTP, phiên, kiểm tuổi, mã mời beta | Backend xong. Màn web đăng nhập và onboarding xong (W1), còn E2E và màn tài khoản |
 | 02 | Hồ sơ, nickname, mức hiển thị, theo dõi | Backend xong (ma trận mức hiển thị pass). Màn web làm ở W2 |
 | 03 | Admin nền: staff, MFA, phân quyền, xem audit, cấu hình duyệt hai người | **Đang làm, khoảng 30%** (mục 5) |
 | 04 | Bài viết chữ, bảng tin, bình luận, Like, chia sẻ | Backend xong, đã review. Màn web làm ở W4 |
@@ -74,11 +81,13 @@ Theo kế hoạch ở spec 31 §31.6, thêm W0 theo CR-295.
 - [x] Khung `fan-web/` (Next.js, cùng bộ công cụ với admin), trang chào cho khách chưa đăng nhập.
 - [x] Cài ra màn hình chính: manifest, icon (thiết kế hư cấu, không logo CLB), trang hướng dẫn cài.
 - [x] Service worker: trang ngoại tuyến; không bao giờ lưu dữ liệu cá nhân vào cache; có bản mới thì hiện "Tải lại".
+- [x] Phiên đăng nhập qua BFF: token trong cookie mã hóa, tự làm mới, CSRF, mã trình duyệt. Mất mạng lúc làm mới thì giữ phiên.
+- [x] Backend nhận `X-Platform: web`; chính sách phiên bản của bản web; độ dài mã OTP lấy từ cấu hình.
+- [x] Chưa đăng nhập mà mở trang cần đăng nhập thì sang trang chào, đăng nhập xong quay lại đúng trang đó.
+- [x] W1: màn chào, số điện thoại, mã OTP, họ tên và ngày sinh, điều khoản, nickname, xác nhận chủ tài khoản (37 test web).
 
 Còn lại:
 
-- [ ] Phiên đăng nhập qua BFF: token trong cookie mã hóa, tự làm mới, CSRF, mã trình duyệt.
-- [ ] Backend nhận `X-Platform: web` và chính sách phiên bản của bản web.
 - [ ] Khung điều hướng theo ba khổ màn.
 - [ ] Test E2E nền: Chromium khổ máy tính và khổ điện thoại, WebKit khổ điện thoại.
 
@@ -127,7 +136,7 @@ Còn lại:
    - slice 04 tính 60%: backend xong và đã review; màn web chưa làm. Màn hình tính 0%;
    - slice 03 tính 30%; màn hình admin tính 10%.
 
-Kết quả hôm nay: (11,7% + 10,2% + 8,8% + 0,5%) / 4 ≈ **8%**.
+Kết quả hôm nay: (12,3% + 10,5% + 9,1% + 6,4%) / 4 ≈ **10%**. Slice 00–02 nay tính 75%: thêm 7 màn web của slice 01, mỗi màn tính 80% vì chưa kiểm xong và chưa có E2E.
 
 ## 8. Việc chờ PO và Compliance
 
@@ -155,6 +164,7 @@ Không việc nào trong bảng chặn việc đang làm.
 
 | Ngày | Nội dung |
 | --- | --- |
+| 01/12/2026 (tối) | Nền web: phiên qua BFF, backend nhận bản web, chuyển về đúng trang sau đăng nhập. W1: 7 màn đăng nhập và onboarding trên web, 37 test web xanh. `main` lên `7406321` (2 commit admin đã kiểm). 16 commit của đợt đổi phạm vi đang được kiểm. |
 | 01/12/2026 | **Đổi phạm vi theo PO:** bỏ app iOS và Android, làm một bản web responsive cài được như app (APR-004, CR-295, ADR-013). Lưu trữ app Flutter; `just check` bỏ bước Flutter. Dựng khung `fan-web/` cùng phần cài ra màn hình chính, trang ngoại tuyến và báo bản mới. 6 commit admin vào `main` (lên `08ef8ef`). Sửa xong các lỗi review của admin 03a (DEC-067 bản 2). Tính lại tiến độ theo phạm vi mới: khoảng 8%. |
 | 28/11/2026 | 14 commit đã kiểm vào `main`: 2 commit sửa app slice 04 và 12 commit admin 03a. Ba commit admin trượt test vì thiếu biến môi trường mới trong `.env.example`; agent sửa lại ba commit đó trên nhánh trước khi vào `main`. 6 commit mới (5 web, 1 backend): hàm gọi API chung, BFF, CSP, `/admin/me` trả thời gian chờ của phiên, chuỗi lỗi và đồng hồ phiên, thanh nhân sự. Đợt review độc lập: 37 phát hiện từ 3 nhóm, đang kiểm chứng. |
 | 27/11/2026 (chiều) | 15 commit app slice 04 qua kiểm, `main` lên `213d042`. Bắt đầu slice 03: DEC-067, khung web, bảng dữ liệu nhân sự, phiên, đăng nhập bằng khóa bảo mật, lời mời và kích hoạt. |
