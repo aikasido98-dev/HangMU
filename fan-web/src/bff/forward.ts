@@ -138,6 +138,23 @@ async function answer(upstream: Response, route: string, outcome: Outcome, confi
   return settle(response, outcome, config);
 }
 
+/** GET /bff/session: who is signed in, as the access token says (`sub`, `age_band`, `scope`),
+ * read on the server. Only to shape screens, such as the composer of a member under 13; the API
+ * checks every write itself (12 R38). The token itself never leaves the BFF. */
+export function sessionInfo(request: NextRequest, config: FanBffConfig | null) {
+  if (!config) return envelope(503, 'SERVICE_UNAVAILABLE');
+  const session = open(request.cookies.get(SESSION_COOKIE)?.value, config.sessionKey);
+  const payload = session?.access.split('.')[1];
+  if (!payload) return envelope(401, 'AUTH_REQUIRED');
+  try {
+    const claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    const shown = { user_id: claims.sub, age_band: claims.age_band, scope: claims.scope };
+    return NextResponse.json(shown, { headers: { 'Cache-Control': 'no-store' } });
+  } catch {
+    return envelope(401, 'AUTH_REQUIRED');
+  }
+}
+
 /** POST /bff/session/renew: new tokens now, after a step that changes the session's scope (the
  * nickname that ends onboarding, the owner check; 10 §10.3, ASM-395). */
 export async function renewNow(request: NextRequest, config: FanBffConfig | null) {
