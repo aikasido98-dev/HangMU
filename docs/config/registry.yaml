@@ -435,11 +435,19 @@ app.latest_version.ios:  # DEC-062 (APR-003)
   value: "1.0.0"
   unit: ""
   owner_chapter: "10"
+app.latest_version.web:  # CR-295 (APR-004), ADR-013 item 8
+  value: "1.0.0"
+  unit: ""
+  owner_chapter: "10"
 app.min_supported_version.android:  # DEC-062 (APR-003)
   value: "1.0.0"
   unit: ""
   owner_chapter: "10"
 app.min_supported_version.ios:  # DEC-062 (APR-003)
+  value: "1.0.0"
+  unit: ""
+  owner_chapter: "10"
+app.min_supported_version.web:  # CR-295 (APR-004), ADR-013 item 8
   value: "1.0.0"
   unit: ""
   owner_chapter: "10"

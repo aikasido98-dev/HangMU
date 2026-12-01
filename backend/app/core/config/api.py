@@ -23,6 +23,7 @@ _log = logging.getLogger("hangmu.config")
 APP_VERSION = r"^[0-9]{1,4}(\.[0-9]{1,4}){0,2}([-+][0-9A-Za-z.-]{1,32})?$"
 _NUMBERS = re.compile(r"[0-9]+")
 NAV_03 = frozenset({"/api/v1/app/version-policy", "/api/v1/config"})  # what the update screen needs
+PLATFORMS = ("ios", "android", "web")  # web: the fan web app and its PWA (CR-295, ADR-013)
 
 
 def version_key(version: str) -> tuple[int, int, int] | None:
@@ -48,7 +49,7 @@ async def get_config(request: Request) -> Response:
 @router.get("/app/version-policy", openapi_extra=limit_class_of(LimitClass.READ))
 async def version_policy(
     request: Request,
-    platform: Annotated[Literal["ios", "android"], Query()],
+    platform: Annotated[Literal["ios", "android", "web"], Query()],
     app_version: Annotated[str, Query(max_length=48, pattern=APP_VERSION)],
 ) -> dict[str, object]:
     """NAV-03: an installed version below ``min_supported`` must update before anything else."""
@@ -63,11 +64,12 @@ async def version_policy(
 
 
 async def require_supported_app(request: Request) -> None:
-    """HM-API-207: a mobile app below ``app.min_supported_version.<platform>`` gets 426 except on
-    the reads NAV-03 needs. Callers without ``X-Platform`` (admin web, tools) are not checked."""
+    """HM-API-207: a client below ``app.min_supported_version.<platform>`` gets 426 except on the
+    reads NAV-03 needs; the fan web sends ``web`` with its build (CR-295), and a 426 makes it load
+    the new build. Callers without ``X-Platform`` (admin web, tools) are not checked."""
     platform, version = request.headers.get("x-platform"), request.headers.get("x-app-version")
     path = request.url.path
-    if platform not in ("ios", "android") or version is None or not path.startswith("/api/v1/"):
+    if platform not in PLATFORMS or version is None or not path.startswith("/api/v1/"):
         return
     config: ConfigService = request.app.state.config
     minimum = str(config.value(f"app.min_supported_version.{platform}"))

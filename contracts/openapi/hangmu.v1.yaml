@@ -8,7 +8,8 @@ info:
     (HM-ID có trong docs/requirements/register.yaml), `x-nfr-class` (spec 03 §3.12) và
     `x-rate-limit-class` (spec 03 §3.2.3, kèm response 429 `RateLimited`).
     Trường JSON snake_case; thời gian RFC 3339 UTC có `Z` và mili giây; ID là UUIDv7.
-    App di động gửi `X-Platform` (`ios`, `android`) và `X-App-Version` với mọi request; bản cài
+    Client của fan gửi `X-Platform` (`web` theo CR-295; `ios`, `android` của app cũ) và
+    `X-App-Version` với mọi request; bản cài
     thấp hơn `app.min_supported_version.<platform>` nhận 426 `APP_VERSION_UNSUPPORTED` ở mọi
     operation trừ `getAppVersionPolicy` và `getConfig` (HM-API-207, DEC-062).
 servers:
@@ -1300,7 +1301,7 @@ paths:
         - name: platform
           in: query
           required: true
-          schema: {type: string, enum: [ios, android]}
+          schema: {type: string, enum: [ios, android, web]}
         - name: app_version
           in: query
           required: true
@@ -1629,8 +1630,10 @@ components:
       name: X-Platform
       in: header
       required: false
-      description: Nền tảng của app di động; cùng `X-App-Version` quyết định 426 (HM-API-207)
-      schema: {type: string, enum: [ios, android]}
+      description: >-
+        Nền tảng của client; cùng `X-App-Version` quyết định 426 (HM-API-207). `web` là bản
+        web cho fan và PWA của nó (CR-295, ADR-013)
+      schema: {type: string, enum: [ios, android, web]}
     AcceptLanguage:
       name: Accept-Language
       in: header
@@ -1860,7 +1863,7 @@ components:
           additionalProperties: false
           required: [platform, app_version]
           properties:
-            platform: {type: string, enum: [ios, android]}
+            platform: {type: string, enum: [ios, android, web]}
             model: {type: string, maxLength: 64}
             os_version: {type: string, maxLength: 32}
             app_version: {type: string, minLength: 1, maxLength: 32}
@@ -1927,7 +1930,7 @@ components:
             required: [id, platform, app_version, created_at, last_seen_at, current]
             properties:
               id: {type: string, format: uuid}
-              platform: {type: string, enum: [ios, android]}
+              platform: {type: string, enum: [ios, android, web]}
               device_model: {type: [string, 'null']}
               app_version: {type: string}
               created_at: {type: string, format: date-time}

@@ -22,8 +22,10 @@
 api.cursor.ttl_hours: {type: int}
 app.latest_version.android: {type: str}  # DEC-062
 app.latest_version.ios: {type: str}
+app.latest_version.web: {type: str}  # CR-295
 app.min_supported_version.android: {type: str}
 app.min_supported_version.ios: {type: str}
+app.min_supported_version.web: {type: str}
 auth.access_token.ttl_minutes: {type: int}
 auth.otp.length: {type: int}
 auth.otp.max_attempts: {type: int}

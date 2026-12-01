@@ -169,6 +169,20 @@ async def test_verify_signs_in_and_never_lets_tokens_be_cached(api: SimpleNamesp
 
 
 @pytest.mark.anyio
+async def test_cr_295_a_browser_signs_in_as_a_web_device(api: SimpleNamespace) -> None:
+    installation = str(uuid4())
+    challenge = (await start(api, KNOWN, installation)).json()["challenge_id"]
+    code = (await api.sink.get("/test/sms/otp", params={"to": KNOWN})).json()["code"]
+    device = {"platform": "web", "app_version": "1.0.0", "model": "Chrome", "os_version": "Windows"}
+    body = {"challenge_id": challenge, "code": code, "installation_id": installation}
+    done = await api.client.post(VERIFY, json=body | {"device": device})
+    assert done.status_code == 200
+    async with api.db.transaction() as session:
+        row = (await session.execute(text("SELECT platform, device_model FROM sessions"))).one()
+    assert tuple(row) == ("web", "Chrome")
+
+
+@pytest.mark.anyio
 async def test_tc_auth_002_the_answer_takes_as_long_with_or_without_an_account(
     api: SimpleNamespace,
 ) -> None:

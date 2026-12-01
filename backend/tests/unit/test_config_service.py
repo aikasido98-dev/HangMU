@@ -128,6 +128,7 @@ def test_version_policy_forces_an_update_below_the_minimum(client: TestClient) -
             for version in ("1.3.9", "1.4.0+77", "1.10")
         }
         android = client.get(url, params={"platform": "android", "app_version": "1.0.0"})
+        web = client.get(url, params={"platform": "web", "app_version": "1.0.0"})  # CR-295
         bad = client.get(url, params={"platform": "ios", "app_version": "v1.4"})
         source.values["app.min_supported_version.ios"] = "latest"
         asyncio.run(client.app.state.config.refresh())  # type: ignore[attr-defined]
@@ -143,6 +144,7 @@ def test_version_policy_forces_an_update_below_the_minimum(client: TestClient) -
         "force_update": None,
     }
     assert android.json() == {"min_supported": "1.0.0", "latest": "1.0.0", "force_update": False}
+    assert web.json() == {"min_supported": "1.0.0", "latest": "1.0.0", "force_update": False}
     assert (bad.status_code, bad.json()["error"]["code"]) == (422, "VALIDATION_FAILED")
     assert broken.json()["force_update"] is False
 
@@ -152,8 +154,10 @@ def test_hm_api_207_an_app_below_the_minimum_gets_426(client: TestClient) -> Non
     old = {"X-Platform": "android", "X-App-Version": "1.9.9"}
     with client:
         source.values["app.min_supported_version.android"] = "2.0"
+        source.values["app.min_supported_version.web"] = "2.0"
         asyncio.run(client.app.state.config.refresh())  # type: ignore[attr-defined]
         refused = client.get("/api/v1/test/ping", headers=old)
+        stale_web = client.get("/api/v1/test/ping", headers=old | {"X-Platform": "web"})
         allowed = [
             client.get(
                 "/api/v1/app/version-policy?platform=android&app_version=1.9.9", headers=old
@@ -168,4 +172,5 @@ def test_hm_api_207_an_app_below_the_minimum_gets_426(client: TestClient) -> Non
         "APP_VERSION_UNSUPPORTED",
     )
     assert refused.json()["error"]["details"] == {"min_supported": "2.0"}
+    assert stale_web.status_code == 426  # an installed web app on an old build reloads
     assert [response.status_code for response in allowed] == [200] * 5

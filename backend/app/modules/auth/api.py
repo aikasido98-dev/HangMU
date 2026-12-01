@@ -56,7 +56,7 @@ class OtpResendIn(BaseModel):
 class DeviceIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    platform: Literal["ios", "android"]
+    platform: Literal["ios", "android", "web"]  # web: the fan web app (CR-295)
     model: str | None = Field(default=None, max_length=64)
     os_version: str | None = Field(default=None, max_length=32)
     app_version: str = Field(min_length=1, max_length=32)
