@@ -112,6 +112,9 @@ describe('hmFetch', () => {
     answer({ status: 401, body: envelope('ADM_WEBAUTHN_FAILED') });
     await expect(hmFetch('/verify', { method: 'POST' })).rejects.toBeInstanceOf(ApiError);
     expect(expired).toHaveBeenCalledTimes(1); // a wrong key is not an ended session
+    answer({ status: 401, body: envelope('AUTH_SESSION_REVOKED') });
+    await expect(hmFetch('/feed')).rejects.toBeInstanceOf(ApiError);
+    expect(expired).toHaveBeenCalledTimes(2); // a fan session revoked elsewhere
   });
 });
 

@@ -4,13 +4,20 @@
 // - Writes carry the token of the __Host-hm_csrf cookie in X-CSRF-Token (S4).
 // - 401 ADM_STEP_UP_REQUIRED: the step-up hook asks for the security key; once it is accepted the
 //   same request goes again, once, with the same Idempotency-Key (S6, 19.5).
-// - 401 ADM_SESSION_EXPIRED or AUTH_REQUIRED: the expiry hook sends the person to ADM-01 (19.5).
+// - 401 for an ended session (EXPIRED below): the expiry hook takes the person to sign in again.
 // - Any status outside 2xx throws ApiError, so TanStack Query shows its error state.
 
 export const CSRF_COOKIE = '__Host-hm_csrf';
 export const CSRF_HEADER = 'X-CSRF-Token';
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
-const EXPIRED = new Set(['ADM_SESSION_EXPIRED', 'AUTH_REQUIRED']);
+// A staff session that ended, or a fan session revoked or refused at refresh (10 §10.3).
+const EXPIRED = new Set([
+  'ADM_SESSION_EXPIRED',
+  'AUTH_REQUIRED',
+  'AUTH_SESSION_REVOKED',
+  'AUTH_REFRESH_INVALID',
+  'AUTH_REFRESH_REUSED',
+]);
 
 export interface ApiErrorBody {
   code: string;
