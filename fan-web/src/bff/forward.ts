@@ -40,12 +40,14 @@ const RESPONSE_HEADERS = [
   'ratelimit-reset',
 ];
 const SIGN_IN = 'auth/otp/verify';
+const NAMES_INSTALLATION = new Set(['auth/otp/start', SIGN_IN]); // body must match the header
 const SIGN_OUT = 'auth/logout';
 const BFF_ONLY = new Set(['auth/refresh']);
 const SKEW_MS = 30_000; // refresh a little early, so a call never leaves with a dying token
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 type Installation = { id: string; fresh: boolean };
+type Build = { installation: string; version: string };
 type Outcome = { installation: Installation; session: FanSession | null; write: boolean };
 
 function envelope(status: number, code: string): NextResponse {
@@ -87,13 +89,16 @@ function baseHeaders(request: NextRequest, config: FanBffConfig, installation: I
   return headers;
 }
 
-/** The sign-in names this browser: its installation and what kind of device it is (CR-295). */
-function signInBody(body: ArrayBuffer, request: NextRequest, config: FanBffConfig, iid: string) {
+/** Sign-in names this browser: its installation, and at the code step what kind of device it is
+ * (CR-295). The page cannot read the installation cookie, so the BFF fills both in. */
+function namedBody(route: string, body: ArrayBuffer, request: NextRequest, build: Build) {
   try {
     const sent = JSON.parse(new TextDecoder().decode(body)) as Record<string, unknown>;
-    const device = { platform: 'web', app_version: config.appVersion };
-    const named = { ...device, ...deviceOf(request.headers.get('user-agent')) };
-    return JSON.stringify({ ...sent, installation_id: iid, device: named });
+    const named = { ...sent, installation_id: build.installation };
+    if (route !== SIGN_IN) return JSON.stringify(named);
+    const device = { platform: 'web', app_version: build.version };
+    const agent = deviceOf(request.headers.get('user-agent'));
+    return JSON.stringify({ ...named, device: { ...device, ...agent } });
   } catch {
     return body; // not JSON: the API answers 400
   }
@@ -168,8 +173,9 @@ export async function forward(
     if (stopped) return stopped;
   }
   const sent = WRITES.has(request.method) ? await request.arrayBuffer() : undefined;
-  const signingIn = route === SIGN_IN && sent;
-  const body = signingIn ? signInBody(sent, request, config, installation.id) : sent;
+  const named = NAMES_INSTALLATION.has(route) && sent;
+  const build = { installation: installation.id, version: config.appVersion };
+  const body = named ? namedBody(route, sent, request, build) : sent;
   const path = segments.map(encodeURIComponent).join('/');
   const url = `${config.apiUrl}/api/v1/${path}${request.nextUrl.search}`;
   const send = () => {

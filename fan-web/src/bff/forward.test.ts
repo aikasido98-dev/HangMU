@@ -81,6 +81,14 @@ describe('the fan BFF (ADR-013 item 2, HM-SEC-506)', () => {
     });
   });
 
+  it('fills this browser into the start of a sign-in, whatever the page sent', async () => {
+    const fetchMock = api({ status: 201, body: { challenge_id: 'c-1', resend_after_seconds: 60 } });
+    const phone = '0901234567';
+    await call('auth/otp/start', { method: 'POST', body: { phone, installation_id: 'forged' } });
+    expect(JSON.parse(String(sentTo(fetchMock, 0).body))).toEqual({ phone, installation_id: IID });
+    expect(sentTo(fetchMock, 0).headers.get('x-installation-id')).toBe(IID);
+  });
+
   it('calls the API as this browser, with the access token and the build', async () => {
     const fetchMock = api({ status: 200, body: { ok: true } });
     expect((await call('me?x=1', { session: LIVE })).status).toBe(200);
