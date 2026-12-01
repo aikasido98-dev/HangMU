@@ -102,7 +102,12 @@
     "RATE_LIMITED": "Bạn thao tác hơi nhanh. Vui lòng thử lại sau ít phút.",
     "NOT_FOUND": "Không tìm thấy nội dung.",
     "INTERNAL_ERROR": "Đã có lỗi xảy ra. Vui lòng thử lại.",
-    "SERVICE_UNAVAILABLE": "Dịch vụ tạm thời gián đoạn. Vui lòng thử lại sau."
+    "SERVICE_UNAVAILABLE": "Dịch vụ tạm thời gián đoạn. Vui lòng thử lại sau.",
+    "CONTENT_BLOCKED": "Nội dung có từ ngữ không phù hợp với quy tắc cộng đồng.",
+    "ACCOUNT_RESTRICTED": "Tài khoản của bạn đang bị hạn chế thao tác này.",
+    "FORBIDDEN": "Bạn không thể thực hiện thao tác này.",
+    "STATE_TRANSITION_INVALID": "Thao tác không còn phù hợp. Vui lòng tải lại.",
+    "PRECONDITION_FAILED": "Nội dung vừa được cập nhật ở nơi khác. Vui lòng tải lại."
   },
   "shell": {
     "appKind": "Mạng xã hội",
@@ -172,6 +177,15 @@
     "deniedGeneric": "Nội dung này không tồn tại hoặc bạn không thể xem.",
     "goHome": "Về trang chủ",
     "sentBefore": "Nội dung trước của bạn có thể đã được gửi. Hãy kiểm tra lại trước khi gửi tiếp.",
-    "backToPost": "Về bài viết"
+    "backToPost": "Về bài viết",
+    "newPostTitle": "Tạo bài viết",
+    "editPostTitle": "Sửa bài viết",
+    "postAction": "Đăng",
+    "save": "Lưu",
+    "resumeDraft": "Tiếp tục bản nháp?",
+    "discardDraft": "Bỏ bản nháp?",
+    "discard": "Bỏ",
+    "keepDraft": "Giữ bản nháp",
+    "changedElsewhere": "Nội dung vừa thay đổi ở nơi khác. Đã tải bản mới nhất, bạn sửa lại nhé."
   }
 }

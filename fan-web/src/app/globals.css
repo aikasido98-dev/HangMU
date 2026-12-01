@@ -470,3 +470,12 @@ button.link {
 .composer-form button {
   align-self: flex-end;
 }
+
+.suggestions {
+  margin: 0;
+  padding: 8px 12px;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
