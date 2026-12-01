@@ -29,5 +29,79 @@
     "local": "MÁY CỤC BỘ",
     "ci": "KIỂM THỬ",
     "staging": "STAGING"
+  },
+  "welcome": {
+    "line": "Nơi fan bàn chuyện bóng đá và cùng dự đoán từng trận.",
+    "notAffiliated": "Ứng dụng cộng đồng người hâm mộ, không liên kết với Manchester United",
+    "start": "Bắt đầu",
+    "terms": "Điều khoản",
+    "privacy": "Quyền riêng tư",
+    "communityStandards": "Tiêu chuẩn cộng đồng"
+  },
+  "auth": {
+    "phoneTitle": "Số điện thoại",
+    "phoneLabel": "Số di động",
+    "inviteLabel": "Mã mời (nếu có)",
+    "getCode": "Nhận mã",
+    "phoneInvalid": "Số di động Việt Nam chưa đúng",
+    "otpTitle": "Nhập mã",
+    "codeLabel": "Mã xác minh",
+    "otpSentTo": "Mã {length} số đã gửi tới {phone}",
+    "resendIn": "Gửi lại mã sau {seconds} giây",
+    "resend": "Gửi lại mã",
+    "changeNumber": "Đổi số"
+  },
+  "onboarding": {
+    "identityTitle": "Họ tên và ngày sinh",
+    "identityWhy": "Thông tin bắt buộc theo quy định, không hiển thị với người khác.",
+    "fullName": "Họ và tên",
+    "birthDate": "Ngày sinh",
+    "requiredField": "Vui lòng nhập thông tin này",
+    "continue": "Tiếp tục",
+    "consentsTitle": "Điều khoản",
+    "agreeTerms": "Tôi đồng ý với Điều khoản dịch vụ",
+    "agreeCommunity": "Tôi đồng ý với Tiêu chuẩn cộng đồng",
+    "readPrivacy": "Tôi đã đọc Chính sách quyền riêng tư",
+    "allowAnalytics": "Cho phép phân tích để cải thiện sản phẩm",
+    "read": "Đọc",
+    "close": "Đóng",
+    "nicknameTitle": "Chọn nickname",
+    "nicknameLabel": "Nickname",
+    "nicknameHint": "Chữ cái, số, dấu chấm, gạch dưới",
+    "nicknameFree": "Dùng được",
+    "nicknameShort": "Nickname quá ngắn",
+    "nicknameLong": "Nickname quá dài",
+    "nicknameInvalid": "Chỉ dùng chữ cái, số, dấu chấm và gạch dưới",
+    "ownerTitle": "Xác nhận tài khoản",
+    "ownerQuestion": "Đây có phải tài khoản của bạn?",
+    "ownerMine": "Đây là tài khoản của tôi",
+    "ownerNotMine": "Không phải tôi",
+    "comingNext": "Bước này sẽ có ở bản tiếp theo."
+  },
+  "problems": {
+    "otpWrong": "Mã không đúng, bạn còn {count} lần",
+    "waitSeconds": "Bạn thao tác hơi nhanh. Thử lại sau {seconds} giây nhé.",
+    "waitMinutes": "Bạn thao tác hơi nhanh. Thử lại sau {minutes} phút nhé."
+  },
+  "common": {
+    "retry": "Thử lại",
+    "loading": "Đang tải…",
+    "supportCode": "Mã hỗ trợ: {code}"
+  },
+  "errors": {
+    "AUTH_PHONE_INVALID": "Số điện thoại chưa đúng. Vui lòng nhập số di động Việt Nam.",
+    "AUTH_INVITE_INVALID": "Mã mời không đúng hoặc đã hết lượt dùng.",
+    "AUTH_BETA_FULL": "Bản thử nghiệm đã đủ người. Vui lòng quay lại sau.",
+    "AUTH_OTP_RESEND_TOO_SOON": "Vui lòng chờ một chút rồi gửi lại mã.",
+    "AUTH_OTP_INVALID": "Mã không đúng hoặc đã hết hạn.",
+    "AUTH_OTP_LOCKED": "Bạn đã nhập sai quá nhiều lần. Vui lòng lấy mã mới.",
+    "AUTH_REQUIRED": "Vui lòng đăng nhập để tiếp tục.",
+    "AUTH_SESSION_REVOKED": "Phiên đăng nhập đã kết thúc. Vui lòng đăng nhập lại.",
+    "NICKNAME_UNAVAILABLE": "Nickname này chưa dùng được. Bạn thử tên khác nhé.",
+    "VALIDATION_FAILED": "Vui lòng kiểm tra lại thông tin.",
+    "RATE_LIMITED": "Bạn thao tác hơi nhanh. Vui lòng thử lại sau ít phút.",
+    "NOT_FOUND": "Không tìm thấy nội dung.",
+    "INTERNAL_ERROR": "Đã có lỗi xảy ra. Vui lòng thử lại.",
+    "SERVICE_UNAVAILABLE": "Dịch vụ tạm thời gián đoạn. Vui lòng thử lại sau."
   }
 }

@@ -112,3 +112,112 @@ button.secondary,
     padding-top: 40px;
   }
 }
+
+.auth {
+  max-width: 480px;
+}
+
+.wordmark {
+  margin: 8px 0 4px;
+  font-size: 2.25rem;
+  font-weight: 800;
+  color: var(--brand);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 16px 0;
+}
+
+input:not([type='checkbox']) {
+  min-height: var(--tap);
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  background: var(--surface);
+}
+
+.prefixed {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.prefixed input {
+  flex: 1;
+}
+
+.check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--tap);
+}
+
+.error {
+  color: #b42318;
+}
+
+.ok {
+  color: #1d7a3a;
+}
+
+.small {
+  font-size: 0.875rem;
+}
+
+.wide {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+button.link {
+  min-height: auto;
+  padding: 0;
+  color: var(--brand);
+  background: none;
+  text-decoration: underline;
+}
+
+.legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: center;
+  margin: 16px 0;
+}
+
+.sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  max-height: 80dvh;
+  overflow: auto;
+  padding: 20px 16px calc(20px + var(--safe-bottom));
+  border: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--surface);
+  box-shadow: 0 -8px 24px rgb(0 0 0 / 18%);
+}
+
+.document {
+  white-space: pre-wrap;
+}
+
+@media (min-width: 768px) {
+  .sheet {
+    inset: 10dvh auto auto 50%;
+    width: min(640px, 90vw);
+    transform: translateX(-50%);
+    border-radius: var(--radius);
+  }
+}
