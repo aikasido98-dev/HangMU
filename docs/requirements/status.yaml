@@ -4,4 +4,50 @@
 #   HM-AUTH-001: {status: In progress, rev: 1}
 default_by_phase:
   mvp: {status: Approved, rev: 1}
-requirements: {}
+requirements:
+  # CR-295 (APR-004, 01/12/2026): the fan app is a web app; see the CR for each rule
+  HM-AUTH-507: {status: Deprecated, rev: 2}
+  HM-ADM-512: {status: Approved, rev: 2}
+  HM-ANL-502: {status: Approved, rev: 2}
+  HM-ANL-504: {status: Approved, rev: 2}
+  HM-ANL-505: {status: Approved, rev: 2}
+  HM-ANL-507: {status: Approved, rev: 2}
+  HM-ANL-508: {status: Approved, rev: 2}
+  HM-API-207: {status: Approved, rev: 2}
+  HM-AUTH-005: {status: Approved, rev: 2}
+  HM-AUTH-006: {status: Approved, rev: 2}
+  HM-AUTH-012: {status: Approved, rev: 2}
+  HM-AUTH-016: {status: Approved, rev: 2}
+  HM-CHAT-103: {status: Approved, rev: 2}
+  HM-COMM-101: {status: Approved, rev: 2}
+  HM-GOV-006: {status: Approved, rev: 2}
+  HM-LEGAL-007: {status: Approved, rev: 2}
+  HM-LEGAL-009: {status: Approved, rev: 2}
+  HM-LEGAL-013: {status: Approved, rev: 2}
+  HM-LEGAL-015: {status: Approved, rev: 2}
+  HM-LEGAL-016: {status: Approved, rev: 2}
+  HM-MATCH-103: {status: Approved, rev: 2}
+  HM-MATCH-711: {status: Approved, rev: 2}
+  HM-MINR-301: {status: Approved, rev: 2}
+  HM-MINR-303: {status: Approved, rev: 2}
+  HM-MINR-304: {status: Approved, rev: 2}
+  HM-MINR-305: {status: Approved, rev: 2}
+  HM-MODR-526: {status: Approved, rev: 2}
+  HM-NAV-001: {status: Approved, rev: 2}
+  HM-NAV-002: {status: Approved, rev: 2}
+  HM-NAV-003: {status: Approved, rev: 2}
+  HM-NAV-004: {status: Approved, rev: 2}
+  HM-NAV-007: {status: Approved, rev: 2}
+  HM-NAV-009: {status: Approved, rev: 2}
+  HM-NOTI-204: {status: Approved, rev: 2}
+  HM-NOTI-205: {status: Approved, rev: 2}
+  HM-NOTI-206: {status: Approved, rev: 2}
+  HM-NOTI-210: {status: Approved, rev: 2}
+  HM-NOTI-211: {status: Approved, rev: 2}
+  HM-NOTI-212: {status: Approved, rev: 2}
+  HM-NOTI-218: {status: Approved, rev: 2}
+  HM-PRED-106: {status: Approved, rev: 2}
+  HM-PRIV-512: {status: Approved, rev: 2}
+  HM-SEC-512: {status: Approved, rev: 2}
+  HM-SRCH-005: {status: Approved, rev: 2}
+  HM-UX-008: {status: Approved, rev: 2}

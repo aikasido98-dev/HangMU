@@ -361,7 +361,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions: []
@@ -1058,7 +1058,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions: []
@@ -1089,7 +1089,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions:
@@ -1104,7 +1104,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions:
@@ -1133,7 +1133,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions:
@@ -1148,7 +1148,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions: []
@@ -1263,7 +1263,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions: []
@@ -1452,7 +1452,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions:
@@ -1467,7 +1467,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests:
   - TC-AUTH-010
@@ -1558,7 +1558,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance:
   - AC-AUTH-03
   tests: []
@@ -1619,7 +1619,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions:
@@ -1793,8 +1793,8 @@ requirements:
   trace: DEC-046
   label: ''
   phase: mvp
-  status: Approved
-  rev: 1
+  status: Deprecated
+  rev: 2
   acceptance: []
   tests: []
   decisions:
@@ -1878,7 +1878,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests:
   - TC-CHAT-023
@@ -2536,7 +2536,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions:
@@ -3228,7 +3228,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions: []
@@ -3407,7 +3407,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions: []
@@ -3441,7 +3441,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions:
@@ -3512,7 +3512,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions:
@@ -3549,7 +3549,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions:
@@ -3567,7 +3567,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions:
@@ -3650,7 +3650,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions: []
@@ -3882,7 +3882,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions: []
@@ -4345,7 +4345,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions: []
@@ -4373,7 +4373,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions: []
@@ -4387,7 +4387,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions: []
@@ -4401,7 +4401,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions: []
@@ -5037,7 +5037,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests:
   - TC-MODR-026
@@ -5151,7 +5151,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions: []
@@ -5165,7 +5165,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions: []
@@ -5179,7 +5179,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions: []
@@ -5193,7 +5193,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions: []
@@ -5236,7 +5236,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions: []
@@ -5264,7 +5264,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions: []
@@ -5392,7 +5392,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions:
@@ -5408,7 +5408,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions: []
@@ -5422,7 +5422,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions: []
@@ -5479,7 +5479,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests:
   - TC-NOTI-002
@@ -5495,7 +5495,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance:
   - AC-NOTI-03
   tests:
@@ -5515,7 +5515,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions: []
@@ -5610,7 +5610,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests:
   - TC-NOTI-030
@@ -5864,7 +5864,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions: []
@@ -6550,7 +6550,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance:
   - AC-ANL-53
   tests: []
@@ -7528,7 +7528,7 @@ requirements:
   label: ĐÃ CHỐT
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions:
@@ -7638,7 +7638,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions: []
@@ -7781,7 +7781,7 @@ requirements:
   label: ''
   phase: mvp
   status: Approved
-  rev: 1
+  rev: 2
   acceptance: []
   tests: []
   decisions: []
