@@ -152,6 +152,26 @@
     "leaveTitle": "Rời Hang MU",
     "leaveApp": "Bạn sắp rời Hang MU tới {domain}",
     "stay": "Ở lại",
-    "goOn": "Tiếp tục"
+    "goOn": "Tiếp tục",
+    "commentsTitle": "Bình luận",
+    "noComments": "Chưa có bình luận.",
+    "moreComments": "Xem thêm bình luận",
+    "commentsLocked": "Bình luận đã bị khóa",
+    "writeComment": "Viết bình luận…",
+    "writeReply": "Viết trả lời…",
+    "send": "Gửi",
+    "commentWaits": "Bình luận đang chờ kiểm duyệt. Hiện chỉ bạn nhìn thấy bình luận này.",
+    "commentDeleted": "Bình luận đã bị xóa",
+    "commentRemoved": "Nội dung đã bị gỡ do vi phạm Quy tắc cộng đồng",
+    "commentUnavailable": "Bình luận không khả dụng",
+    "hiddenForMinor": "Nội dung đã ẩn",
+    "reply": "Trả lời",
+    "seeReplies": "Xem {n} câu trả lời",
+    "deleteCommentQuestion": "Xóa bình luận này?",
+    "deleteCommentEffect": "Bình luận sẽ không còn hiện. Nếu đã có trả lời, chỗ của nó ghi “Bình luận đã bị xóa”. Không hoàn tác được.",
+    "deniedGeneric": "Nội dung này không tồn tại hoặc bạn không thể xem.",
+    "goHome": "Về trang chủ",
+    "sentBefore": "Nội dung trước của bạn có thể đã được gửi. Hãy kiểm tra lại trước khi gửi tiếp.",
+    "backToPost": "Về bài viết"
   }
 }
