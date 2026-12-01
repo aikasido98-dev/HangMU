@@ -27,7 +27,7 @@ app.min_supported_version.android: {type: str}
 app.min_supported_version.ios: {type: str}
 app.min_supported_version.web: {type: str}
 auth.access_token.ttl_minutes: {type: int}
-auth.otp.length: {type: int}
+auth.otp.length: {type: int, client: true}  # the code field of AUTH-05 (CR-295 web)
 auth.otp.max_attempts: {type: int}
 auth.otp.max_sends_per_day: {type: int}
 auth.otp.max_sends_per_hour: {type: int}
@@ -62,6 +62,7 @@ adm.session.idle_timeout_minutes: {type: int}
 adm.session.max_hours: {type: int}
 adm.stepup.max_age_minutes: {type: int}
 cache.feed.latest_ttl_seconds: {type: int}
+deeplink.pending_route_ttl_minutes: {type: int, client: true}  # HM-NAV-007 on the web
 cache.profile.ttl_seconds: {type: int}
 cache.staff_permissions.ttl_seconds: {type: int}
 beta.max_active_users: {type: int}
