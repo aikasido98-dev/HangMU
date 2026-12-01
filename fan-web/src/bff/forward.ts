@@ -138,6 +138,26 @@ async function answer(upstream: Response, route: string, outcome: Outcome, confi
   return settle(response, outcome, config);
 }
 
+/** POST /bff/session/renew: new tokens now, after a step that changes the session's scope (the
+ * nickname that ends onboarding, the owner check; 10 §10.3, ASM-395). */
+export async function renewNow(request: NextRequest, config: FanBffConfig | null) {
+  if (!config) return envelope(503, 'SERVICE_UNAVAILABLE');
+  if (request.method !== 'POST' || !trusted(request, config)) return envelope(403, 'FORBIDDEN');
+  const installation = installationOf(request);
+  const session = open(request.cookies.get(SESSION_COOKIE)?.value, config.sessionKey);
+  const outcome: Outcome = { installation, session, write: false };
+  if (!session) return settle(envelope(401, 'AUTH_REQUIRED'), outcome, config);
+  const result = await renew(session, baseHeaders(request, config, installation), config);
+  if ('ended' in result) {
+    return settle(envelope(401, result.ended), { ...outcome, session: null, write: true }, config);
+  }
+  if ('unreachable' in result) {
+    return settle(envelope(503, 'SERVICE_UNAVAILABLE'), outcome, config);
+  }
+  const renewed = { ...outcome, session: result.session, write: true };
+  return settle(new NextResponse(null, { status: 204 }), renewed, config);
+}
+
 export async function forward(
   request: NextRequest,
   segments: string[],
