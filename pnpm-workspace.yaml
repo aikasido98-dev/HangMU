@@ -2,6 +2,7 @@
 # OpenAPI contract. The lockfile is required; CI installs with --frozen-lockfile.
 packages:
   - web
+  - fan-web
   - packages/api-client-ts
   - packages/api-client-ts/fetch
 

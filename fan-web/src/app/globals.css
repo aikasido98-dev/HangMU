@@ -1,0 +1,98 @@
+/* One layout for phones, tablets and computers (ADR-013 item 4): under 768 px a bottom tab bar,
+   768–1199 px a narrow side rail, from 1200 px a side menu, the main column and a side column. */
+:root {
+  color-scheme: light;
+  --brand: #b01e2f;
+  --brand-dark: #8a1726;
+  --gold: #e9b84c;
+  --ink: #1b1f24;
+  --muted: #5b6270;
+  --line: #e3e6ea;
+  --surface: #ffffff;
+  --page: #f4f5f7;
+  --radius: 12px;
+  --tap: 44px;
+  --content: 680px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--page);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  padding-top: var(--safe-top);
+  -webkit-text-size-adjust: 100%;
+}
+
+a {
+  color: var(--brand);
+}
+
+button,
+.button {
+  min-height: var(--tap);
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: var(--brand);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+button.secondary,
+.button.secondary {
+  color: var(--brand);
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--brand);
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.env-ribbon {
+  padding: 2px 16px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fff;
+  background: #3d4451;
+}
+
+.page {
+  width: 100%;
+  max-width: var(--content);
+  margin: 0 auto;
+  padding: 24px 16px calc(24px + var(--safe-bottom));
+}
+
+.card {
+  padding: 20px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 6%);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+@media (min-width: 768px) {
+  .page {
+    padding-top: 40px;
+  }
+}

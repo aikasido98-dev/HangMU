@@ -1,0 +1,18 @@
+{
+  "app": {
+    "title": "Hang MU",
+    "description": "Cộng đồng fan bóng đá tại Việt Nam",
+    "unofficial": "Hang MU không phải ứng dụng chính thức của câu lạc bộ."
+  },
+  "landing": {
+    "heading": "Cộng đồng fan bóng đá của bạn",
+    "lead": "Đọc tin, bàn luận và theo dõi các fan khác, trên máy tính hay trên điện thoại.",
+    "start": "Tham gia hoặc đăng nhập",
+    "install": "Cài Hang MU lên điện thoại"
+  },
+  "environment": {
+    "local": "MÁY CỤC BỘ",
+    "ci": "KIỂM THỬ",
+    "staging": "STAGING"
+  }
+}
