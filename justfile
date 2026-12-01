@@ -75,21 +75,17 @@ register:
 trace:
     uv run hangmu-trace register --check
 
-# Regenerate the API clients from contracts/openapi (needs Java 21 and pnpm; packages/ is never edited by hand)
+# Regenerate the TypeScript client from contracts/openapi (needs pnpm; packages/ is never edited by hand)
 gen:
     uv run hangmu-dev gen
 
-# The committed API clients match contracts/openapi (needs Java 21 and pnpm)
+# The committed TypeScript client matches contracts/openapi (needs pnpm)
 check-client:
     uv run hangmu-dev gen --check
 
-# Mobile gate: code generation, flutter analyze and flutter test of mobile/ (Flutter from ADR-001)
-check-mobile:
-    uv run hangmu-dev mobile-check
-
-# Web gate: install from the lockfile, then lint, typecheck and test web/ and the TS client (ADR-007)
+# Web gate: install from the lockfile, then lint, typecheck and test every Node package (ADR-007, ADR-013)
 check-web:
     uv run hangmu-dev web-check
 
 # Every PR gate implemented so far (spec 03 §3.9)
-check: lint typecheck test-unit test-int trace check-client check-mobile check-web
+check: lint typecheck test-unit test-int trace check-client check-web

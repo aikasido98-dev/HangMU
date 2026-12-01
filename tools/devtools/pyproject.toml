@@ -1,7 +1,7 @@
 [project]
 name = "hangmu-devtools"
 version = "0.1.0"
-description = "Finds the pinned Java, OpenAPI Generator and Flutter toolchains and runs them for just gen and just check-mobile (P-L ADR-001, ADR-008)"
+description = "Regenerates and checks the TypeScript API client and runs the Node workspace gate (ADR-007, ADR-013)"
 requires-python = ">=3.14,<3.15"
 dependencies = []
 

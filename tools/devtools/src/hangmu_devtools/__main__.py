@@ -1,13 +1,11 @@
-"""``hangmu-dev gen [--check]``, ``hangmu-dev mobile-check`` and ``hangmu-dev web-check`` (just gen,
-just check-client, just check-mobile, just check-web).
+"""``hangmu-dev gen [--check]`` and ``hangmu-dev web-check`` (just gen, just check-client,
+just check-web).
 
-gen: the Dart client in ``packages/api_client_dart`` is regenerated from the OpenAPI contract with
-OpenAPI Generator ``dart-dio`` (P-L ADR-008), and the TypeScript client in
-``packages/api-client-ts/src`` with Orval (ADR-007); nobody edits them by hand. ``--check``
-regenerates into a temporary folder and fails when a committed client differs, so contract and
-clients move in the same PR. mobile-check: code generation, ``flutter analyze`` and
-``flutter test`` of ``mobile``. web-check: install from the lockfile, then lint, typecheck and test
-the Node workspace.
+gen: the TypeScript client in ``packages/api-client-ts/src`` is regenerated from the OpenAPI
+contract with Orval (ADR-007, ADR-013); nobody edits it by hand. ``--check`` regenerates into a
+temporary folder and fails when the committed client differs, so contract and client move in the
+same PR. The Dart client left with the Flutter app (ADR-013 item 7). web-check: install from the
+lockfile, then lint, typecheck and test the Node workspace.
 """
 
 from __future__ import annotations
@@ -15,28 +13,15 @@ from __future__ import annotations
 import argparse
 import filecmp
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
-from .toolchain import ToolMissingError, flutter, java, openapi_generator, pnpm
+from .toolchain import ToolMissingError, pnpm
 
 ROOT = Path(__file__).resolve().parents[4]
-CONTRACT = ROOT / "contracts" / "openapi" / "hangmu.v1.yaml"
-DART_CLIENT = ROOT / "packages" / "api_client_dart"
 TS_CLIENT = ROOT / "packages" / "api-client-ts"
-MOBILE = ROOT / "mobile"
-DART_OPTIONS = ",".join(
-    [
-        "pubName=hangmu_api",
-        "pubVersion=0.1.0",
-        "pubDescription=Hang MU API client generated from contracts/openapi (do not edit)",
-        "serializationLibrary=json_serializable",
-        "equalityCheckMethod=equatable",
-    ]
-)
 
 
 def _run(*cmd: str | Path, cwd: Path = ROOT, env: dict[str, str] | None = None) -> None:
@@ -61,35 +46,8 @@ def _generate_ts(out: Path) -> None:
     _lf(out)
 
 
-def _generate(out: Path) -> None:
-    _run(
-        java(),
-        "-jar",
-        openapi_generator(),
-        "generate",
-        "--input-spec",
-        CONTRACT,
-        "--generator-name",
-        "dart-dio",
-        "--output",
-        out,
-        "--additional-properties",
-        DART_OPTIONS,
-        "--global-property",
-        "apiTests=false,modelTests=false,apiDocs=false,modelDocs=false",
-        "--skip-validate-spec",
-    )
-    # The generator still writes sdk >=3.5; json_serializable emits null-aware map elements
-    # (Dart 3.8), which the formatter refuses to parse under an older language version.
-    pubspec = out / "pubspec.yaml"
-    text = pubspec.read_text(encoding="utf-8")
-    pubspec.write_text(text.replace("sdk: '>=3.5.0 <4.0.0'", "sdk: ^3.8.0"), encoding="utf-8")
-    _lf(out)
-
-
 def _differences(left: Path, right: Path) -> list[str]:
-    ignore = [".dart_tool", "pubspec.lock", "build"]
-    compared = filecmp.dircmp(left, right, ignore=ignore, shallow=False)  # by content, not mtime
+    compared = filecmp.dircmp(left, right, shallow=False)  # by content, not mtime
     found: list[str] = []
 
     def walk(node: filecmp.dircmp[str], prefix: str) -> None:
@@ -98,37 +56,20 @@ def _differences(left: Path, right: Path) -> list[str]:
             walk(child, f"{prefix}{name}/")
 
     walk(compared, "")
-    return [name for name in found if not name.endswith(".g.dart")]  # build_runner output
+    return found
 
 
 def gen(check: bool) -> int:
     if not check:
-        if DART_CLIENT.exists():
-            shutil.rmtree(DART_CLIENT)
-        _generate(DART_CLIENT)
         _generate_ts(TS_CLIENT / "src")
         return 0
     with tempfile.TemporaryDirectory() as tmp:
-        fresh = Path(tmp) / "api_client_dart"
-        _generate(fresh)
-        stale = [f"api_client_dart/{name}" for name in _differences(fresh, DART_CLIENT)]
-        fresh_ts = Path(tmp) / "api-client-ts"
-        _generate_ts(fresh_ts)
-        stale += [f"api-client-ts/src/{name}" for name in _differences(fresh_ts, TS_CLIENT / "src")]
+        fresh = Path(tmp) / "api-client-ts"
+        _generate_ts(fresh)
+        stale = [f"api-client-ts/src/{name}" for name in _differences(fresh, TS_CLIENT / "src")]
     if stale:
         print("packages/ is out of date; run `just gen`:", *stale, sep="\n  ")
         return 1
-    return 0
-
-
-def mobile_check() -> int:
-    sdk = flutter()
-    dart = sdk.with_name("dart.bat" if sdk.suffix == ".bat" else "dart")
-    for package in (DART_CLIENT, MOBILE):
-        _run(sdk, "pub", "get", cwd=package)
-        _run(dart, "run", "build_runner", "build", cwd=package)
-    _run(sdk, "analyze", "--fatal-infos", cwd=MOBILE)
-    _run(sdk, "test", cwd=MOBILE)
     return 0
 
 
@@ -143,17 +84,19 @@ def web_check() -> int:
 def main() -> None:
     parser = argparse.ArgumentParser(prog="hangmu-dev")
     commands = parser.add_subparsers(dest="command", required=True)
-    gen_parser = commands.add_parser("gen", help="regenerate the API clients from the contract")
-    gen_parser.add_argument("--check", action="store_true", help="fail when they are stale")
-    commands.add_parser("mobile-check", help="codegen, analyze and test the Flutter app")
+    gen_parser = commands.add_parser("gen", help="regenerate the API client from the contract")
+    gen_parser.add_argument("--check", action="store_true", help="fail when it is stale")
     commands.add_parser("web-check", help="install, lint, typecheck and test the Node workspace")
     args = parser.parse_args()
-    checks = {"mobile-check": mobile_check, "web-check": web_check}
     try:
-        code = gen(args.check) if args.command == "gen" else checks[args.command]()
+        code = gen(args.check) if args.command == "gen" else web_check()
     except ToolMissingError as missing:
         print(missing, file=sys.stderr)
         code = 2
     except subprocess.CalledProcessError as failed:
         code = failed.returncode or 1
     sys.exit(code)
+
+
+if __name__ == "__main__":
+    main()

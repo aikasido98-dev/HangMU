@@ -33,7 +33,7 @@ coverage/
 .pnpm-store/
 next-env.d.ts
 
-# --- Flutter / Dart ---
+# --- Flutter / Dart (app archived under tag archive/flutter-mobile, ADR-013) ---
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
