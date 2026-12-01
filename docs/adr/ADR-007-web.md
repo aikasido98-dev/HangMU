@@ -6,3 +6,4 @@
 - Phương án bị loại và lý do: —
 - Hệ quả: —
 - Điều kiện xem xét lại: Phạm vi web theo DEC-014.
+- Sửa đổi 01/12/2026 (ADR-013, APR-004): web cho fan là dự án riêng `fan-web/`; trang công khai chuyển sang `fan-web/`. `web/` chỉ còn admin.
