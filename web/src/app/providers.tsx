@@ -4,6 +4,7 @@ import { ApiError, setHooks } from '@hangmu/api-fetch';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { type ReactNode, useState } from 'react';
 
+import { askStepUp, StepUpDialog } from '@/components/auth/step-up';
 import { touched } from '@/lib/session-clock';
 
 /** The session ended: back to ADM-01, which says so (19.5). A full load, so nothing of the old
@@ -13,7 +14,7 @@ export function signInAgain(): void {
 }
 
 if (typeof window !== 'undefined') {
-  setHooks({ expired: signInAgain, active: touched });
+  setHooks({ expired: signInAgain, active: touched, stepUp: askStepUp });
 }
 
 /** A refused request is not tried again; the network gets one more chance. */
@@ -33,5 +34,10 @@ export function Providers({ children }: { children: ReactNode }) {
         },
       }),
   );
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  return (
+    <QueryClientProvider client={client}>
+      {children}
+      <StepUpDialog />
+    </QueryClientProvider>
+  );
 }

@@ -1,5 +1,5 @@
 import { setHooks } from '@hangmu/api-fetch';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,6 +9,7 @@ import { registerKey, touchKey } from '@/lib/key';
 import messages from '../../../messages/vi.json';
 import { Activate } from './activate';
 import { SignIn } from './sign-in';
+import { askStepUp, StepUpDialog } from './step-up';
 
 vi.mock('@/lib/key', () => ({
   touchKey: vi.fn(),
@@ -144,5 +145,33 @@ describe('ADM-01, activation (HM-ADM-201, 19 S9)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Đăng ký khóa bảo mật' }));
     expect(await screen.findByText(/Hãy liên hệ người mời/)).toBeInTheDocument();
     expect(registerKey).not.toHaveBeenCalled();
+  });
+});
+
+describe('ADM-01, the step-up dialog (19 S6)', () => {
+  it('answers true once the key was accepted, false when cancelled', async () => {
+    api({
+      [`${API}/auth/step-up/options`]: [{ status: 200, body: CHALLENGE }],
+      [`${API}/auth/step-up/verify`]: [{ status: 200, body: { last_auth_at: '2026-12-03T00:00:00Z' } }],
+    });
+    vi.mocked(touchKey).mockResolvedValue(ASSERTION);
+    show(<StepUpDialog />);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    let first!: Promise<boolean>;
+    act(() => {
+      first = askStepUp();
+    });
+    const dialog = await screen.findByRole('dialog', { name: 'Xác thực lại' });
+    expect(askStepUp()).toBe(first); // a second call waits for the same answer
+    fireEvent.click(screen.getByRole('button', { name: 'Chạm khóa bảo mật' }));
+    await expect(first).resolves.toBe(true);
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+
+    let second!: Promise<boolean>;
+    act(() => {
+      second = askStepUp();
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Hủy' }));
+    await expect(second).resolves.toBe(false);
   });
 });

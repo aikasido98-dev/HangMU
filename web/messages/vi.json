@@ -61,5 +61,12 @@
     "declined": "Chưa nhận được khóa bảo mật. Bạn chạm khóa rồi thử lại nhé.",
     "done": "Đã kích hoạt. Từ giờ bạn đăng nhập bằng khóa vừa đăng ký.",
     "signIn": "Đến trang đăng nhập"
+  },
+  "stepUp": {
+    "title": "Xác thực lại",
+    "lead": "Thao tác này cần xác thực lại. Hãy chạm khóa bảo mật.",
+    "button": "Chạm khóa bảo mật",
+    "cancel": "Hủy",
+    "declined": "Chưa nhận được khóa bảo mật. Bạn chạm khóa rồi thử lại nhé."
   }
 }
