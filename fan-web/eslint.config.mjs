@@ -11,5 +11,5 @@ export default defineConfig([
       'react/no-danger': 'error',
     },
   },
-  globalIgnores(['.next/**', 'next-env.d.ts', 'public/sw.js']),
+  globalIgnores(['.next/**', 'next-env.d.ts', 'public/sw.js', 'playwright-report/**', 'test-results/**']),
 ]);
