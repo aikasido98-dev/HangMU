@@ -2,9 +2,9 @@
 
 File này cho PO theo dõi sản phẩm đã làm tới đâu. Agent cập nhật file sau mỗi đợt việc, trước khi báo cáo.
 
-**Cập nhật lần cuối:** 01/12/2026
+**Cập nhật lần cuối:** 03/12/2026
 **Nhánh đang làm:** `feat/s03-admin` (admin và nền web cho fan)
-**`main` đang ở:** `7406321`. Mọi commit trên `main` đã qua `just check` trong bản export sạch.
+**`main` đang ở:** `2074320`. Mọi commit trên `main` đã qua `just check` trong bản export sạch.
 
 ## 1. Tóm tắt
 
@@ -12,31 +12,31 @@ File này cho PO theo dõi sản phẩm đã làm tới đâu. Agent cập nhậ
   - Không làm app iOS và Android nữa.
   - Fan dùng một bản web chạy tốt trên máy tính, laptop và trình duyệt điện thoại, và cài được ra màn hình chính điện thoại để dùng như app (PWA).
   - App Flutter đã làm được lưu lại nguyên vẹn (tag `archive/flutter-mobile`) và rời khỏi code đang phát triển.
-- **Tổng tiến độ MVP: khoảng 12%** (sáng 01/12: 8%). Trước khi đổi phạm vi là 17%, tính theo app.
+- **Tổng tiến độ MVP: khoảng 15%** (sáng 02/12: 12%). Trước khi đổi phạm vi là 17%, tính theo app.
   - Mức giảm là vì 18 màn app của slice 01, 02 và 4 màn của slice 04 phải làm lại trên web.
   - Backend của các slice đó giữ nguyên và vẫn được tính.
   - Cách tính ở mục 7.
 - **Tiến độ sẽ lên nhanh lại.** Backend của slice 01, 02, 04 đã xong và đã kiểm. Các màn web chỉ cần làm một lần cho mọi thiết bị. Mỗi lần kiểm cũng nhanh hơn vì không còn bước build Flutter.
+- **Đã xong trong đợt này:**
+  - **W0, nền web cho fan: xong.** Bộ test E2E chạy trình duyệt thật trên ba khổ: laptop (Chrome), điện thoại Android (Chrome), iPhone (WebKit, qua HTTPS như thật). Lệnh `just e2e` tự dựng database tạm, SMS giả lập, API và web, chạy xong thì dọn sạch.
+  - **Ba hành trình E2E xanh trên cả ba khổ:**
+    - người mới đăng ký bằng mã mời và mã SMS, đăng bài, thấy bài trong "Mới nhất" và trên hồ sơ, đăng xuất không để lại gì;
+    - xem "Phiên và thiết bị", đổi số điện thoại bằng hai mã (số mới và số cũ);
+    - sửa hồ sơ, mở danh sách theo dõi, chọn ai được xem phần giới thiệu.
+  - **W2, hồ sơ và tài khoản trên web: gần xong.** Thêm Tài khoản (số điện thoại và ngày sinh đã che), Phiên và thiết bị (đăng xuất từng thiết bị hoặc mọi thiết bị khác), Đổi số điện thoại, Sửa hồ sơ (chọn ai xem từng mục), Quyền riêng tư, danh sách Người theo dõi và Đang theo dõi.
+  - **Văn bản pháp lý** (Điều khoản, Chính sách quyền riêng tư, Tiêu chuẩn cộng đồng) xem được không cần đăng nhập. Trước đây link ở trang chào báo không tìm thấy.
+  - **E2E tìm ra và đã sửa 4 lỗi mà test đơn vị không thấy:**
+    - lần đầu vào web, trang tự tải lại một lần và làm mất cú chạm đầu tiên của người dùng;
+    - app đã cài ra màn hình chính mở vào trang giới thiệu thay vì Trang chủ;
+    - trang chào trỏ tới văn bản pháp lý chưa có;
+    - màn Cài đặt có hai link cùng tên "Quyền riêng tư".
+  - **Gỡ cửa đăng nhập bằng mã tĩnh** dành cho tài khoản review của App Store, Google Play. Tính năng này đã bỏ theo CR-295 nhưng code vẫn còn. Giờ mọi lần đăng nhập đều cần mã SMS.
+  - 68 test web xanh; 3 hành trình E2E × 3 khổ màn xanh.
 - **Đang làm:**
-  - **W0, nền web cho fan.** Gần xong:
-    - đã có khung `fan-web/`;
-    - cài ra màn hình chính, chạy được khi mất mạng;
-    - phiên đăng nhập qua BFF: token không bao giờ tới trình duyệt; mất mạng lúc làm mới phiên không đăng xuất;
-    - backend nhận bản web.
-
-    Còn: khung điều hướng theo khổ màn, test E2E.
-  - **W1, đăng nhập trên web.** Đã có đủ màn: chào, số điện thoại, mã OTP (trình duyệt tự điền từ SMS), họ tên và ngày sinh, điều khoản, nickname, xác nhận chủ tài khoản.
-  - **W4, cộng đồng trên web.** Đã có:
-    - khung điều hướng theo khổ màn: tab ở đáy trên điện thoại, thanh trái trên laptop, menu trái trên máy tính;
-    - Home với khối bài mới;
-    - bảng tin "Mới nhất" và "Theo dõi";
-    - chi tiết bài kèm bình luận và trả lời;
-    - soạn và sửa bài, có bản nháp và gợi ý "@".
-
-    Bản nháp nằm trên trình duyệt và giữ khóa gửi, nên gửi lại sau khi mất mạng không ra bài thứ hai.
-  - **W2, hồ sơ trên web.** Đã có hồ sơ của tôi, hồ sơ người khác có nút Theo dõi, cài đặt và Đăng xuất. Đăng xuất xóa sạch dữ liệu trên trình duyệt.
-  - 52 test web xanh. Các commit đang được kiểm trong bản export sạch.
-  - **Slice 03, admin nền.** Đã sửa xong các lỗi của đợt review độc lập; còn màn đăng nhập ADM-01 và E2E.
+  - Kiểm các commit mới trong bản export sạch rồi đưa vào `main`.
+  - Đợt review độc lập toàn bộ web fan: 5 nhóm review, mỗi phát hiện được một nhóm khác phản biện.
+  - W4 còn: danh sách người đã thích, sửa bình luận.
+  - **Slice 03, admin nền.** Còn màn đăng nhập ADM-01 và E2E bằng khóa ảo.
 - **Chờ PO, Compliance:**
   - CR-292, CR-293, CR-294;
   - ba câu hỏi pháp lý mới do chuyển sang website (mục 8).
@@ -75,11 +75,11 @@ Theo kế hoạch ở spec 31 §31.6, thêm W0 theo CR-295.
 | Slice | Nội dung | Trạng thái |
 | --- | --- | --- |
 | 00 | Repo, CI, cấu hình và flag, idempotency, audit, outbox, Register | Xong |
-| W0 | Nền web cho fan: khung, PWA, phiên qua BFF, bố cục theo khổ màn, E2E | **Đang làm, khoảng 80%** (mục 4) |
-| 01 | Đăng ký, đăng nhập bằng OTP, phiên, kiểm tuổi, mã mời beta | Backend xong. Màn web đăng nhập và onboarding xong (W1), còn E2E và màn tài khoản |
-| 02 | Hồ sơ, nickname, mức hiển thị, theo dõi | Backend xong. Màn web: hồ sơ của tôi, hồ sơ người khác, theo dõi, đăng xuất xong; còn sửa hồ sơ, danh sách theo dõi, quyền riêng tư, phiên và thiết bị |
+| W0 | Nền web cho fan: khung, PWA, phiên qua BFF, bố cục theo khổ màn, E2E | Xong (mục 4) |
+| 01 | Đăng ký, đăng nhập bằng OTP, phiên, kiểm tuổi, mã mời beta | Backend xong. Màn web xong: đăng nhập, onboarding, Tài khoản, Phiên và thiết bị, Đổi số; có E2E |
+| 02 | Hồ sơ, nickname, mức hiển thị, theo dõi | Backend xong. Màn web xong: hồ sơ, sửa hồ sơ, theo dõi và danh sách theo dõi, quyền riêng tư, cài đặt; có E2E. Còn màn Giao diện (PROF-06) |
 | 03 | Admin nền: staff, MFA, phân quyền, xem audit, cấu hình duyệt hai người | **Đang làm, khoảng 30%** (mục 5) |
-| 04 | Bài viết chữ, bảng tin, bình luận, Like, chia sẻ | Backend xong, đã review. Màn web xong (W4); còn danh sách người đã thích và E2E |
+| 04 | Bài viết chữ, bảng tin, bình luận, Like, chia sẻ | Backend xong, đã review. Màn web xong (W4), có E2E đăng bài; còn danh sách người đã thích, sửa bình luận |
 | 05–18 | Theo kế hoạch cũ; phần client làm trên web | Chưa làm |
 
 ## 4. W0 chi tiết
@@ -96,10 +96,9 @@ Theo kế hoạch ở spec 31 §31.6, thêm W0 theo CR-295.
 - [x] Chưa đăng nhập mà mở trang cần đăng nhập thì sang trang chào, đăng nhập xong quay lại đúng trang đó.
 - [x] W1: màn chào, số điện thoại, mã OTP, họ tên và ngày sinh, điều khoản, nickname, xác nhận chủ tài khoản (37 test web).
 
-Còn lại:
-
-- [ ] Khung điều hướng theo ba khổ màn.
-- [ ] Test E2E nền: Chromium khổ máy tính và khổ điện thoại, WebKit khổ điện thoại.
+- [x] Khung điều hướng theo ba khổ màn.
+- [x] Test E2E nền (`just e2e`): Chrome khổ laptop và khổ điện thoại, WebKit khổ iPhone qua HTTPS. Ba hành trình, 9 lượt chạy xanh.
+- [x] Văn bản pháp lý công khai (LEGAL-01); thành viên mở `/` hoặc app đã cài thì vào thẳng Trang chủ.
 
 ## 5. Slice 03 chi tiết
 
@@ -146,9 +145,9 @@ Còn lại:
    - slice 04 tính 60%: backend xong và đã review; màn web chưa làm. Màn hình tính 0%;
    - slice 03 tính 30%; màn hình admin tính 10%.
 
-Kết quả hôm nay: (14,1% + 12,4% + 10,6% + 12,3%) / 4 ≈ **12%**.
-- Slice 00–02 tính 80%, slice 04 tính 85%, slice 03 tính 30%.
-- 14 màn web (đăng nhập, cộng đồng, Home, hồ sơ) mỗi màn tính 80%, vì chưa kiểm xong và chưa có E2E.
+Kết quả hôm nay: (15,5% + 13,4% + 11,4% + 20,6%) / 4 ≈ **15%**.
+- Slice 00–02 tính 90%, slice 04 tính 90%, slice 03 tính 30%.
+- 22 màn web (đăng nhập, tài khoản, hồ sơ, cộng đồng, Home, văn bản pháp lý) tính trung bình 87%: màn có E2E tính 90%, màn chưa có E2E tính 80%. Chưa tính 100% vì các commit mới chưa vào `main`.
 
 ## 8. Việc chờ PO và Compliance
 
@@ -170,12 +169,13 @@ Không việc nào trong bảng chặn việc đang làm.
 - **Khóa bảo mật cho nhân sự admin.** Mỗi nhân sự cần khóa FIDO2 phần cứng do công ty cấp (spec 19 S2). Cần chốt loại khóa trước khi nhân sự thật dùng.
 - **Danh sách IP được vào admin.** Khi dựng staging và production, Tech Lead phải nhập dải IP của VPN; danh sách trống thì cổng admin đóng.
 - **Ghi chú vận hành từ slice 02.** Sau khi deploy cuốn chiếu migration 0012, phải chạy lại bước đặt mức `public` cho người lớn. Chưa có production nên chưa cần làm.
-- **Hạn mức agent phụ.** Đợt rà soát requirement cho CR-295 chỉ chạy xong nhóm chương 17, 21; các chương còn lại agent tự quét theo từ khóa. Sau khi hạn mức mở lại, agent chạy thêm một lượt đối chiếu.
+- **Đối chiếu CR-295.** Đợt rà soát requirement cho CR-295 trước đây chỉ chạy xong nhóm chương 17, 21; các chương còn lại agent tự quét theo từ khóa. Hạn mức agent phụ đã mở lại; lượt đối chiếu đầy đủ chạy sau đợt review web.
 
 ## 10. Nhật ký cập nhật
 
 | Ngày | Nội dung |
 | --- | --- |
+| 02–03/12/2026 | W0 xong: bộ E2E `just e2e` chạy ba hành trình trên Chrome khổ laptop và điện thoại, WebKit khổ iPhone qua HTTPS. W2: Tài khoản, Phiên và thiết bị, Đổi số, Sửa hồ sơ, Quyền riêng tư, danh sách theo dõi. Văn bản pháp lý công khai. E2E tìm ra 4 lỗi, đã sửa. Gỡ đăng nhập bằng mã tĩnh của tài khoản review store (bỏ theo CR-295). Sửa lịch sử: commit khung fan-web chưa có test nên `vitest` báo lỗi; test Redis chập chờn khi máy bận. `main` lên `2074320`. 68 test web, 9 lượt E2E xanh. |
 | 02/12/2026 (rạng sáng) | W4 trên web: khung điều hướng theo khổ màn, Home, bảng tin, chi tiết bài, bình luận và trả lời, soạn và sửa bài có bản nháp. W2: hồ sơ của tôi, hồ sơ người khác, theo dõi, cài đặt, đăng xuất. Áp các bài học của đợt review app cũ: giữ người được nhắc tên trong nháp, khóa ô khi đang gửi, đếm ký tự như server, làm mới số bài sau khi ghi, không tự thử lại lỗi 4xx. 52 test web. |
 | 01/12/2026 (tối) | Nền web: phiên qua BFF, backend nhận bản web, chuyển về đúng trang sau đăng nhập. W1: 7 màn đăng nhập và onboarding trên web, 37 test web xanh. `main` lên `7406321` (2 commit admin đã kiểm). 16 commit của đợt đổi phạm vi đang được kiểm. |
 | 01/12/2026 | **Đổi phạm vi theo PO:** bỏ app iOS và Android, làm một bản web responsive cài được như app (APR-004, CR-295, ADR-013). Lưu trữ app Flutter; `just check` bỏ bước Flutter. Dựng khung `fan-web/` cùng phần cài ra màn hình chính, trang ngoại tuyến và báo bản mới. 6 commit admin vào `main` (lên `08ef8ef`). Sửa xong các lỗi review của admin 03a (DEC-067 bản 2). Tính lại tiến độ theo phạm vi mới: khoảng 8%. |
