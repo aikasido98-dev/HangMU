@@ -9,7 +9,8 @@ import { ProblemText } from '@/components/problem-text';
 import { ok } from '@/lib/answer';
 
 /** PROF-01 (11 §11.5): my nickname, what I wrote about myself, the counts of my published posts
- * and of follows, and my posts with their status for me. Settings hold the way out. */
+ * and of follows, my posts with their status for me, and the ways to PROF-03 and to the
+ * settings. */
 export default function MyProfile() {
   const t = useTranslations('profile');
   const me = useReadMe();
@@ -35,9 +36,14 @@ export default function MyProfile() {
             <span>{t('followingCount', { count: counts.following })}</span>
           </p>
         )}
-        <Link href="/settings" className="button secondary">
-          {t('settingsTitle')}
-        </Link>
+        <p className="row">
+          <Link href="/profile/edit" className="button">
+            {t('editProfile')}
+          </Link>
+          <Link href="/settings" className="button secondary">
+            {t('settingsTitle')}
+          </Link>
+        </p>
       </section>
       {profile.id && <MemberPosts userId={profile.id} />}
     </main>
