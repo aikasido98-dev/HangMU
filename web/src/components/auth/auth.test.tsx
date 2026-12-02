@@ -4,9 +4,10 @@ import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { touchKey } from '@/lib/key';
+import { registerKey, touchKey } from '@/lib/key';
 
 import messages from '../../../messages/vi.json';
+import { Activate } from './activate';
 import { SignIn } from './sign-in';
 
 vi.mock('@/lib/key', () => ({
@@ -48,6 +49,7 @@ beforeEach(() => {
   calls.length = 0;
   setHooks({ cookies: () => '__Host-hm_csrf=tok' });
   vi.mocked(touchKey).mockReset();
+  vi.mocked(registerKey).mockReset();
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -101,5 +103,46 @@ describe('ADM-01, sign-in with the security key (HM-ADM-502, AC-ADM-03)', () => 
     expect(await screen.findByText(/Chưa nhận được khóa bảo mật/)).toBeInTheDocument();
     expect(calls.filter((call) => call.url.endsWith('/verify'))).toHaveLength(2);
     expect(navigate).not.toHaveBeenCalled();
+  });
+});
+
+describe('ADM-01, activation (HM-ADM-201, 19 S9)', () => {
+  const TOKEN = 'invite-token-0123456789-abcdef';
+
+  it('checks the code shape, registers the key, then leads to sign-in', async () => {
+    api({
+      [`${API}/staff/activations/options`]: [{ status: 200, body: CHALLENGE }],
+      [`${API}/staff/activations`]: [{ status: 201, body: { staff: { id: 's-1' } } }],
+    });
+    vi.mocked(registerKey).mockResolvedValue({ id: 'new-key' });
+    show(<Activate token={TOKEN} />);
+    const field = screen.getByRole('textbox', { name: 'Mã kích hoạt' });
+    fireEvent.change(field, { target: { value: 'ab12' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng ký khóa bảo mật' }));
+    expect(screen.getByText('Mã gồm 8 chữ cái hoặc chữ số.')).toBeInTheDocument();
+    expect(calls).toHaveLength(0);
+    fireEvent.change(field, { target: { value: 'ab12 cd34' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng ký khóa bảo mật' }));
+    expect(await screen.findByText(/Đã kích hoạt/)).toBeInTheDocument();
+    expect(calls).toEqual([
+      { url: `${API}/staff/activations/options`, body: { token: TOKEN } },
+      {
+        url: `${API}/staff/activations`,
+        body: { token: TOKEN, activation_code: 'AB12CD34', challenge_id: 'ch-1', attestation: { id: 'new-key' } },
+      },
+    ]);
+    expect(screen.getByRole('link', { name: 'Đến trang đăng nhập' })).toHaveAttribute('href', '/sign-in');
+  });
+
+  it('says to ask the inviter when the link or the code is not valid', async () => {
+    const invalid = { error: { code: 'ADM_INVITE_INVALID', request_id: 'r-2' } };
+    api({ [`${API}/staff/activations/options`]: [{ status: 422, body: invalid }] });
+    show(<Activate token={TOKEN} />);
+    fireEvent.change(screen.getByRole('textbox', { name: 'Mã kích hoạt' }), {
+      target: { value: 'AB12CD34' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng ký khóa bảo mật' }));
+    expect(await screen.findByText(/Hãy liên hệ người mời/)).toBeInTheDocument();
+    expect(registerKey).not.toHaveBeenCalled();
   });
 });
