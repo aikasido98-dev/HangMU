@@ -5,7 +5,9 @@ import { type APIRequestContext, expect, type Page, test } from '@playwright/tes
  * name and date of birth, the three consents and a nickname bring them back to it; they post,
  * find the post in "Mới nhất", sign out, and nothing of the account is left. The second (AUTH-10,
  * AUTH-11, AUTH-14): the sessions name this device, and the number changes with a code sent to the
- * new number and one sent to the current number. Names, numbers and texts are fictional. */
+ * new number and one sent to the current number. The third (PROF-03, PROF-04, PRIV-01): the profile
+ * changes and shows, the follow lists open, and who sees a field changes. Names, numbers and texts
+ * are fictional. */
 
 const SMS = process.env.E2E_SMS_URL ?? 'http://127.0.0.1:8025';
 const INVITE = process.env.E2E_INVITE ?? '';
@@ -133,4 +135,35 @@ test('a member sees this device among the sessions and changes the number', asyn
   await expect(page.getByText(/Đã đổi số điện thoại/)).toBeVisible();
   await page.getByRole('link', { name: 'Về Tài khoản' }).click();
   await expect(page.getByText(new RegExp(`${next.slice(-3)}$`))).toBeVisible();
+});
+
+test('a member edits the profile, opens the follow lists and chooses who sees what', async ({
+  page,
+  request,
+}, info) => {
+  const project = info.project.name;
+  await signUp(page, request, numberOf(project, 3), `e2e_ho_so_${project}_${String(Date.now() % 100_000)}`);
+  await expect(page).toHaveURL(/\/home$/);
+
+  const tabs = page.getByRole('navigation', { name: 'Điều hướng chính' });
+  await tabs.getByRole('link', { name: 'Hồ sơ' }).click();
+  await page.getByRole('link', { name: 'Sửa hồ sơ' }).click();
+  await expect(page).toHaveURL(/\/profile\/edit$/);
+  await page.getByLabel('Giới thiệu').fill('Xem bóng từ mùa giải đầu tiên trên tivi');
+  await page.getByLabel('Năm bắt đầu làm fan (tự khai)').fill('2003');
+  await page.getByRole('button', { name: 'Lưu' }).click();
+  await expect(page).toHaveURL(/\/profile$/);
+  await expect(page.getByText('Xem bóng từ mùa giải đầu tiên trên tivi')).toBeVisible();
+  await expect(page.getByText('Fan từ năm 2003 (tự khai)')).toBeVisible();
+
+  await page.getByRole('link', { name: '0 người theo dõi' }).click();
+  await expect(page.getByText('Chưa có ai.')).toBeVisible();
+  await page.getByRole('link', { name: 'Đang theo dõi' }).click();
+  await expect(page).toHaveURL(/\/following$/);
+
+  await page.goto('/settings');
+  await page.getByRole('link', { name: 'Quyền riêng tư', exact: true }).click();
+  await page.getByLabel('Giới thiệu').selectOption('private');
+  await page.getByRole('button', { name: 'Lưu' }).click();
+  await expect(page.getByText('Đã lưu')).toBeVisible();
 });

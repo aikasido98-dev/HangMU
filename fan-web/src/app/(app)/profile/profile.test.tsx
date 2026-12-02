@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FollowList } from '@/components/profile/follow-list';
 
 import messages from '../../../../messages/vi.json';
+import Privacy from '../settings/privacy/page';
 import EditProfile from './edit/page';
 
 const router = { push: vi.fn(), replace: vi.fn(), back: vi.fn() };
@@ -135,6 +136,26 @@ describe('PROF-03, editing my profile (HM-PROF-001, HM-PROF-101, HM-API-202)', (
     expect(await screen.findByText(/Hồ sơ vừa được sửa ở nơi khác/)).toBeInTheDocument();
     expect(await screen.findByDisplayValue('Sửa ở máy khác')).toBeInTheDocument();
     expect(router.push).not.toHaveBeenCalled();
+  });
+});
+
+describe('PRIV-01, who sees what (HM-PROF-101, HM-PROF-103)', () => {
+  it('saves the levels that changed and keeps the page', async () => {
+    api({
+      [`GET ${API}/me`]: [{ status: 200, body: ME }, { status: 200, body: { ...ME, version: 4 } }],
+      [`PATCH ${API}/me`]: [{ status: 200, body: { ...ME, version: 4 } }],
+    });
+    show(<Privacy />);
+    const lists = await screen.findByRole('combobox', {
+      name: 'Danh sách người theo dõi và đang theo dõi',
+    });
+    expect(screen.getByRole('button', { name: 'Lưu' })).toBeDisabled();
+    fireEvent.change(lists, { target: { value: 'private' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu' }));
+    expect(await screen.findByText('Đã lưu')).toBeInTheDocument();
+    const saved = calls.find((call) => call.method === 'PATCH');
+    expect(saved?.body).toEqual({ field_visibility: { follow_lists: 'private' } });
+    expect(saved?.ifMatch).toBe('"v3"');
   });
 });
 

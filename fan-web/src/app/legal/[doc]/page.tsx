@@ -12,7 +12,7 @@ import { ok } from '@/lib/answer';
 const DOCUMENTS = {
   terms: { type: 'terms', title: 'terms' },
   privacy: { type: 'privacy', title: 'privacy' },
-  guidelines: { type: 'community_standards', title: 'communityStandards' },
+  guidelines: { type: 'community_standards', title: 'guidelines' },
 } as const;
 
 /** The current version of a legal document, readable without an account (HM-LEGAL-008,
@@ -20,7 +20,7 @@ const DOCUMENTS = {
  * as on AUTH-09. */
 export default function LegalDocument({ params }: PageProps<'/legal/[doc]'>) {
   const { doc } = use(params);
-  const t = useTranslations('welcome');
+  const t = useTranslations('legal');
   const common = useTranslations('common');
   const documents = useCurrentLegalDocuments();
   const wanted = Object.hasOwn(DOCUMENTS, doc) ? DOCUMENTS[doc as keyof typeof DOCUMENTS] : null;

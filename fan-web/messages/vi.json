@@ -38,6 +38,11 @@
     "privacy": "Quyền riêng tư",
     "communityStandards": "Tiêu chuẩn cộng đồng"
   },
+  "legal": {
+    "terms": "Điều khoản dịch vụ",
+    "privacy": "Chính sách quyền riêng tư",
+    "guidelines": "Tiêu chuẩn cộng đồng"
+  },
   "auth": {
     "phoneTitle": "Số điện thoại",
     "phoneLabel": "Số di động",
@@ -265,9 +270,16 @@
     "changedElsewhere": "Hồ sơ vừa được sửa ở nơi khác. Đã tải bản mới nhất, bạn sửa lại nhé."
   },
   "privacy": {
+    "loading": "Đang tải…",
+    "title": "Quyền riêng tư",
+    "intro": "Nickname và ảnh đại diện luôn hiện với mọi người trong Hang MU. Bạn chọn ai xem được những phần còn lại.",
     "level_public": "Mọi người trong Hang MU",
     "level_followers": "Người theo dõi tôi",
-    "level_private": "Chỉ mình tôi"
+    "level_private": "Chỉ mình tôi",
+    "followLists": "Danh sách người theo dõi và đang theo dõi",
+    "predictionStats": "Thống kê dự đoán",
+    "save": "Lưu",
+    "saved": "Đã lưu"
   },
   "follows": {
     "loading": "Đang tải…",
