@@ -545,6 +545,12 @@ requires-dist = [
 name = "hangmu-devtools"
 version = "0.1.0"
 source = { editable = "tools/devtools" }
+dependencies = [
+    { name = "cryptography" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "cryptography", specifier = ">=46" }]
 
 [[package]]
 name = "hangmu-test-sinks"
