@@ -2,6 +2,7 @@
 
 import { followUser, readProfile, unfollowUser } from '@hangmu/api-client/endpoints/profile/profile';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { use, useEffect, useState } from 'react';
@@ -60,8 +61,12 @@ export default function MemberProfile({ params }: PageProps<'/u/[id]'>) {
         {member.fan_since_year && <p className="muted">{t('fanSince', { year: member.fan_since_year })}</p>}
         {member.follow_lists_visible && (
           <p className="row muted">
-            <span>{t('followersCount', { count: member.counts.followers })}</span>
-            <span>{t('followingCount', { count: member.counts.following })}</span>
+            <Link href={`/u/${id}/followers`}>
+              {t('followersCount', { count: member.counts.followers })}
+            </Link>
+            <Link href={`/u/${id}/following`}>
+              {t('followingCount', { count: member.counts.following })}
+            </Link>
           </p>
         )}
         <button type="button" className={following ? 'secondary' : ''} disabled={busy} onClick={toggle}>

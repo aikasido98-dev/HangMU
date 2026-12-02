@@ -1,9 +1,11 @@
 import { setHooks } from '@hangmu/api-fetch';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { FollowList } from '@/components/profile/follow-list';
 
 import messages from '../../../../messages/vi.json';
 import EditProfile from './edit/page';
@@ -133,5 +135,51 @@ describe('PROF-03, editing my profile (HM-PROF-001, HM-PROF-101, HM-API-202)', (
     expect(await screen.findByText(/Hồ sơ vừa được sửa ở nơi khác/)).toBeInTheDocument();
     expect(await screen.findByDisplayValue('Sửa ở máy khác')).toBeInTheDocument();
     expect(router.push).not.toHaveBeenCalled();
+  });
+});
+
+describe('PROF-04, followers and following (HM-PROF-203)', () => {
+  const member = (id: string, nickname: string, following: boolean) => ({
+    id,
+    nickname,
+    avatar_preset: 'p01',
+    following,
+  });
+
+  it('lists page by page, with a Follow button on every row but mine', async () => {
+    api({
+      [`GET /bff/session`]: [{ status: 200, body: { user_id: 'u-1', age_band: '18_plus', scope: 'user' } }],
+      [`GET ${API}/users/u-2/followers`]: [
+        {
+          status: 200,
+          body: {
+            data: [member('u-1', 'toi.day', false), member('u-3', 'ban.moi', false)],
+            next_cursor: 'c2',
+            has_more: true,
+          },
+        },
+      ],
+      [`GET ${API}/users/u-2/followers?cursor=c2`]: [
+        { status: 200, body: { data: [member('u-4', 'fan.cu', true)], next_cursor: null, has_more: false } },
+      ],
+      [`PUT ${API}/users/u-3/follow`]: [{ status: 204 }],
+    });
+    show(<FollowList userId="u-2" side="followers" />);
+    const rows = await screen.findAllByRole('listitem');
+    expect(within(rows[0]!).queryByRole('button')).toBeNull(); // my own row
+    fireEvent.click(within(rows[1]!).getByRole('button', { name: 'Theo dõi' }));
+    expect(await within(rows[1]!).findByRole('button', { name: 'Đang theo dõi' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Xem thêm' }));
+    expect(await screen.findByText('@fan.cu')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Người theo dõi' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('answers like missing content when the list is not for the viewer (HM-NAV-008)', async () => {
+    api({
+      [`GET /bff/session`]: [{ status: 200, body: { user_id: 'u-1', age_band: '18_plus', scope: 'user' } }],
+      [`GET ${API}/users/u-9/following`]: [{ status: 404, body: { error: { code: 'NOT_FOUND' } } }],
+    });
+    show(<FollowList userId="u-9" side="following" />);
+    expect(await screen.findByText(/không tồn tại hoặc bạn không thể xem/)).toBeInTheDocument();
   });
 });

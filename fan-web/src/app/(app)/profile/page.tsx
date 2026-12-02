@@ -9,8 +9,8 @@ import { ProblemText } from '@/components/problem-text';
 import { ok } from '@/lib/answer';
 
 /** PROF-01 (11 §11.5): my nickname, what I wrote about myself, the counts of my published posts
- * and of follows, my posts with their status for me, and the ways to PROF-03 and to the
- * settings. */
+ * and of follows (each list opens PROF-04), my posts with their status for me, and the ways to
+ * PROF-03 and to the settings. */
 export default function MyProfile() {
   const t = useTranslations('profile');
   const me = useReadMe();
@@ -32,8 +32,12 @@ export default function MyProfile() {
         {counts && (
           <p className="row muted">
             <span>{t('postsCount', { count: counts.posts })}</span>
-            <span>{t('followersCount', { count: counts.followers })}</span>
-            <span>{t('followingCount', { count: counts.following })}</span>
+            <Link href={`/u/${profile.id}/followers`}>
+              {t('followersCount', { count: counts.followers })}
+            </Link>
+            <Link href={`/u/${profile.id}/following`}>
+              {t('followingCount', { count: counts.following })}
+            </Link>
           </p>
         )}
         <p className="row">
