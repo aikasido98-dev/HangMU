@@ -15,6 +15,14 @@ describe('proxy (ADR-013 item 2, HM-NAV-007)', () => {
     expect(target.searchParams.get('next')).toBe('/post/p-1?c=2');
   });
 
+  it('opens Home for a member at the root, the landing for a visitor (P-E E.2)', () => {
+    const member = new NextRequest(`${ORIGIN}/`, { headers: { cookie: '__Host-hm_s=sealed' } });
+    const home = proxy(member);
+    expect(home.status).toBe(307);
+    expect(new URL(home.headers.get('location')!).pathname).toBe('/home');
+    expect(proxy(new NextRequest(`${ORIGIN}/`)).headers.get('location')).toBeNull();
+  });
+
   it('lets anyone open the landing, sign-in, install, offline and legal pages', () => {
     for (const path of ['/', '/welcome', '/auth/otp', '/install', '/offline', '/legal/terms']) {
       expect(isOpenPage(path), path).toBe(true);

@@ -19,7 +19,7 @@ export default async function Welcome({ searchParams }: PageProps<'/welcome'>) {
       <nav className="legal-links" aria-label={t('terms')}>
         <Link href="/legal/terms">{t('terms')}</Link>
         <Link href="/legal/privacy">{t('privacy')}</Link>
-        <Link href="/legal/community-standards">{t('communityStandards')}</Link>
+        <Link href="/legal/guidelines">{t('communityStandards')}</Link>
       </nav>
       <p className="muted small">{t('notAffiliated')}</p>
     </AuthFrame>

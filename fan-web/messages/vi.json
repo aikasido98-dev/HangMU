@@ -86,7 +86,9 @@
   "common": {
     "retry": "Thử lại",
     "loading": "Đang tải…",
-    "supportCode": "Mã hỗ trợ: {code}"
+    "supportCode": "Mã hỗ trợ: {code}",
+    "notFound": "Không tìm thấy nội dung.",
+    "documentVersion": "Phiên bản {version}, hiệu lực từ {date}"
   },
   "errors": {
     "AUTH_PHONE_INVALID": "Số điện thoại chưa đúng. Vui lòng nhập số di động Việt Nam.",

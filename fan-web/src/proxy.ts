@@ -10,7 +10,8 @@ import {
 
 // Runs before every page (not /bff, not static files): a CSP with a fresh nonce (03 §3.10), the
 // CSRF and installation cookies (ADR-013 item 2), and sign-in before any page that needs a
-// session, coming back to it afterwards (HM-NAV-007).
+// session, coming back to it afterwards (HM-NAV-007). For a member, `/` is Home (P-E E.2, NAV-02):
+// the installed app starts there (manifest start_url).
 
 /** Pages a visitor without a session may open: the landing, sign-in, install, offline, legal. */
 const OPEN = ['/', '/welcome', '/auth', '/install', '/offline', '/legal', '/about'];
@@ -52,7 +53,9 @@ export function contentSecurityPolicy(nonce: string, development: boolean, https
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  if (!isOpenPage(pathname) && !request.cookies.has(SESSION_COOKIE)) {
+  const member = request.cookies.has(SESSION_COOKIE);
+  if (pathname === '/' && member) return NextResponse.redirect(new URL('/home', request.url));
+  if (!isOpenPage(pathname) && !member) {
     const welcome = new URL('/welcome', request.url);
     welcome.searchParams.set('next', `${pathname}${search}`);
     return NextResponse.redirect(welcome);
