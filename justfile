@@ -87,5 +87,11 @@ check-client:
 check-web:
     uv run hangmu-dev web-check
 
+# The fan web end to end: throw-away PostgreSQL, SMS sink, API and a production build of fan-web,
+# then Playwright on the installed Chrome at laptop and phone sizes; logs in reports/e2e/.
+# Needs the PostgreSQL binaries (PG_BIN) and Chrome. Arguments go to `playwright test`.
+e2e *ARGS:
+    uv run hangmu-dev e2e -- {{ARGS}}
+
 # Every PR gate implemented so far (spec 03 §3.9)
 check: lint typecheck test-unit test-int trace check-client check-web

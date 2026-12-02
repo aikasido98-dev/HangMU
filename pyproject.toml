@@ -45,6 +45,8 @@ known-first-party = ["app", "hangmu_devtools", "hangmu_test_sinks", "hangmu_trac
 "tools/trace/src/hangmu_trace/commits.py" = ["S603", "S607"]
 # Developer tool that runs the Java, OpenAPI Generator and Flutter it located itself.
 "tools/devtools/src/hangmu_devtools/__main__.py" = ["S603"]
+# The e2e harness starts the services it located itself and polls them on localhost.
+"tools/devtools/src/hangmu_devtools/e2e.py" = ["S603", "S607", "S310"]
 
 [tool.mypy]
 strict = true
