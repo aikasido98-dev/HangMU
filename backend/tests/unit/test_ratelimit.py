@@ -4,6 +4,7 @@ Lua 5.1 like Redis."""
 import asyncio
 import base64
 import socket
+import sys
 import time
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime, timedelta
@@ -168,7 +169,12 @@ def test_unreachable_redis_fails_open_without_stalling() -> None:
         await redis.aclose()
         return elapsed
 
-    assert asyncio.run(main()) < 2  # two short attempts, no multi-second backoff
+    # The API runs on a selector loop (uvicorn with --reload or workers on Windows, uvloop or
+    # selector on Linux). Windows' default proactor loop cancels a timed-out connect only once
+    # the system gives up on it, about 2 s on a busy machine: that measures Windows, not us.
+    loop = asyncio.SelectorEventLoop if sys.platform == "win32" else None
+    elapsed = asyncio.run(main(), loop_factory=loop)
+    assert elapsed < 2  # two short attempts, no multi-second backoff
 
 
 def test_redis_is_required_outside_local_and_ci() -> None:
