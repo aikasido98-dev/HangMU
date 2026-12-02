@@ -181,6 +181,39 @@ input:not([type='checkbox']) {
   gap: 12px;
 }
 
+.spread {
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Rows in a card, one per line: settings entries, sessions (PROF-05, AUTH-11). */
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 16px 0;
+  list-style: none;
+}
+
+.list > * {
+  display: flex;
+  min-height: var(--tap);
+  padding: 8px 0;
+  align-items: center;
+}
+
+.list > * + * {
+  border-top: 1px solid var(--line);
+}
+
+.badge {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--ink);
+  background: var(--page);
+  font-size: 0.75rem;
+}
+
 button.link {
   min-height: auto;
   padding: 0;

@@ -190,6 +190,31 @@
     "keepDraft": "Giữ bản nháp",
     "changedElsewhere": "Nội dung vừa thay đổi ở nơi khác. Đã tải bản mới nhất, bạn sửa lại nhé."
   },
+  "account": {
+    "loading": "Đang tải…",
+    "title": "Tài khoản",
+    "phone": "Số điện thoại",
+    "birthDate": "Ngày sinh",
+    "changePhone": "Đổi số điện thoại",
+    "deletionScheduled": "Tài khoản sẽ bị xóa vào {date}.",
+    "sessionsTitle": "Phiên và thiết bị",
+    "thisDevice": "Thiết bị này",
+    "platform_ios": "iPhone, iPad",
+    "platform_android": "Android",
+    "platform_web": "Trình duyệt",
+    "activeNow": "Đang hoạt động",
+    "activeMinutes": "Hoạt động {n} phút trước",
+    "activeHours": "Hoạt động {n} giờ trước",
+    "activeYesterday": "Hoạt động hôm qua",
+    "activeOn": "Hoạt động {date}",
+    "signOutDevice": "Đăng xuất",
+    "signOutOthers": "Đăng xuất các thiết bị khác",
+    "signOutDeviceQuestion": "Đăng xuất thiết bị này?",
+    "signOutOthersQuestion": "Đăng xuất mọi thiết bị khác?",
+    "signOutEffect": "Muốn dùng lại trên thiết bị đó, bạn đăng nhập lại bằng mã SMS.",
+    "noOtherSessions": "Tài khoản không đăng nhập trên thiết bị nào khác.",
+    "cancel": "Hủy"
+  },
   "profile": {
     "loading": "Đang tải…",
     "myProfileTitle": "Hồ sơ của tôi",
@@ -205,6 +230,7 @@
     "followingLabel": "Đang theo dõi",
     "cannotFollow": "Không thể theo dõi người này.",
     "signOut": "Đăng xuất",
+    "legalTitle": "Văn bản pháp lý",
     "install": "Cài Hang MU lên điện thoại",
     "appVersion": "Phiên bản {version}"
   }
