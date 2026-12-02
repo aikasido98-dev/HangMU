@@ -12,10 +12,12 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { ok } from '@/lib/answer';
-import { canDelete } from '@/lib/rules';
+import { useClientValue } from '@/lib/client-config';
+import { canDelete, canEdit } from '@/lib/rules';
 import { useSession } from '@/lib/session';
 import { ago } from '@/lib/time';
 
+import { CommentEditor } from './comment-editor';
 import { LinkedText } from './linked-text';
 
 const TOMBSTONES = {
@@ -27,7 +29,8 @@ const TOMBSTONES = {
 /** A comment of COMM-03 or a reply of COMM-04 (12.5): a tombstone keeps its place with
  * "Bình luận đã bị xóa" or "Nội dung đã bị gỡ…", a comment hidden from a minor reads "Nội dung đã
  * ẩn" (12 R44); a top-level comment leads to its replies, and a liked one to who liked it
- * (HM-COMM-121). Its author may delete it after a confirmation that says what follows. */
+ * (HM-COMM-121). Its author may edit it within comm.edit.window_minutes (HM-COMM-103) and delete
+ * it after a confirmation that says what follows. */
 export function CommentTile({ comment }: { comment: Comment }) {
   const t = useTranslations('community');
   const client = useQueryClient();
@@ -35,6 +38,9 @@ export function CommentTile({ comment }: { comment: Comment }) {
   const [like, setLike] = useState<{ liked: boolean; count: number } | null>(null);
   const [asking, setAsking] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [conflicts, setConflicts] = useState(0);
+  const editWindow = useClientValue('comm.edit.window_minutes');
   if (comment.kind === 'tombstone') {
     return <p className="comment muted">{t(TOMBSTONES[comment.tombstone ?? 'unavailable'])}</p>;
   }
@@ -86,7 +92,23 @@ export function CommentTile({ comment }: { comment: Comment }) {
       {mine && comment.status === 'pending_moderation' && (
         <p className="muted small">{t('commentWaits')}</p>
       )}
-      <LinkedText text={comment.body ?? ''} />
+      {editing ? (
+        <CommentEditor
+          key={conflicts}
+          comment={comment}
+          conflict={conflicts > 0}
+          onConflict={async () => {
+            await client.invalidateQueries({ queryKey: ['comments'] });
+            setConflicts((count) => count + 1);
+          }}
+          onClose={() => {
+            setEditing(false);
+            setConflicts(0);
+          }}
+        />
+      ) : (
+        <LinkedText text={comment.body ?? ''} />
+      )}
       <p className="post-actions">
         <button type="button" className={liked ? 'action on' : 'action'} aria-pressed={liked} aria-label={t('like')} onClick={toggle}>
           ♥ {count}
@@ -100,6 +122,11 @@ export function CommentTile({ comment }: { comment: Comment }) {
           <Link href={`/likes/comment/${comment.id}`} className="action">
             {t('likers')}
           </Link>
+        )}
+        {mine && !editing && canEdit(comment.created_at, comment.status ?? 'published', editWindow) && (
+          <button type="button" className="action" onClick={() => setEditing(true)}>
+            {t('edit')}
+          </button>
         )}
         {mine && canDelete(comment.status ?? 'published') && (
           <button type="button" className="action" onClick={() => setAsking(true)}>

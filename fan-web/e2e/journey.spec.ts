@@ -3,8 +3,8 @@ import { type APIRequestContext, expect, type Page, test } from '@playwright/tes
 /** Journeys of a member on every size (CR-295 CR295-W4). The first (10 §10.5, 12.5): a page
  * behind sign-in sends a stranger to the welcome page; the number, the code from the SMS sink,
  * name and date of birth, the three consents and a nickname bring them back to it; they post,
- * like it and see who liked it, find the post in "Mới nhất", sign out, and nothing of the
- * account is left. The second (AUTH-10,
+ * like it and see who liked it, comment and edit the comment, find the post in "Mới nhất", sign
+ * out, and nothing of the account is left. The second (AUTH-10,
  * AUTH-11, AUTH-14): the sessions name this device, and the number changes with a code sent to the
  * new number and one sent to the current number. The third (PROF-03, PROF-04, PRIV-01): the profile
  * changes and shows, the follow lists open, and who sees a field changes. Names, numbers and texts
@@ -99,6 +99,15 @@ test('a new member signs up, posts, finds the post and signs out', async ({ page
   await expect(page).toHaveURL(/\/likes\/post\/[0-9a-f-]{36}$/);
   await expect(page.getByText(`@${nickname}`)).toBeVisible();
   await page.goBack();
+
+  await page.getByRole('textbox', { name: 'Viết bình luận…' }).fill('Cần thêm một tiền vệ đánh chặn');
+  await page.getByRole('button', { name: 'Gửi' }).click();
+  await expect(page.getByText('Cần thêm một tiền vệ đánh chặn')).toBeVisible();
+  await page.getByRole('button', { name: 'Sửa' }).click();
+  await page.getByRole('textbox', { name: 'Sửa bình luận' }).fill('Cần thêm hai tiền vệ đánh chặn');
+  await page.getByRole('button', { name: 'Lưu' }).click();
+  await expect(page.getByText('Cần thêm hai tiền vệ đánh chặn')).toBeVisible();
+  await expect(page.getByText(/Đã chỉnh sửa/)).toBeVisible();
 
   await tabs.getByRole('link', { name: 'Cộng đồng' }).click();
   await expect(page.getByRole('tab', { name: 'Mới nhất' })).toHaveAttribute('aria-selected', 'true');
