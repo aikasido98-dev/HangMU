@@ -3,7 +3,8 @@ import { type APIRequestContext, expect, type Page, test } from '@playwright/tes
 /** Journeys of a member on every size (CR-295 CR295-W4). The first (10 §10.5, 12.5): a page
  * behind sign-in sends a stranger to the welcome page; the number, the code from the SMS sink,
  * name and date of birth, the three consents and a nickname bring them back to it; they post,
- * find the post in "Mới nhất", sign out, and nothing of the account is left. The second (AUTH-10,
+ * like it and see who liked it, find the post in "Mới nhất", sign out, and nothing of the
+ * account is left. The second (AUTH-10,
  * AUTH-11, AUTH-14): the sessions name this device, and the number changes with a code sent to the
  * new number and one sent to the current number. The third (PROF-03, PROF-04, PRIV-01): the profile
  * changes and shows, the follow lists open, and who sees a field changes. Names, numbers and texts
@@ -76,8 +77,9 @@ test('a new member signs up, posts, finds the post and signs out', async ({ page
   const project = info.project.name;
   const stamp = String(Date.now() % 100_000);
   const text = `Hàng tiền vệ cần pressing sớm hơn ở hiệp hai (${project} ${stamp})`;
+  const nickname = `e2e_${project}_${stamp}`;
 
-  await signUp(page, request, numberOf(project, 0), `e2e_${project}_${stamp}`);
+  await signUp(page, request, numberOf(project, 0), nickname);
   await expect(page).toHaveURL(/\/home$/);
   await expect(page.getByText('Bài mới trong cộng đồng')).toBeVisible();
 
@@ -91,6 +93,12 @@ test('a new member signs up, posts, finds the post and signs out', async ({ page
   await page.getByRole('button', { name: 'Đăng', exact: true }).click();
   await expect(page).toHaveURL(/\/post\/[0-9a-f-]{36}$/);
   await expect(page.getByText(text)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Thích' }).first().click();
+  await page.getByRole('link', { name: 'Người đã thích' }).click();
+  await expect(page).toHaveURL(/\/likes\/post\/[0-9a-f-]{36}$/);
+  await expect(page.getByText(`@${nickname}`)).toBeVisible();
+  await page.goBack();
 
   await tabs.getByRole('link', { name: 'Cộng đồng' }).click();
   await expect(page.getByRole('tab', { name: 'Mới nhất' })).toHaveAttribute('aria-selected', 'true');

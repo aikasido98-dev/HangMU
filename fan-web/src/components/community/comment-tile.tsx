@@ -26,8 +26,8 @@ const TOMBSTONES = {
 
 /** A comment of COMM-03 or a reply of COMM-04 (12.5): a tombstone keeps its place with
  * "Bình luận đã bị xóa" or "Nội dung đã bị gỡ…", a comment hidden from a minor reads "Nội dung đã
- * ẩn" (12 R44); a top-level comment leads to its replies. Its author may delete it after a
- * confirmation that says what follows. */
+ * ẩn" (12 R44); a top-level comment leads to its replies, and a liked one to who liked it
+ * (HM-COMM-121). Its author may delete it after a confirmation that says what follows. */
 export function CommentTile({ comment }: { comment: Comment }) {
   const t = useTranslations('community');
   const client = useQueryClient();
@@ -94,6 +94,11 @@ export function CommentTile({ comment }: { comment: Comment }) {
         {top && (
           <Link href={`/post/${comment.post_id}/c/${comment.id}`} className="action">
             {comment.reply_count > 0 ? t('seeReplies', { n: comment.reply_count }) : t('reply')}
+          </Link>
+        )}
+        {count > 0 && (
+          <Link href={`/likes/comment/${comment.id}`} className="action">
+            {t('likers')}
           </Link>
         )}
         {mine && canDelete(comment.status ?? 'published') && (

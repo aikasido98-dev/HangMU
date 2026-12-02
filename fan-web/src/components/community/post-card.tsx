@@ -129,6 +129,11 @@ export function PostCard({ post, full = false }: { post: Post; full?: boolean })
             {t('share')}
           </button>
         )}
+        {full && count > 0 && (
+          <Link href={`/likes/post/${post.id}`} className="action">
+            {t('likers')}
+          </Link>
+        )}
         {editable && (
           <Link href={`/post/${post.id}/edit`} className="action">
             {t('edit')}
