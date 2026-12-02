@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import messages from '../../../../messages/vi.json';
+import PhoneChange from './account/phone/page';
 import Account from './account/page';
 import Sessions from './sessions/page';
 
@@ -48,6 +49,7 @@ const ROWS = {
     { ...OTHER, created_at: SEEN, last_seen_at: SEEN, current: false },
   ],
 };
+const CONFIG = { status: 200, body: { flags: {}, values: { 'auth.otp.length': 6 } } };
 
 beforeEach(() => {
   calls.length = 0;
@@ -111,5 +113,47 @@ describe('AUTH-10, the account (HM-AUTH-010)', () => {
       'href',
       '/settings/account/phone',
     );
+  });
+});
+
+describe('AUTH-14, changing the number (HM-AUTH-015)', () => {
+  const ids = { new: 'c-new', old: 'c-old' };
+
+  it('needs the code sent to the new number and the one sent to the current number', async () => {
+    api({
+      [`GET ${API}/config`]: [CONFIG],
+      [`POST ${API}/me/phone-change`]: [
+        { status: 200, body: { challenge_ids: ids, resend_after_seconds: 60 } },
+      ],
+      [`POST ${API}/me/phone-change/verify`]: [
+        { status: 400, body: { error: { code: 'AUTH_OTP_INVALID', request_id: 'r-1' } } },
+        { status: 204 },
+      ],
+    });
+    show(<PhoneChange />);
+    fireEvent.change(screen.getByRole('textbox', { name: 'Số di động mới' }), {
+      target: { value: '0912 000 202' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Gửi mã xác minh' }));
+    const fresh = await screen.findByRole('textbox', { name: 'Mã gửi tới số mới' });
+    const current = screen.getByRole('textbox', { name: 'Mã gửi tới số hiện tại' });
+    const change = screen.getByRole('button', { name: 'Đổi số' });
+    expect(calls.find((call) => call.url.endsWith('/me/phone-change'))?.body).toEqual({
+      new_phone: '+84912000202',
+    });
+    await waitFor(() => expect(change).toBeDisabled());
+    fireEvent.change(fresh, { target: { value: '111111' } });
+    expect(change).toBeDisabled(); // one code is not enough
+    fireEvent.change(current, { target: { value: '222222' } });
+    fireEvent.click(change);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Mã không đúng hoặc đã hết hạn.');
+    fireEvent.change(current, { target: { value: '222223' } });
+    fireEvent.click(change);
+    expect(await screen.findByText(/Đã đổi số điện thoại/)).toBeInTheDocument();
+    const sent = calls.filter((call) => call.url.endsWith('/verify')).map((call) => call.body);
+    expect(sent).toEqual([
+      { challenge_ids: ids, codes: { new: '111111', old: '222222' } },
+      { challenge_ids: ids, codes: { new: '111111', old: '222223' } },
+    ]);
   });
 });

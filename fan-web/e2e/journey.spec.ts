@@ -3,8 +3,9 @@ import { type APIRequestContext, expect, type Page, test } from '@playwright/tes
 /** Journeys of a member on every size (CR-295 CR295-W4). The first (10 §10.5, 12.5): a page
  * behind sign-in sends a stranger to the welcome page; the number, the code from the SMS sink,
  * name and date of birth, the three consents and a nickname bring them back to it; they post,
- * find the post in "Mới nhất", sign out, and nothing of the account is left. Names, numbers and
- * texts are fictional. */
+ * find the post in "Mới nhất", sign out, and nothing of the account is left. The second (AUTH-10,
+ * AUTH-11, AUTH-14): the sessions name this device, and the number changes with a code sent to the
+ * new number and one sent to the current number. Names, numbers and texts are fictional. */
 
 const SMS = process.env.E2E_SMS_URL ?? 'http://127.0.0.1:8025';
 const INVITE = process.env.E2E_INVITE ?? '';
@@ -28,6 +29,11 @@ async function codeSentTo(request: APIRequestContext, e164: string, before = '')
     })
     .not.toBe(before);
   return sent.code;
+}
+
+async function lastMessageTo(request: APIRequestContext, e164: string): Promise<string> {
+  const answer = await request.get(`${SMS}/test/sms/otp`, { params: { to: e164 } });
+  return ((await answer.json()) as Sent).message_id;
 }
 
 async function signUp(page: Page, request: APIRequestContext, digits: string, nickname: string) {
@@ -98,4 +104,33 @@ test('a new member signs up, posts, finds the post and signs out', async ({ page
   await expect(page).toHaveURL(/\/welcome\?next=%2Fhome$/);
   const cookies = (await page.context().cookies()).map((cookie) => cookie.name);
   expect(cookies).not.toContain('__Host-hm_s');
+});
+
+test('a member sees this device among the sessions and changes the number', async ({
+  page,
+  request,
+}, info) => {
+  const project = info.project.name;
+  const [current, next] = [numberOf(project, 1), numberOf(project, 2)];
+  await signUp(page, request, current, `e2e_so_${project}_${String(Date.now() % 100_000)}`);
+  await expect(page).toHaveURL(/\/home$/);
+
+  await page.goto('/settings');
+  await page.getByRole('link', { name: 'Tài khoản' }).click();
+  await expect(page.getByText(/\*\*\/\*\*\/1994/)).toBeVisible(); // the date of birth, masked
+  await page.getByRole('link', { name: 'Phiên và thiết bị' }).click();
+  await expect(page.getByText('Thiết bị này')).toBeVisible();
+  await page.goBack();
+
+  const before = await lastMessageTo(request, `+84${current}`);
+  await page.getByRole('link', { name: 'Đổi số điện thoại' }).click();
+  await page.getByLabel('Số di động mới').fill(`0${next}`);
+  await page.getByRole('button', { name: 'Gửi mã xác minh' }).click();
+  await page.getByLabel('Mã gửi tới số mới').fill(await codeSentTo(request, `+84${next}`));
+  const old = await codeSentTo(request, `+84${current}`, before);
+  await page.getByLabel('Mã gửi tới số hiện tại').fill(old);
+  await page.getByRole('button', { name: 'Đổi số' }).click();
+  await expect(page.getByText(/Đã đổi số điện thoại/)).toBeVisible();
+  await page.getByRole('link', { name: 'Về Tài khoản' }).click();
+  await expect(page.getByText(new RegExp(`${next.slice(-3)}$`))).toBeVisible();
 });

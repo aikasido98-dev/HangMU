@@ -213,7 +213,17 @@
     "signOutOthersQuestion": "Đăng xuất mọi thiết bị khác?",
     "signOutEffect": "Muốn dùng lại trên thiết bị đó, bạn đăng nhập lại bằng mã SMS.",
     "noOtherSessions": "Tài khoản không đăng nhập trên thiết bị nào khác.",
-    "cancel": "Hủy"
+    "cancel": "Hủy",
+    "changePhoneTitle": "Đổi số điện thoại",
+    "newPhone": "Số di động mới",
+    "sendCodes": "Gửi mã xác minh",
+    "codesSent": "Đã gửi một mã tới số mới và một mã tới số hiện tại.",
+    "codeNew": "Mã gửi tới số mới",
+    "codeOld": "Mã gửi tới số hiện tại",
+    "confirmChange": "Đổi số",
+    "phoneChanged": "Đã đổi số điện thoại. Các thiết bị khác đã được đăng xuất.",
+    "backToAccount": "Về Tài khoản",
+    "oldPhoneLost": "Không còn dùng số hiện tại? Liên hệ hỗ trợ để đổi số."
   },
   "profile": {
     "loading": "Đang tải…",
