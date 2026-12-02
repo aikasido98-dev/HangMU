@@ -11,17 +11,14 @@ has been idle ``auth.recycled_number.inactive_days`` and never used this install
 
 from __future__ import annotations
 
-import logging
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
 from uuid import UUID, uuid7
 
-from opentelemetry import metrics
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.audit import Actor, AuditEntry, AuditWriter
 from app.core.errors import AppError
 from app.core.ratelimit import Bucket, LimitClass, Rule
 
@@ -31,7 +28,6 @@ from .otp import (
     BETA_FULL,
     INVITE_INVALID,
     OTP_INVALID,
-    REVIEW,
     WAITLIST,
     AuthDeps,
     OtpService,
@@ -39,12 +35,6 @@ from .otp import (
 from .sessions import Device, Login, SessionService
 from .tokens import OWNER_CHECK, TokenSigner
 
-_log = logging.getLogger("hangmu.auth.login")
-_REVIEW_LOGINS = metrics.get_meter("hangmu.auth").create_counter(
-    "hangmu.auth.review_account_logins",
-    unit="1",
-    description="Sign-ins of a store review account; each one alerts on-call (DEC-046)",
-)
 PER_IDENTIFIER = Rule("ratelimit.auth.per_identifier_per_hour", timedelta(hours=1))
 PER_IP_DEVICE = Rule("ratelimit.auth.per_ip_device_per_hour", timedelta(hours=1))
 
@@ -101,7 +91,6 @@ class LoginService:
     def __init__(self, deps: AuthDeps, otp: OtpService, tokens: TokenSigner) -> None:
         self._deps, self._otp, self._tokens = deps, otp, tokens
         self._sessions, self._activation = SessionService(deps), Activation(deps)
-        self._audit = AuditWriter(deps.clock)
 
     async def verify(self, request: VerifyRequest) -> LoggedIn:
         challenge = await self._otp.challenge(request.challenge_id)
@@ -145,8 +134,6 @@ class LoginService:
             await session.execute(_NEW_USER, {"id": user_id, "phone": phone, "now": now})
             await session.execute(_OFF_WAITLIST, {"phone": challenge.phone_hash})
             user = (await session.execute(_USER, {"phone": phone})).one()
-        elif challenge.sent_via == REVIEW:  # DEC-046: always reachable, never asked AUTH-13
-            await self._review_signed_in(session, user.id)
         elif await self._recycled(session, user, request.installation_id):
             next_step = "confirm_owner"
         if next_step == "confirm_owner":  # the account stays idle until its owner answers
@@ -161,18 +148,6 @@ class LoginService:
         token, expires_at = self._tokens.issue(user.id, issued.session_id, scope, user.age_band)
         expires_in = int((expires_at - now).total_seconds())
         return LoggedIn(token, issued.refresh_token, expires_in, next_step, user.id, user.status)
-
-    async def _review_signed_in(self, session: AsyncSession, user_id: UUID) -> None:
-        """AC-AUTH-15: every sign-in of a store review account is audited and alerts on-call."""
-        entry = AuditEntry(
-            "auth.review_account_login",
-            Actor("user", user_id),
-            target_type="user",
-            target_id=str(user_id),
-        )
-        await self._audit.record(session, entry)
-        _REVIEW_LOGINS.add(1)
-        _log.warning("store review account signed in", extra={"alert": "review_account_login"})
 
     async def _admit(self, session: AsyncSession, challenge: Any) -> AppError | None:
         """Closed beta: a new account needs the challenge's invite and a free place (AC-AUTH-14);

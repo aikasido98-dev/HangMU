@@ -91,13 +91,8 @@ _CHALLENGE = text(
 )
 _TO_CHECK = text(
     "SELECT id, phone_hash, phone_enc, purpose, code_hmac, attempts, status, invite_id,"
-    " installation_id, expires_at, sent_via FROM otp_challenges WHERE id = :id"
+    " installation_id, expires_at FROM otp_challenges WHERE id = :id"
 )
-_REVIEW = text(  # the static code of a store review account works for its own number only
-    "SELECT r.code_hmac FROM review_accounts r JOIN users u ON u.id = r.user_id"
-    " WHERE u.phone_e164 = :phone AND u.status <> 'deleted'"
-)
-REVIEW = "review_static"  # otp_challenges.sent_via of a review sign-in: no SMS (DEC-046)
 _LOCK = text("SELECT status, attempts FROM otp_challenges WHERE id = :id FOR UPDATE")
 _ATTEMPT = text("UPDATE otp_challenges SET attempts = :attempts, status = :status WHERE id = :id")
 _VERIFIED = text("UPDATE otp_challenges SET status = 'verified', verified_at = :now WHERE id = :id")
@@ -228,13 +223,10 @@ class OtpService:
         ttl = int(self._config.value("auth.otp.ttl_seconds"))
         code = f"{secrets.randbelow(10**length):0{length}d}"
         challenge_id, now = uuid7(), self._clock.now()
+        sms = self._sms
+        if sms is None:  # every code goes by SMS (the static review code left with CR-295)
+            raise AppError(CoreError.UPSTREAM_UNAVAILABLE, "no SMS provider configured")
         async with self._db.transaction() as session:
-            review = None
-            if request.purpose == "login":
-                params = {"phone": request.phone_e164}
-                review = (await session.execute(_REVIEW, params)).scalar()
-            if review is None and self._sms is None:
-                raise AppError(CoreError.UPSTREAM_UNAVAILABLE, "no SMS provider configured")
             await session.execute(_SUPERSEDE, {"phone": phone, "purpose": request.purpose})
             await session.execute(
                 _INSERT,
@@ -245,7 +237,7 @@ class OtpService:
                         request.phone_e164, context=f"otp_challenges.phone:{challenge_id}"
                     ),
                     "purpose": request.purpose,
-                    "code": review or self.code_hmac(challenge_id, code),
+                    "code": self.code_hmac(challenge_id, code),
                     "invite": invite,
                     "installation": request.installation_id,
                     "ip": self._keys.phone.digest("ip", request.ip) if request.ip else None,
@@ -253,16 +245,10 @@ class OtpService:
                     "now": now,
                 },
             )
-            if review is not None:  # HM-AUTH-507: never a real SMS
-                await session.execute(_SENT, {"id": challenge_id, "via": REVIEW, "message": None})
         cooldown = int(self._config.value("auth.otp.resend_cooldown_seconds"))
-        if review is not None or self._sms is None:
-            return StartedChallenge(challenge_id, cooldown)
         text_ = SMS_TEXT.format(code=code, minutes=ttl // 60)
         try:
-            sent = await self._sms.send(
-                request.phone_e164, text_, str(challenge_id), previous=previous
-            )
+            sent = await sms.send(request.phone_e164, text_, str(challenge_id), previous=previous)
         except SmsError:
             async with self._db.transaction() as session:
                 await session.execute(_UNSENT, {"id": challenge_id})
@@ -336,8 +322,7 @@ class OtpService:
                 _ATTEMPT, {"id": challenge.id, "attempts": current.attempts, "status": "expired"}
             )
             return AppError(OTP_INVALID, "challenge expired")
-        static = challenge.sent_via == REVIEW
-        given = self.review_hmac(code) if static else self.code_hmac(challenge.id, code)
+        given = self.code_hmac(challenge.id, code)
         if hmac.compare_digest(given, challenge.code_hmac):
             return None
         attempts = current.attempts + 1
@@ -361,9 +346,6 @@ class OtpService:
     def invite_hash(self, code: str) -> str:
         """How a beta invite code is stored and looked up (case and spaces do not count)."""
         return self._keys.phone.digest("invite", code.strip().upper())
-
-    def review_hmac(self, code: str) -> str:
-        return self._keys.otp.digest("review_code", code)
 
     def code_hmac(self, challenge_id: UUID, code: str) -> str:
         return self._keys.otp.digest("otp", f"{challenge_id}:{code}")
