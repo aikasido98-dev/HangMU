@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it, vi } from 'vitest';
 
+import { takeOverHandler } from '@/components/pwa/service-worker';
+
 import manifest from './manifest';
 
 type Handler = (event: Record<string, unknown>) => void;
@@ -70,5 +72,18 @@ describe('the installable app (ADR-013 item 3)', () => {
     expect(scope.skipWaiting).not.toHaveBeenCalled();
     handlers.message!({ data: 'take-over' });
     expect(scope.skipWaiting).toHaveBeenCalledTimes(1);
+  });
+
+  it('reloads the page for a new version, never for the first install', () => {
+    const reload = vi.fn();
+    const firstVisit = takeOverHandler(false, reload);
+    firstVisit(); // the first install claims the page: the visitor keeps what they opened
+    expect(reload).not.toHaveBeenCalled();
+    firstVisit(); // a later version replaces it
+    expect(reload).toHaveBeenCalledTimes(1);
+    const update = takeOverHandler(true, reload);
+    update();
+    update();
+    expect(reload).toHaveBeenCalledTimes(2);
   });
 });
