@@ -243,5 +243,10 @@
     "legalTitle": "Văn bản pháp lý",
     "install": "Cài Hang MU lên điện thoại",
     "appVersion": "Phiên bản {version}"
+  },
+  "privacy": {
+    "level_public": "Mọi người trong Hang MU",
+    "level_followers": "Người theo dõi tôi",
+    "level_private": "Chỉ mình tôi"
   }
 }

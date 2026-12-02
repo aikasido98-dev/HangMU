@@ -140,6 +140,29 @@ input:not([type='checkbox']) {
   background: var(--surface);
 }
 
+/* Who sees a field: under it on PROF-03, one per line on PRIV-01 (HM-PROF-101). */
+.visibility {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.visibility select,
+.field textarea {
+  min-height: var(--tap);
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  background: var(--surface);
+}
+
+.field textarea {
+  padding: 10px 12px;
+  resize: vertical;
+}
+
 .prefixed {
   display: flex;
   gap: 8px;
