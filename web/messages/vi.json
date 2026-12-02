@@ -44,5 +44,12 @@
     "ADM_STEP_UP_REQUIRED": "Thao tác này cần xác thực lại. Hãy chạm khóa bảo mật.",
     "ADM_WEBAUTHN_FAILED": "Khóa bảo mật không được chấp nhận. Vui lòng thử lại.",
     "ADM_INVITE_INVALID": "Lời mời không còn dùng được hoặc mã chưa đúng. Hãy liên hệ người mời."
+  },
+  "signIn": {
+    "title": "Hang MU Admin",
+    "lead": "Cắm hoặc chạm khóa bảo mật do công ty cấp để đăng nhập.",
+    "button": "Đăng nhập bằng khóa bảo mật",
+    "expired": "Phiên làm việc đã hết. Vui lòng đăng nhập lại.",
+    "declined": "Chưa nhận được khóa bảo mật. Bạn chạm khóa rồi thử lại nhé."
   }
 }
