@@ -19,11 +19,25 @@ def test_the_invite_is_kept_as_the_api_looks_it_up() -> None:
 def test_the_api_never_takes_redis_or_keys_from_the_shell(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("REDIS_URL", "redis://somewhere:6379/0")
     monkeypatch.setenv("APP_ENV", "staging")
-    env = e2e.api_env("postgresql+psycopg://x@127.0.0.1:1/postgres", KEY, "http://127.0.0.1:2")
+    database = "postgresql+psycopg://x@127.0.0.1:1/postgres"
+    env = e2e.api_env(database, KEY, "http://127.0.0.1:2", "bff-key")
     assert env["REDIS_URL"] == ""  # empty is unset for Settings
     assert env["APP_ENV"] == "ci"
     assert env["SMS_PROVIDER"] == "sink"
     assert env["SMS_SINK_URL"] == "http://127.0.0.1:2"
+    # the admin web and the API share the BFF key; the relying party is the admin's origin
+    assert env["ADMIN_BFF_KEY"] == e2e.admin_env("http://a", "bff-key", "s")["HM_BFF_KEY"]
+    assert env["ADMIN_ORIGIN"] == f"http://localhost:{e2e.ADMIN_PORT}"
+
+
+def test_the_admin_journey_gets_the_first_invite_bootstrap_printed() -> None:
+    printed = (
+        "e2e.quantri@example.test  http://localhost:3000/activate/tok_one-1  code AB12CD34\n"
+        "e2e.quantri2@example.test  http://localhost:3000/activate/tok_two  code ZZ99YY88\n"
+    )
+    assert e2e.invite_of(printed) == ("tok_one-1", "AB12CD34")
+    with pytest.raises(e2e.ServiceError):
+        e2e.invite_of("staff already exist: bootstrap refuses to run")
 
 
 def test_each_web_server_accepts_the_origin_its_browser_opens() -> None:

@@ -10,8 +10,13 @@ and on WebKit at an iPhone size (fan-web/playwright.config.ts; Playwright downlo
 WebKit keeps no ``Secure`` cookie on http://localhost, and the BFF's cookies are all ``__Host-``
 (HM-SEC-506), as on a phone in production. Its project therefore opens https://localhost:3443: a
 second server of the same build, whose origin is that address, behind a TLS front with a
-certificate made for this run. Whatever happens, every service stops and the cluster is deleted;
-the logs stay in reports/e2e/.
+certificate made for this run.
+
+The admin web (web/) runs on http://localhost:3000, the origin the API takes as its WebAuthn
+relying party in ci, with a BFF key made for the run; ``hangmu-admin bootstrap`` invites the two
+first super_admin (19 S13) and the first invite goes to the admin journey, where Chrome's virtual
+authenticator plays the security key. Whatever happens, every service stops and the cluster is
+deleted; the logs stay in reports/e2e/.
 """
 
 from __future__ import annotations
@@ -20,6 +25,7 @@ import base64
 import hashlib
 import hmac
 import os
+import re
 import secrets
 import shutil
 import signal
@@ -43,9 +49,18 @@ ROOT = Path(__file__).resolve().parents[4]
 LOGS = ROOT / "reports" / "e2e"
 WEB_PORT = 3100  # the origin of fan-web/.env.example: its BFF refuses writes from any other
 SECURE_WEB_PORT, SECURE_PORT = 3101, 3443  # the second server, and its HTTPS front
+ADMIN_PORT = 3000  # the origin of web/.env.example and the API's ADMIN_ORIGIN in ci
 INVITE = "E2E-SMOKE"  # a fictional beta invite (beta.invite_only)
 STARTUP_SECONDS = 180.0
 WEB = ("--filter", "@hangmu/fan-web")
+ADMIN = ("--filter", "@hangmu/web")
+# Fictional staff for hangmu-admin bootstrap: two super_admin and the sealed break-glass account
+STAFF = (
+    ("--admin", "e2e.quantri@example.test:Quản Trị Thử"),
+    ("--admin", "e2e.quantri2@example.test:Quản Trị Hai"),
+    ("--break-glass", "e2e.khancap@example.test:Khẩn Cấp Thử"),
+)
+_INVITE_LINE = re.compile(r"/activate/(\S+)\s+code\s+(\S+)")
 # Settings the API must not take from the shell running the harness (.env.example)
 UNSET = (
     "REDIS_URL",
@@ -79,8 +94,9 @@ def invite_hash(phone_key: str, code: str) -> str:
     return hmac.new(phone_key.encode(), message, hashlib.sha256).hexdigest()
 
 
-def api_env(database: str, phone_key: str, sink_url: str) -> dict[str, str]:
-    """The API and the migrations: ci keys, no Redis, SMS through the sink."""
+def api_env(database: str, phone_key: str, sink_url: str, admin_key: str) -> dict[str, str]:
+    """The API and the migrations: ci keys, no Redis, SMS through the sink, the admin's BFF key
+    and its WebAuthn relying party (DEC-067 items 3, 4)."""
     return {
         **os.environ,
         **dict.fromkeys(UNSET, ""),  # empty means unset (Settings.env_ignore_empty)
@@ -90,7 +106,31 @@ def api_env(database: str, phone_key: str, sink_url: str) -> dict[str, str]:
         "PHONE_HMAC_KEY": phone_key,
         "SMS_PROVIDER": "sink",
         "SMS_SINK_URL": sink_url,
+        "ADMIN_BFF_KEY": admin_key,
+        "ADMIN_RP_ID": "localhost",
+        "ADMIN_ORIGIN": f"http://localhost:{ADMIN_PORT}",
     }
+
+
+def admin_env(api_url: str, admin_key: str, session_key: str) -> dict[str, str]:
+    """The admin web's BFF (web/.env.example)."""
+    return {
+        **os.environ,
+        "HM_ENVIRONMENT": "ci",
+        "HM_API_URL": api_url,
+        "HM_ADMIN_ORIGIN": f"http://localhost:{ADMIN_PORT}",
+        "HM_BFF_KEY": admin_key,
+        "HM_SESSION_KEY": session_key,
+        "NEXT_TELEMETRY_DISABLED": "1",
+    }
+
+
+def invite_of(printed: str) -> tuple[str, str]:
+    """The token and code of the first invite ``hangmu-admin bootstrap`` printed."""
+    found = _INVITE_LINE.search(printed)
+    if found is None:
+        raise ServiceError("hangmu-admin bootstrap printed no invite: see its output above")
+    return found.group(1), found.group(2)
 
 
 def web_env(api_url: str, session_key: str, origin: str) -> dict[str, str]:
@@ -235,8 +275,9 @@ def _service(
 
 def e2e(playwright_args: Sequence[str]) -> int:
     tool = pnpm()
-    if taken := [port for port in (WEB_PORT, SECURE_WEB_PORT, SECURE_PORT) if _taken(port)]:
-        print(f"Ports in use (pnpm dev of fan-web?): {taken}; stop them first.", file=sys.stderr)
+    ports = (WEB_PORT, SECURE_WEB_PORT, SECURE_PORT, ADMIN_PORT)
+    if taken := [port for port in ports if _taken(port)]:
+        print(f"Ports in use (pnpm dev of a web?): {taken}; stop them first.", file=sys.stderr)
         return 2
     shutil.rmtree(LOGS, ignore_errors=True)
     LOGS.mkdir(parents=True)
@@ -246,16 +287,25 @@ def e2e(playwright_args: Sequence[str]) -> int:
     sink_url, api_url = f"http://127.0.0.1:{sink_port}", f"http://127.0.0.1:{api_port}"
     origin, secure = f"http://localhost:{WEB_PORT}", f"https://localhost:{SECURE_PORT}"
     web = web_env(api_url, session_key, origin)
+    admin_key = secrets.token_urlsafe(32)
+    admin = admin_env(api_url, admin_key, base64.b64encode(os.urandom(32)).decode())
     _run(tool, "install", "--frozen-lockfile")
     _run(tool, *WEB, "exec", "playwright", "install", "webkit")
     _run(tool, *WEB, "build", env=web)
+    _run(tool, *ADMIN, "build", env=admin)
     with ExitStack() as stack:
         pg_port = stack.enter_context(_postgres())
         database = f"postgresql+psycopg://postgres@127.0.0.1:{pg_port}/postgres"
-        api = api_env(database, phone_key, sink_url)
+        api = api_env(database, phone_key, sink_url, admin_key)
         alembic = (sys.executable, "-m", "alembic", "-c", "backend/alembic.ini")
         _run(*alembic, "-x", f"url={database}", "upgrade", "head", env=api)
         _seed(pg_port, phone_key)
+        cli = (sys.executable, "-c", "from app.modules.admin.cli import main; main()", "bootstrap")
+        boot = [str(part) for part in (*cli, *(word for pair in STAFF for word in pair))]
+        printed = subprocess.run(
+            boot, cwd=ROOT, env=api, check=True, capture_output=True, text=True
+        )
+        token, code = invite_of(printed.stdout)
         uvicorn = (sys.executable, "-m", "uvicorn", "--host", "127.0.0.1", "--factory")
         sink = (*uvicorn, "--port", str(sink_port), "hangmu_test_sinks.app:create_app")
         stack.enter_context(_service("sms-sink", sink, api, f"{sink_url}/test/sms/messages"))
@@ -270,10 +320,16 @@ def e2e(playwright_args: Sequence[str]) -> int:
         https = web_env(api_url, session_key, secure)
         stack.enter_context(_service("fan-web-https", second, https, plain))
         stack.enter_context(tls_front(SECURE_PORT, SECURE_WEB_PORT, *certificate(LOGS)))
+        portal = f"http://localhost:{ADMIN_PORT}"
+        admin_web = (tool, *ADMIN, "exec", "next", "start", "--port", str(ADMIN_PORT))
+        stack.enter_context(_service("admin-web", admin_web, admin, f"{portal}/sign-in"))
         tests = {
             **os.environ,
             "E2E_BASE_URL": origin,
             "E2E_SECURE_URL": secure,
+            "E2E_ADMIN_URL": portal,
+            "E2E_ADMIN_TOKEN": token,
+            "E2E_ADMIN_CODE": code,
             "E2E_SMS_URL": sink_url,
             "E2E_INVITE": INVITE,
         }
