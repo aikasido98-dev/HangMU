@@ -6,7 +6,7 @@ members = ["backend", "tools/devtools", "tools/test_sinks", "tools/trace"]
 [dependency-groups]
 dev = [
     "fakeredis[lua]>=2.30",
-    "httpx2>=2.16",
+    "httpx2>=2.18.1",
     "mypy>=1.18",
     "pre-commit>=4.3",
     "pytest>=8.4",
