@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Regenerates and checks the TypeScript API client, runs the Node workspace gate and the e2e harness (ADR-007, ADR-013)"
 requires-python = ">=3.14,<3.15"
 # cryptography: the certificate of the e2e HTTPS front (already in the workspace via the backend)
-dependencies = ["cryptography>=46"]
+dependencies = ["cryptography>=51.0.1"]
 
 [project.scripts]
 hangmu-dev = "hangmu_devtools.__main__:main"
