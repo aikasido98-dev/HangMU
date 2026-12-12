@@ -19,7 +19,7 @@ dependencies = [
     "redis>=6.2",
     "sentry-sdk>=2.70",
     "sqlalchemy[asyncio]>=2.0.40",
-    "uvicorn>=0.34",
+    "uvicorn>=0.56.0",
     "webauthn>=3.0",
 ]
 

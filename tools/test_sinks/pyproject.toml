@@ -3,7 +3,7 @@ name = "hangmu-test-sinks"
 version = "0.1.0"
 description = "SMS sink standing in for the two SMS aggregators in local, CI and staging (spec 30 §30.3)"
 requires-python = ">=3.14,<3.15"
-dependencies = ["fastapi>=0.115", "uvicorn>=0.34"]
+dependencies = ["fastapi>=0.115", "uvicorn>=0.56.0"]
 
 [build-system]
 requires = ["hatchling>=1.27"]
